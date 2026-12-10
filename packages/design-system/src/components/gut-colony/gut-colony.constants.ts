@@ -31,6 +31,8 @@ export const colonyMotion = {
   spin: 1.3,
   wiggleSpeed: 3,
   popSeconds: 0.5,
+  leaveSeconds: 0.45,
+  leaveStagger: 0.5,
   popSpin: 3,
   maxStep: 0.05,
   liveFloor: 0.3,

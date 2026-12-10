@@ -27,6 +27,7 @@ type Command = {
   keep: number;
   pop: boolean;
   seeded: boolean;
+  shrink: boolean;
 };
 
 const slots = colonySlots();
@@ -45,6 +46,10 @@ function sameKinds(previous: readonly number[], next: readonly number[]): boolea
 
 function grows(previous: readonly number[], next: readonly number[]): boolean {
   return next.length > previous.length && previous.every((kind, index) => next[index] === kind);
+}
+
+function shrinks(previous: readonly number[], next: readonly number[]): boolean {
+  return next.length < previous.length && next.every((kind, index) => previous[index] === kind);
 }
 
 function between(low: number, high: number): number {
@@ -77,11 +82,25 @@ function startZone(command: Command, zone: ColonyZone): ColonyZone {
   return { ...zone, top: colonyMeasure.seedTop, bottom: colonyMeasure.seedBottom };
 }
 
+function sendAway(state: ColonyState, stay: number, t: number) {
+  'worklet';
+  for (let index = stay; index < state.kinds.length; index += 1) {
+    if ((state.gone[index] ?? -1) < 0)
+      state.gone[index] = t + between(0, colonyMotion.leaveStagger);
+  }
+}
+
 function applyCommand(state: ColonyState, command: Command, zone: ColonyZone, t: number) {
   'worklet';
+  if (command.shrink) {
+    sendAway(state, command.kinds.length, t);
+    return;
+  }
   const { keep, burst } = command;
   state.kinds = [...command.kinds];
-  for (const list of [state.born, state.x, state.y, state.vx, state.vy]) list.length = keep;
+  for (const list of [state.born, state.x, state.y, state.vx, state.vy, state.gone]) {
+    list.length = keep;
+  }
   const start = startZone(command, zone);
   const born = command.pop ? t : ALREADY_THERE;
   for (let index = keep; index < command.kinds.length; index += 1) {
@@ -91,6 +110,7 @@ function applyCommand(state: ColonyState, command: Command, zone: ColonyZone, t:
     state.y.push(bug.y);
     state.vx.push(bug.vx);
     state.vy.push(bug.vy);
+    state.gone.push(-1);
   }
 }
 
@@ -146,7 +166,7 @@ function recordColony(colony: ColonyState, scene: ColonyScene, height: number): 
   return recorder.finishRecordingAsPicture();
 }
 
-function useColonyTargets(input: ColonyInput) {
+function useColonyTargets(input: ColonyInput, still: boolean) {
   const command = useSharedValue<Command>({
     seq: 0,
     kinds: input.kinds,
@@ -154,6 +174,7 @@ function useColonyTargets(input: ColonyInput) {
     keep: 0,
     pop: false,
     seeded: true,
+    shrink: false,
   });
   const targets = useSharedValue<Targets>({
     progress: input.progress,
@@ -171,6 +192,7 @@ function useColonyTargets(input: ColonyInput) {
     if (sameKinds(previous, input.kinds)) return;
     seqRef.current += 1;
     const growing = grows(previous, input.kinds);
+    const shrink = !still && shrinks(previous, input.kinds);
     const key = input.kinds.join(',');
     const seeded = !growing && !seenRef.current.has(key);
     seenRef.current.add(key);
@@ -181,8 +203,9 @@ function useColonyTargets(input: ColonyInput) {
       keep: growing ? previous.length : 0,
       pop: growing && Boolean(input.popIn),
       seeded,
+      shrink,
     });
-  }, [command, input.burstFrom, input.kinds, input.popIn]);
+  }, [command, input.burstFrom, input.kinds, input.popIn, still]);
 
   useEffect(() => {
     targets.set({
@@ -200,7 +223,7 @@ export function useColonyPicture(input: ColonyInput, width: number, height: numb
   const { palette } = useTheme();
   const still = usePrefersReducedMotion();
   const picture = useSharedValue(useMemo(() => emptyPicture(width, height), [width, height]));
-  const { command, targets } = useColonyTargets(input);
+  const { command, targets } = useColonyTargets(input, still);
   const live = useSharedValue<Live>({
     seq: -1,
     mood: input.progress,
@@ -210,7 +233,15 @@ export function useColonyPicture(input: ColonyInput, width: number, height: numb
     last: -1,
     beat: 0,
   });
-  const state = useSharedValue<ColonyState>({ kinds: [], born: [], x: [], y: [], vx: [], vy: [] });
+  const state = useSharedValue<ColonyState>({
+    kinds: [],
+    born: [],
+    x: [],
+    y: [],
+    vx: [],
+    vy: [],
+    gone: [],
+  });
   const scenery = useMemo(() => ({ hue: palette.hue, families: palette.families }), [palette]);
 
   useFrameCallback((frame) => {

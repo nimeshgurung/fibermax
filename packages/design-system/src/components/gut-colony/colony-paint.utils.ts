@@ -14,6 +14,7 @@ export type ColonyState = {
   y: number[];
   vx: number[];
   vy: number[];
+  gone: number[];
 };
 
 export type ColonyScene = {
@@ -118,6 +119,13 @@ function growth(born: number, scene: ColonyScene): number {
   return Math.min(1, Math.max(0, (scene.t - born) / colonyMotion.popSeconds));
 }
 
+function leaving(gone: number, scene: ColonyScene): number {
+  'worklet';
+  if (gone < 0) return 1;
+  const left = Math.min(1, Math.max(0, (scene.t - gone) / colonyMotion.leaveSeconds));
+  return 1 - left * left * (3 - 2 * left);
+}
+
 function popScale(grown: number): number {
   'worklet';
   return grown < 1 ? 0.4 + 0.6 * grown + 0.4 * Math.sin(grown * Math.PI) : 1;
@@ -137,7 +145,7 @@ function poseOf(microbe: Microbe, state: ColonyState, scene: ColonyScene, zoneSc
       hash(index, 8) * FULL_TURN +
       noise(scene.beat * colonyMotion.spinSpeed + phase, 3) * colonyMotion.spin * live +
       (1 - grown) * colonyMotion.popSpin,
-    scale: depth * popScale(grown) * zoneScale,
+    scale: depth * popScale(grown) * zoneScale * leaving(state.gone[index] ?? -1, scene),
     wiggle: scene.beat * colonyMotion.wiggleSpeed + phase,
     alpha: scene.dim * (depth < colonyMotion.nearDepth ? colonyMotion.hiddenAlpha : 1),
   };
@@ -169,6 +177,7 @@ export function paintMicrobes(
   state.kinds.forEach((kind, index) => {
     const slot = scene.slots[index % scene.slots.length];
     if (!slot || scene.t < (state.born[index] ?? 0)) return;
+    if (leaving(state.gone[index] ?? -1, scene) <= 0) return;
     const spot = slotPoint(slot, scene.zone);
     settle(state, index, driftHome(index, spot, scene, live), scene);
     const pose = poseOf({ kind, index, live, spot }, state, scene, zoneScale);

@@ -4,7 +4,7 @@ import {
   emptyDayProgress,
   maxLines,
   type ColonyMeal,
-  typedWordGrams,
+  saidFoodGrams,
   wellFedProgress,
 } from '../onboarding.constants';
 import { foodKind, wordKind } from '../food-kinds.utils';
@@ -38,10 +38,10 @@ const WORD_END = /[\s,.;:!?]$/;
 export function typedColony(said: string): ColonyMeal[] {
   const words = liveWords(said);
   const settled = WORD_END.test(said) ? words : words.slice(0, -1);
-  return settled.map((word) => {
-    const kind = wordKind(word.text);
-    return { kind, grams: kind < 0 ? typedWordGrams.plain : typedWordGrams.food };
-  });
+  return settled
+    .map((word) => wordKind(word.text))
+    .filter((kind) => kind >= 0)
+    .map((kind) => ({ kind, grams: saidFoodGrams }));
 }
 
 export function showAsk(cue: Cue) {
