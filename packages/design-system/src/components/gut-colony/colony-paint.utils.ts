@@ -19,6 +19,7 @@ export type ColonyState = {
 export type ColonyScene = {
   t: number;
   dt: number;
+  beat: number;
   width: number;
   hue: number;
   families: readonly HueFamily[];
@@ -134,10 +135,10 @@ function poseOf(microbe: Microbe, state: ColonyState, scene: ColonyScene, zoneSc
     y: state.y[index] ?? spot.y,
     angle:
       hash(index, 8) * FULL_TURN +
-      noise(scene.t * colonyMotion.spinSpeed * live + phase, 3) * colonyMotion.spin * live +
+      noise(scene.beat * colonyMotion.spinSpeed + phase, 3) * colonyMotion.spin * live +
       (1 - grown) * colonyMotion.popSpin,
     scale: depth * popScale(grown) * zoneScale,
-    wiggle: scene.t * colonyMotion.wiggleSpeed * live + phase,
+    wiggle: scene.beat * colonyMotion.wiggleSpeed + phase,
     alpha: scene.dim * (depth < colonyMotion.nearDepth ? colonyMotion.hiddenAlpha : 1),
   };
 }
@@ -149,7 +150,7 @@ function driftHome(
   live: number,
 ) {
   'worklet';
-  const drift = scene.t * colonyMotion.driftSpeed * live + hash(index, 9) * 100;
+  const drift = scene.beat * colonyMotion.driftSpeed + hash(index, 9) * 100;
   return {
     x: spot.x + noise(drift, 1) * colonyMotion.driftX * live,
     y: spot.y + noise(drift, 2) * colonyMotion.driftY * live,

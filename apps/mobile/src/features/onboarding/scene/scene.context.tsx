@@ -103,13 +103,14 @@ export function useSceneState(): Scene {
       patch,
       still,
       sheet,
+      ceiling,
       hop,
       level,
       moveSheet,
       ...refs,
       screenHeight: height,
     }),
-    [height, hop, level, look, moveSheet, patch, refs, sheet, still],
+    [ceiling, height, hop, level, look, moveSheet, patch, refs, sheet, still],
   );
 }
 

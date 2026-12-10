@@ -7,7 +7,7 @@ import { fillExampleDay, onboardingState, submitDay } from '../onboarding.store'
 import { useLiveVoice } from '../voice/useLiveVoice.hook';
 import { kick } from './cue.utils';
 import type { Cue } from './cue.utils';
-import { playTally, showAsk, spokenWords } from './tally-script.utils';
+import { playTally, showAsk, spokenWords, typedColony } from './tally-script.utils';
 import { useSceneScript } from './useSceneScript.hook';
 
 const MINIMUM_LETTERS = 3;
@@ -31,7 +31,7 @@ function useVoiceEcho(scene: SceneNow, voice: Voice) {
     const next = spokenWords(voice.words);
     if (next.length > heardRef.current) kick({ maxRef }, KEY_PULSE.wordKick);
     heardRef.current = next.length;
-    patch({ words: next });
+    patch({ words: next, colony: typedColony(voice.words) });
   }, [live, maxRef, patch, voice.words]);
 
   useAnimatedReaction(
@@ -57,7 +57,7 @@ function useTypingPulse(scene: SceneNow) {
     const next = spokenWords(said);
     if (next.length > wordsRef.current) kick(scene, KEY_PULSE.wordKick);
     wordsRef.current = next.length;
-    scene.patch({ words: next });
+    scene.patch({ words: next, colony: typedColony(said) });
   };
   return { typed, onTyped };
 }

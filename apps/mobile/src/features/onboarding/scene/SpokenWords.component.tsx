@@ -1,7 +1,7 @@
 import type { TallyFood } from '@fibermax/api-contract';
-import { Text, fixedColors, timingConfig, useTheme } from '@fibermax/design-system';
+import { Text, fixedColors, mascotSize, timingConfig, useTheme } from '@fibermax/design-system';
 import { useEffect, useRef } from 'react';
-import { View } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 import type { LayoutRectangle } from 'react-native';
 import Animated, {
   interpolateColor,
@@ -15,6 +15,7 @@ import type { SpokenWord } from './scene.types';
 import { useFoodColor } from './useChipColor.hook';
 import { useReveal } from './useReveal.hook';
 
+const ABOVE_MAX = { headRoom: 28, highest: 64 } as const;
 const WORD_IN = { fadeIn: 200, moveIn: 280, easing: 'bounce', out: 400 } as const;
 const WORD_PAD = { top: 1, bottom: 2, side: 5, overlap: -3, gap: 7.75, radius: 14 } as const;
 
@@ -67,9 +68,29 @@ function Word({ word, food, onLayout }: WordProps) {
   );
 }
 
+function useWordsBox() {
+  const { height } = useWindowDimensions();
+  const { sheet, ceiling } = useScene();
+  return useAnimatedStyle(() => {
+    if (ceiling.get() >= height) {
+      return { top: sceneLayout.wordsTop, height: sceneLayout.wordsHeight };
+    }
+    const bottom = Math.min(
+      sceneLayout.wordsTop + sceneLayout.wordsHeight,
+      sheet.get() - mascotSize.regular + sceneLayout.maxFeet + ABOVE_MAX.headRoom,
+    );
+    const top = Math.max(
+      ABOVE_MAX.highest,
+      Math.min(sceneLayout.wordsTop, bottom - sceneLayout.wordsHeight),
+    );
+    return { top, height: Math.max(0, bottom - top) };
+  });
+}
+
 export function SpokenWords({ foods }: { foods: readonly TallyFood[] }) {
   const { look, noteWord } = useScene();
   const rowRef = useRef({ x: 0, y: 0 });
+  const box = useWordsBox();
 
   const remember = (word: SpokenWord, layout: LayoutRectangle) => {
     if (word.food === null) return;
@@ -82,17 +103,18 @@ export function SpokenWords({ foods }: { foods: readonly TallyFood[] }) {
   };
 
   return (
-    <View
+    <Animated.View
       pointerEvents="none"
       accessibilityLiveRegion="polite"
-      style={{
-        position: 'absolute',
-        left: sceneLayout.wordsInset,
-        right: sceneLayout.wordsInset,
-        top: sceneLayout.wordsTop,
-        height: sceneLayout.wordsHeight,
-        justifyContent: 'center',
-      }}
+      style={[
+        {
+          position: 'absolute',
+          left: sceneLayout.wordsInset,
+          right: sceneLayout.wordsInset,
+          justifyContent: 'center',
+        },
+        box,
+      ]}
     >
       <View
         onLayout={({ nativeEvent }) => {
@@ -116,6 +138,6 @@ export function SpokenWords({ foods }: { foods: readonly TallyFood[] }) {
           />
         ))}
       </View>
-    </View>
+    </Animated.View>
   );
 }

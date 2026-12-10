@@ -76,3 +76,5 @@ export const wellFedDay: readonly ColonyMeal[] = [
 export const wellFedProgress = 1;
 
 export const emptyDayProgress = 0.02;
+
+export const typedWordGrams = { food: 2.2, plain: 0.9 } as const;

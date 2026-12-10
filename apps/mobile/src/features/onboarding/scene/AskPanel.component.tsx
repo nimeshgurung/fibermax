@@ -1,5 +1,5 @@
 import { Text, cornerCurve, fontFamily, typeScale, useTheme } from '@fibermax/design-system';
-import { TextInput, View } from 'react-native';
+import { Keyboard, TextInput, View } from 'react-native';
 import { SceneButton } from './SceneButton.component';
 import { SceneLink } from './SceneLink.component';
 import { SceneMic } from './SceneMic.component';
@@ -29,6 +29,11 @@ function TypedField({
   const { color } = useTheme();
   const style = typeScale.sceneLine;
   const ready = typed.trim().length >= MINIMUM_LETTERS && !busy;
+  const submit = () => {
+    if (!ready) return;
+    Keyboard.dismiss();
+    onSubmit();
+  };
   return (
     <View style={{ alignItems: 'center' }}>
       <TextInput
@@ -38,9 +43,7 @@ function TypedField({
         autoFocus
         submitBehavior="submit"
         returnKeyType="done"
-        onSubmitEditing={() => {
-          if (ready) onSubmit();
-        }}
+        onSubmitEditing={submit}
         accessibilityLabel="What you eat on a normal day"
         placeholder="Porridge for breakfast, a sandwich at lunch…"
         placeholderTextColor={color.textMuted}
@@ -56,7 +59,7 @@ function TypedField({
           fontSize: style.fontSize,
         }}
       />
-      <SceneButton label="Count my fibre" disabled={!ready} onPress={onSubmit} />
+      <SceneButton label="Count my fibre" disabled={!ready} onPress={submit} />
     </View>
   );
 }

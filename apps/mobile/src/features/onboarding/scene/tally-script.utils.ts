@@ -4,9 +4,10 @@ import {
   emptyDayProgress,
   maxLines,
   type ColonyMeal,
+  typedWordGrams,
   wellFedProgress,
 } from '../onboarding.constants';
-import { foodKind } from '../food-kinds.utils';
+import { foodKind, wordKind } from '../food-kinds.utils';
 import {
   askBeats,
   chipRestTilt,
@@ -32,6 +33,17 @@ export function spokenWords(said: string): SpokenWord[] {
   }));
 }
 
+const WORD_END = /[\s,.;:!?]$/;
+
+export function typedColony(said: string): ColonyMeal[] {
+  const words = liveWords(said);
+  const settled = WORD_END.test(said) ? words : words.slice(0, -1);
+  return settled.map((word) => {
+    const kind = wordKind(word.text);
+    return { kind, grams: kind < 0 ? typedWordGrams.plain : typedWordGrams.food };
+  });
+}
+
 export function showAsk(cue: Cue) {
   cue.moveSheet('ask');
   cue.patch({
@@ -43,6 +55,7 @@ export function showAsk(cue: Cue) {
     thinking: false,
     typing: false,
     words: [],
+    colony: [],
     progress: emptyDayProgress,
   });
 }
@@ -57,7 +70,7 @@ export async function playIntro(cue: Cue) {
     jump(cue, GREET_SECOND_JUMP.velocity);
   });
   if (!(await cue.nap(introBeats.onToast))) return;
-  cue.patch({ pose: 'tired', line: maxLines.onToast, progress: emptyDayProgress });
+  cue.patch({ pose: 'tired', line: maxLines.onToast, progress: emptyDayProgress, colony: [] });
   kick(cue, maxMoves.toastKick);
   if (!(await cue.nap(introBeats.ask))) return;
   showAsk(cue);

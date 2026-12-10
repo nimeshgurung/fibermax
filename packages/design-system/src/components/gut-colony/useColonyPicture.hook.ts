@@ -99,7 +99,15 @@ function approach(current: number, target: number, rate: number, dt: number): nu
   return current + (target - current) * (1 - Math.exp(-dt * rate));
 }
 
-type Live = { seq: number; mood: number; dim: number; top: number; bottom: number; last: number };
+type Live = {
+  seq: number;
+  mood: number;
+  dim: number;
+  top: number;
+  bottom: number;
+  last: number;
+  beat: number;
+};
 type Targets = { progress: number; dim: number; top: number; bottom: number };
 
 function stepLive(now: Live, goal: Targets, t: number, still: boolean): Live & { dt: number } {
@@ -107,11 +115,13 @@ function stepLive(now: Live, goal: Targets, t: number, still: boolean): Live & {
   const dt = now.last < 0 ? 0 : Math.min(colonyMotion.maxStep, Math.max(0, t - now.last));
   const ease = (from: number, to: number, rate: number) =>
     still ? to : approach(from, to, rate, dt);
+  const mood = ease(now.mood, goal.progress, colonyMotion.moodRate);
   return {
     seq: now.seq,
     last: t,
     dt,
-    mood: ease(now.mood, goal.progress, colonyMotion.moodRate),
+    beat: now.beat + dt * (colonyMotion.liveFloor + colonyMotion.liveRange * mood),
+    mood,
     dim: ease(now.dim, goal.dim, colonyMotion.dimRate),
     top: ease(now.top, goal.top, colonyMotion.zoneRate),
     bottom: ease(now.bottom, goal.bottom, colonyMotion.zoneRate),
@@ -198,6 +208,7 @@ export function useColonyPicture(input: ColonyInput, width: number, height: numb
     top: colonyMeasure.seedTop,
     bottom: colonyMeasure.seedBottom,
     last: -1,
+    beat: 0,
   });
   const state = useSharedValue<ColonyState>({ kinds: [], born: [], x: [], y: [], vx: [], vy: [] });
   const scenery = useMemo(() => ({ hue: palette.hue, families: palette.families }), [palette]);
@@ -221,6 +232,7 @@ export function useColonyPicture(input: ColonyInput, width: number, height: numb
       const scene = {
         t,
         dt: next.dt,
+        beat: next.beat,
         width,
         ...scenery,
         mood: next.mood,
@@ -235,6 +247,7 @@ export function useColonyPicture(input: ColonyInput, width: number, height: numb
     live.set({
       seq: order.seq,
       last: t,
+      beat: next.beat,
       mood: next.mood,
       dim: next.dim,
       top: next.top,

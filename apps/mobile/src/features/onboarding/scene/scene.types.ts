@@ -74,6 +74,7 @@ export type Scene = {
   patch: (change: Partial<SceneLook>) => void;
   still: boolean;
   sheet: SharedValue<number>;
+  ceiling: SharedValue<number>;
   hop: SharedValue<number>;
   level: SharedValue<number>;
   moveSheet: (stop: SheetStop) => void;
