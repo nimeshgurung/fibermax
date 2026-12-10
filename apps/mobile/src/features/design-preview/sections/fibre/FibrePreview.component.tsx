@@ -11,6 +11,7 @@ import {
   TabBarDemo,
   WeekStripDemo,
 } from './DisplayDemos.component';
+import { GutColonyDemo } from './GutColonyDemo.component';
 import { TodayScene } from './TodayScene.component';
 
 export function FibrePreview() {
@@ -22,6 +23,7 @@ export function FibrePreview() {
         <ColourControls />
         <ReduceMotionToggle mode={reduceMotion} onChange={setReduceMotion} />
         <MascotDemo />
+        <GutColonyDemo />
         <SpeechBubbleDemo />
         <CounterDemo />
         <WeekStripDemo />

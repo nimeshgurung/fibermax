@@ -30,3 +30,4 @@ export { SpeechBubble } from './speech-bubble';
 export { Sticker } from './sticker';
 export { TabBar } from './tab-bar';
 export { WeekStrip, dateKey } from './week-strip';
+export * from './gut-colony';

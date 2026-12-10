@@ -6,16 +6,20 @@ const channel = (value: number) =>
 
 const toTenth = (percent: number) => Number(Math.min(100, Math.max(0, percent)).toFixed(1)) / 100;
 
-export function hsl(hue: number, saturation: number, lightness: number): string {
+export function hslChannels(hue: number, s: number, l: number): [number, number, number] {
+  'worklet';
   const h = (((hue % 360) + 360) % 360) / 360;
-  const s = toTenth(saturation);
-  const l = toTenth(lightness);
   const a = s * Math.min(l, 1 - l);
   const f = (n: number) => {
     const k = (n + h * 12) % 12;
     return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
   };
-  return `#${channel(f(0))}${channel(f(8))}${channel(f(4))}`;
+  return [f(0), f(8), f(4)];
+}
+
+export function hsl(hue: number, saturation: number, lightness: number): string {
+  const [r, g, b] = hslChannels(hue, toTenth(saturation), toTenth(lightness));
+  return `#${channel(r)}${channel(g)}${channel(b)}`;
 }
 
 export function withAlpha(hex: string, alpha: number): string {

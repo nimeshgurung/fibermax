@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "peerDependencies": {
+    "@shopify/react-native-skia": "*",
     "expo-haptics": "*",
     "react": "*",
     "react-native": "*",
@@ -22,6 +23,7 @@
     "react-native-worklets": "*"
   },
   "devDependencies": {
+    "@shopify/react-native-skia": "2.14.0",
     "@types/react": "19.3.3",
     "expo-haptics": "58.0.8",
     "react": "19.3.0",
