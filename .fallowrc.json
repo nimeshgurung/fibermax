@@ -5,7 +5,8 @@
     "**/*.test.ts",
     "**/*.test.tsx",
     "apps/marketing/src/index.ts",
-    "apps/landing/src/index.tsx"
+    "apps/landing/src/index.tsx",
+    "apps/marketing-assets/src/index.tsx"
   ],
   "ignorePatterns": ["prototype/**"],
   "rules": {
@@ -120,6 +121,18 @@
       {
         "name": "landing-shared",
         "patterns": ["apps/landing/src/shared/**"]
+      },
+      {
+        "name": "assets-root",
+        "patterns": ["apps/marketing-assets/src/*.ts", "apps/marketing-assets/src/*.tsx"]
+      },
+      {
+        "name": "assets-sections",
+        "patterns": ["apps/marketing-assets/src/sections/**"]
+      },
+      {
+        "name": "assets-shared",
+        "patterns": ["apps/marketing-assets/src/shared/**"]
       }
     ],
     "rules": [
@@ -258,6 +271,18 @@
       },
       {
         "from": "landing-shared",
+        "allow": ["ds-tokens"]
+      },
+      {
+        "from": "assets-root",
+        "allow": ["assets-sections", "assets-shared"]
+      },
+      {
+        "from": "assets-sections",
+        "allow": ["assets-shared", "ds-tokens"]
+      },
+      {
+        "from": "assets-shared",
         "allow": ["ds-tokens"]
       }
     ]
