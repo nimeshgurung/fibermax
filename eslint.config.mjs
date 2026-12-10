@@ -14,7 +14,14 @@ const RAW_COLOUR = /^(#[0-9a-fA-F]{3,8}|rgba?\(|hsla?\()/;
 
 export default tseslint.config(
   {
-    ignores: ['**/node_modules/**', '**/dist/**', '**/.expo/**', 'prototype/**', '.fallow/**'],
+    ignores: [
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/.expo/**',
+      'prototype/**',
+      '.fallow/**',
+      '.claude/**',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
