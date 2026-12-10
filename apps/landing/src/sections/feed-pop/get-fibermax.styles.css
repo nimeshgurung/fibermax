@@ -1,21 +1,20 @@
 .fp-second {
   display: inline-flex;
-  flex: 1 1 auto;
   align-items: center;
   justify-content: center;
   height: 52px;
-  padding: 0 22px;
+  padding: 0 28px;
   border-radius: 999px;
   background: #fff;
   color: var(--ink);
-  font: 700 17px/1 var(--display);
+  font: 700 19px/1 var(--display);
   white-space: nowrap;
   transition:
     background 0.2s,
     scale 0.15s;
 }
 
-.fp-second:hover {
+.fp-cta .fp-second:hover {
   background: color-mix(in srgb, var(--ink) 8%, #fff);
 }
 
@@ -24,7 +23,6 @@
 }
 
 .fp-second:disabled {
-  opacity: 0.55;
   cursor: progress;
 }
 

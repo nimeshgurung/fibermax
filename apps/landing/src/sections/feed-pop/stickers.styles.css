@@ -1,3 +1,8 @@
+.fp-decal,
+.fp-food li {
+  --sticker-edge: 0 0 0 4px #fff, 0 8px 16px rgba(29, 29, 31, 0.18);
+}
+
 .fp-decal {
   position: absolute;
   z-index: 4;
@@ -23,6 +28,7 @@
 .fp-decal.words {
   padding: 12px 20px 13px;
   border-radius: 14px;
+  box-shadow: var(--sticker-edge);
   font: 700 22px/1 var(--display);
   color: #1d1d1f;
   white-space: nowrap;
@@ -77,6 +83,7 @@
   border-radius: 12px;
   background: var(--c0);
   color: #1d1d1f;
+  box-shadow: var(--sticker-edge);
   rotate: var(--turn);
   animation: fp-slap 0.5s var(--pop) both;
 }
@@ -114,15 +121,46 @@
 .fp-plate {
   position: absolute;
   z-index: 4;
-  right: 10px;
+  right: 12px;
   top: calc(100% + 150px);
-  width: 96px;
-  height: 96px;
-  object-fit: contain;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 4px #fff,
+    0 8px 16px rgba(29, 29, 31, 0.28);
   pointer-events: none;
   rotate: var(--turn);
-  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.16));
   animation: fp-plate-out 0.9s var(--pop) both;
+}
+
+.fp-plate img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.fp-plate::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.7) 50%,
+    transparent 62%
+  );
+  background-size: 300% 100%;
+  background-position: 120% 0;
+  animation: fp-gloss 0.8s 0.9s ease-out both;
+}
+
+@keyframes fp-gloss {
+  to {
+    background-position: -20% 0;
+  }
 }
 
 .fp-plate:not(:last-of-type) {
@@ -162,8 +200,8 @@
   .fp-decal.d-mood {
     display: block;
     position: fixed;
-    left: var(--x);
-    top: var(--y);
+    left: var(--px, var(--x));
+    top: var(--py, var(--y));
     right: auto;
   }
 
@@ -173,6 +211,7 @@
   }
 
   .fp-decal.words {
+    --sticker-edge: 0 0 0 5px #fff, 0 12px 22px rgba(29, 29, 31, 0.2);
     padding: 14px 22px 15px;
     font-size: clamp(20px, 1.7vw, 28px);
   }
@@ -185,8 +224,9 @@
   .fp-food li:first-child {
     position: fixed;
     z-index: 2;
-    left: var(--x);
-    top: var(--y);
+    left: var(--px, var(--x));
+    top: var(--py, var(--y));
+    --sticker-edge: 0 0 0 5px #fff, 0 12px 22px rgba(29, 29, 31, 0.2);
     display: flex;
     padding: 13px 20px 14px;
     border-radius: 14px;
@@ -206,13 +246,16 @@
 
   .fp-plate,
   .fp-plate:not(:last-of-type) {
+    box-shadow:
+      0 0 0 5px #fff,
+      0 10px 20px rgba(29, 29, 31, 0.28);
     position: fixed;
     display: block;
-    left: var(--x);
-    top: var(--y);
+    left: var(--px, var(--x));
+    top: var(--py, var(--y));
     right: auto;
-    width: clamp(150px, 13vw, 210px);
-    height: clamp(150px, 13vw, 210px);
+    width: clamp(84px, 6.4vw, 104px);
+    height: clamp(84px, 6.4vw, 104px);
     animation-name: fp-plate-fly;
     animation-duration: 1.1s;
   }
@@ -221,16 +264,31 @@
 @keyframes fp-plate-fly {
   from {
     opacity: 0.4;
-    translate: calc(50vw - var(--x) - 90px) calc(36vh - var(--y));
+    translate: calc(50vw - var(--px, var(--x)) - 46px) calc(36vh - var(--py, var(--y)));
     scale: 0.35;
     rotate: 0deg;
+  }
+}
+
+@media (min-width: 960px) {
+  .fp-decal:not([data-spot]),
+  .fp-food li:not([data-spot]),
+  .fp-plate:not([data-spot]) {
+    visibility: hidden;
+  }
+
+  .fp-decal[data-spot='none'],
+  .fp-food li[data-spot='none'],
+  .fp-plate[data-spot='none'] {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .fp-decal,
   .fp-food li,
-  .fp-plate {
+  .fp-plate,
+  .fp-plate::after {
     animation: none;
   }
 }

@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+import { GARDEN_MOTION } from './garden-motion.mjs';
 
 const PROTOTYPE_BUILD = fileURLToPath(new URL('../../prototype/build.py', import.meta.url));
 const PROTOTYPE_PAGE = fileURLToPath(new URL('../../prototype/dist/index.html', import.meta.url));
@@ -21,7 +22,10 @@ function once(page, from, to) {
 function buildPrototypeCopy() {
   execFileSync('python3', [PROTOTYPE_BUILD], { stdio: ['ignore', 'ignore', 'inherit'] });
   const page = readFileSync(PROTOTYPE_PAGE, 'utf8');
-  const hidden = HIDDEN_PARTS.reduce((copy, [from, to]) => once(copy, from, to), page);
+  const hidden = [...HIDDEN_PARTS, ...GARDEN_MOTION].reduce(
+    (copy, [from, to]) => once(copy, from, to),
+    page,
+  );
   return once(hidden, '</head>', `${LANDING_STYLE}</head>`);
 }
 

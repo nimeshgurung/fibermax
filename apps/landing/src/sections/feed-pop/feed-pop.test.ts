@@ -8,6 +8,7 @@ import {
   headlineFor,
   plateSpot,
 } from './feed-pop.data';
+import { freeSpot, overlaps, turnedBox } from './sticker-layout.utils';
 
 const decal = (id: string) => {
   const found = decals.find((item) => item.id === id);
@@ -58,5 +59,25 @@ describe('feeding Max with stickers', () => {
     expect(foodSpot({ id: 8, name: 'pear', plant: true })).toEqual(spots[0]);
     expect(plateSpot({ id: 1, src: 'a' })).not.toEqual(plateSpot({ id: 2, src: 'b' }));
     expect(plateSpot({ id: 3, src: 'c' })).toEqual(plateSpot({ id: 1, src: 'a' }));
+  });
+
+  it('puts a sticker in the nearest free slot, or nowhere when the page is full', () => {
+    const area = { width: 800, height: 600 };
+    const hero = { left: 0, top: 0, width: 400, height: 600 };
+    const want = { left: 300, top: 100, width: 120, height: 40 };
+    const spot = freeSpot(want, [hero], area);
+    expect(spot).not.toBeNull();
+    expect(spot && overlaps(spot, hero)).toBe(false);
+    expect(Math.abs((spot?.top ?? 0) - 100)).toBeLessThan(12);
+    expect(freeSpot({ ...want, left: 600 }, [hero], area)).toEqual({ ...want, left: 600 });
+    expect(freeSpot(want, [{ left: 0, top: 0, width: 800, height: 600 }], area)).toBeNull();
+  });
+
+  it('grows a turned sticker around its centre', () => {
+    const box = turnedBox({ left: 100, top: 100, width: 200, height: 50 }, 10);
+    expect(box.width).toBeGreaterThan(200);
+    expect(box.height).toBeGreaterThan(50);
+    expect(box.left + box.width / 2).toBeCloseTo(200);
+    expect(box.top + box.height / 2).toBeCloseTo(125);
   });
 });

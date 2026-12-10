@@ -4,12 +4,8 @@ import './stickers.styles.css';
 
 export function PlateStickers({ plates }: { plates: readonly Plate[] }) {
   return plates.map((plate) => (
-    <img
-      key={plate.id}
-      className="fp-plate"
-      src={plate.src}
-      alt="A snapped plate"
-      style={plateSpot(plate) as React.CSSProperties}
-    />
+    <span key={plate.id} className="fp-plate" style={plateSpot(plate) as React.CSSProperties}>
+      <img src={plate.src} alt="A snapped plate" />
+    </span>
   ));
 }

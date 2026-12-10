@@ -17,7 +17,7 @@ export const decals: readonly Decal[] = [
   { id: 'talk', text: 'Talk, don’t type', x: 68, y: 9, turn: 5 },
   { id: 'fibre', text: 'Fibre, not calories', x: 19, y: 17, turn: -5 },
   { id: 'thirty', text: '30 plants a week', x: 75, y: 85, turn: -4 },
-  { id: 'mood', pose: 'mood', size: 160, x: 85, y: 30, turn: 8 },
+  { id: 'mood', pose: 'mood', size: 160, x: 87, y: 18, turn: 8 },
   { id: 'open', pose: 'open', size: 130, x: 61, y: 66, turn: -8 },
 ];
 
@@ -35,18 +35,18 @@ export const BURST = [
 const FOOD_COLOURS = 4;
 
 const FOOD_SPOTS: readonly Spot[] = [
-  [68, 30, -4],
-  [4, 74, 5],
-  [74, 44, 6],
-  [66, 57, -3],
-  [9, 84, -4],
-  [70, 70, 4],
-  [80, 54, -7],
-  [77, 17, 3],
+  [70, 28, -4],
+  [4, 76, 5],
+  [84, 42, 6],
+  [67, 53, -3],
+  [22, 88, -6],
+  [83, 65, 4],
+  [70, 77, -7],
+  [3, 20, 3],
 ];
 
 const PLATE_SPOTS: readonly Spot[] = [
-  [28, 67, -9],
+  [21, 69, -9],
   [86, 62, 8],
 ];
 
