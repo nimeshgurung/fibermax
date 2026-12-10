@@ -12,7 +12,19 @@
     "plugins": [
       "expo-router",
       "expo-font",
-      ["expo-camera", { "cameraPermission": "FiberMax uses the camera to snap your meals." }]
+      ["expo-camera", { "cameraPermission": "FiberMax uses the camera to snap your meals." }],
+      [
+        "@siteed/audio-studio",
+        {
+          "enablePhoneStateHandling": false,
+          "enableNotifications": false,
+          "enableBackgroundAudio": false,
+          "enableDeviceDetection": false,
+          "iosConfig": {
+            "microphoneUsageDescription": "FiberMax listens while you tell Max what you eat, so he can count your fibre."
+          }
+        }
+      ]
     ],
     "experiments": { "typedRoutes": true }
   }

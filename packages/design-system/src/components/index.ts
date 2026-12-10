@@ -16,6 +16,7 @@ export * from './sheet';
 export * from './stepper';
 export * from './switch';
 export type { FoodItem } from './food-fibre';
+export { foodSwatch } from './food-fibre';
 export type { MascotHandle, MascotPose } from './mascot';
 export type { Meal } from './meal-row';
 export type { StickerHandle } from './sticker';

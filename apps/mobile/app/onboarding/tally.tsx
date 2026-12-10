@@ -1,13 +1,5 @@
-import { PlaceholderScreen } from '@/shared/navigation';
+import { TallyStepScreen } from '@/features/onboarding';
 
 export default function TallyStepRoute() {
-  return (
-    <PlaceholderScreen
-      title="About 13 g on a normal day"
-      actions={[
-        { label: 'Find easy wins', href: '/onboarding/tweaks' },
-        { label: 'Skip', href: '/today', mode: 'replace' },
-      ]}
-    />
-  );
+  return <TallyStepScreen />;
 }

@@ -1,4 +1,3 @@
-export { PlaceholderScreen } from './Placeholder.screen';
 export { RootStack } from './RootStack.component';
 export { SharedElement } from './SharedElement.component';
 export { TabBar } from './TabBar.component';
