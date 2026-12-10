@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest';
+import { decals, decalView, fedFrom, foodClass, headlineFor } from './feed-pop.data';
+
+const decal = (id: string) => {
+  const found = decals.find((item) => item.id === id);
+  if (!found) throw new Error(`No decal ${id}`);
+  return found;
+};
+
+describe('feeding Max with stickers', () => {
+  it('goes from starving to wanting more to stuffed', () => {
+    expect(headlineFor(0, false)).toEqual(['Max is', 'starving.']);
+    expect(headlineFor(2, false)).toEqual(['More,', 'please.']);
+    expect(headlineFor(3, true)).toEqual(['Max is', 'stuffed.']);
+  });
+
+  it('turns each food from a meal into its own coloured sticker', () => {
+    const fed = fedFrom(
+      [
+        { name: 'oats', plant: true },
+        { name: 'white toast', plant: false },
+      ],
+      4,
+    );
+    expect(fed).toEqual([
+      { id: 4, name: 'oats', plant: true },
+      { id: 5, name: 'white toast', plant: false },
+    ]);
+    expect(fed.map(foodClass)).toEqual(['c0', 'c1 meh']);
+  });
+
+  it('shows a tired Max until the first meal, then a happy one', () => {
+    const resting = { held: '', offset: { x: 0, y: 0 } };
+    expect(decalView(decal('mood'), { ...resting, fed: false }).pose).toBe('tired');
+    expect(decalView(decal('mood'), { ...resting, fed: true }).pose).toBe('joy');
+    expect(decalView(decal('open'), { ...resting, fed: true }).pose).toBe('open');
+  });
+
+  it('keeps a dragged sticker where it was dropped', () => {
+    const view = decalView(decal('talk'), { fed: false, held: 'talk', offset: { x: 30, y: -12 } });
+    expect(view.text).toBe('Talk, don’t type');
+    expect(view.className).toContain('held');
+    expect(view.vars['--dx']).toBe('30px');
+    expect(view.vars['--dy']).toBe('-12px');
+  });
+});

@@ -4,15 +4,10 @@ import type { PhoneEvent } from './phone-watch.utils';
 
 type Listener = (event: PhoneEvent) => void;
 type Bus = { on: (name: string, handler: (detail: unknown) => void) => void };
-type PrototypeApi = { palette: (index: number) => void; bus: Bus };
+type PrototypeApi = { bus: Bus };
 type PhoneWindow = Window & { fibermax?: Partial<PrototypeApi> };
 
 const busOf = (win: PhoneWindow) => win.fibermax?.bus;
-
-export function setPhonePalette(frame: HTMLIFrameElement | null, index: number) {
-  const win: PhoneWindow | null | undefined = frame?.contentWindow;
-  win?.fibermax?.palette?.(index);
-}
 
 const links = new WeakMap<Window, PhoneLink>();
 
@@ -78,4 +73,8 @@ export class PhoneLink {
     copy();
     new MutationObserver(copy).observe(root, { attributes: true, attributeFilter: ['style'] });
   }
+}
+
+export function listenTo(link: PhoneLink, listener: Listener) {
+  return link.subscribe(listener);
 }
