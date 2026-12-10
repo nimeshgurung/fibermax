@@ -1,1 +1,1 @@
-export { applyCssVars, moodVars, tokenVars } from './theme-vars.utils';
+export { applyCssVars, sharedVarNames, startingVars } from './theme-vars.utils';

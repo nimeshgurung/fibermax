@@ -1,39 +1,41 @@
 :root {
   color-scheme: light;
   -webkit-text-size-adjust: 100%;
-  --font: 'Figtree', 'Figtree', ui-rounded, system-ui, sans-serif;
-  --display: 'Figtree', 'Figtree', ui-rounded, system-ui, sans-serif;
+  --font: 'Figtree', ui-rounded, system-ui, -apple-system, sans-serif;
+  --display: 'Fredoka', 'Figtree', ui-rounded, system-ui, sans-serif;
+  --white: #fff;
+  --glass:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.55),
+    0 12px 32px color-mix(in srgb, var(--ink) 14%, transparent),
+    0 1px 3px color-mix(in srgb, var(--ink) 8%, transparent);
 }
 
 * {
   box-sizing: border-box;
 }
 
+html,
+body {
+  height: 100%;
+}
+
 html {
-  background: var(--page-deep);
+  background: var(--page1);
 }
 
 body {
   margin: 0;
-  background: linear-gradient(180deg, var(--page), var(--page-deep)) fixed;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--page1);
   color: var(--ink);
   font: 500 16px/1.4 var(--font);
   -webkit-font-smoothing: antialiased;
 }
 
-p,
-h1,
-h2,
-h3,
-ul,
-ol {
+p {
   margin: 0;
-}
-
-ul,
-ol {
-  padding: 0;
-  list-style: none;
 }
 
 button {
@@ -52,79 +54,9 @@ a:focus-visible {
   outline-offset: 3px;
 }
 
-.mark {
+.landing {
   display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: -14px;
-}
-
-.mark img {
-  width: 78px;
-  height: 78px;
-  margin: -10px -4px -12px 0;
-  filter: hue-rotate(var(--fur, 0deg)) saturate(var(--fs)) brightness(var(--furb, 1))
-    drop-shadow(0 6px 8px color-mix(in srgb, var(--ink) 16%, transparent));
-}
-
-.mark h1,
-.mark p {
-  font: 700 54px/0.9 var(--display);
-  letter-spacing: -0.035em;
-}
-
-.mark em {
-  font-style: normal;
-  color: var(--deep);
-}
-
-:is(.brief, .story) .lead {
-  margin-top: 16px;
-  font-size: 19px;
-  line-height: 1.32;
-  font-weight: 650;
-  letter-spacing: -0.005em;
-}
-
-:is(.brief, .story) .note {
-  margin-top: 14px;
-  font-size: 12.5px;
-  line-height: 1.4;
-  color: color-mix(in srgb, var(--ink) 62%, transparent);
-}
-
-.story {
-  width: min(338px, 100% - 40px);
-  margin: 0 auto;
-  padding: 72px 0 0;
-}
-
-.story h2 {
-  font: 700 22px/1.1 var(--display);
-  letter-spacing: -0.015em;
-}
-
-.story ul {
-  margin-top: 16px;
-  display: grid;
-  gap: 11px;
-}
-
-.story li {
-  display: grid;
-  grid-template-columns: 24px 1fr;
-  gap: 10px;
-  font-size: 14.5px;
-  line-height: 1.45;
-  text-wrap: pretty;
-}
-
-.story li canvas {
-  width: 22px;
-  height: 22px;
-  margin-top: 1px;
-}
-
-.story li b {
-  font-weight: 700;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
 }

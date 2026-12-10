@@ -1,0 +1,30 @@
+.app-frame {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent, #000 24px);
+  mask-image: linear-gradient(transparent, #000 24px);
+}
+
+.app-frame iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: calc(100% / var(--frame-k, 1));
+  height: calc(100% / var(--frame-k, 1));
+  border: 0;
+  background: transparent;
+  transform: scale(var(--frame-k, 1));
+  transform-origin: 0 0;
+}
+
+@media (min-width: 960px) {
+  .app-frame {
+    position: fixed;
+    inset: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}

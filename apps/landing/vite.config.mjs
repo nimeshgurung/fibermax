@@ -1,0 +1,51 @@
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vite';
+
+const PROTOTYPE_BUILD = fileURLToPath(new URL('../../prototype/build.py', import.meta.url));
+const PROTOTYPE_PAGE = fileURLToPath(new URL('../../prototype/dist/index.html', import.meta.url));
+const COPY_NAME = 'app.html';
+const LANDING_STYLE =
+  '<style data-landing>.brief,.cap{opacity:.001!important;pointer-events:none!important}@media (max-width:1120px){.brief{display:none!important}}</style>';
+const HIDDEN_PARTS = [
+  ['<aside class="brief">', '<aside class="brief" inert aria-hidden="true">'],
+  ['<p class="cap" id="cap">', '<p class="cap" id="cap" inert aria-hidden="true">'],
+];
+
+function once(page, from, to) {
+  if (page.split(from).length !== 2) throw new Error(`The prototype page needs one ${from}`);
+  return page.replace(from, to);
+}
+
+function buildPrototypeCopy() {
+  execFileSync('python3', [PROTOTYPE_BUILD], { stdio: ['ignore', 'ignore', 'inherit'] });
+  const page = readFileSync(PROTOTYPE_PAGE, 'utf8');
+  const hidden = HIDDEN_PARTS.reduce((copy, [from, to]) => once(copy, from, to), page);
+  return once(hidden, '</head>', `${LANDING_STYLE}</head>`);
+}
+
+function prototypeCopy() {
+  let page = '';
+  const current = () => (page ||= buildPrototypeCopy());
+  return {
+    name: 'fibermax-prototype-copy',
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        if (request.url?.split(/[?#]/)[0] !== `/${COPY_NAME}`) {
+          next();
+          return;
+        }
+        response.setHeader('Content-Type', 'text/html; charset=utf-8');
+        response.end(current());
+      });
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: COPY_NAME, source: current() });
+    },
+  };
+}
+
+export default defineConfig({
+  plugins: [prototypeCopy()],
+});

@@ -1,11 +1,10 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { LandingPage } from './LandingPage.component';
-import { applyCssVars, moodVars, tokenVars } from './shared/theme';
+import { applyCssVars, startingVars } from './shared/theme';
 import './page.styles.css';
 
-applyCssVars(tokenVars());
-applyCssVars(moodVars(0));
+applyCssVars(startingVars());
 
 const container = document.getElementById('root');
 if (container) {

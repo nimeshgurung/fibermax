@@ -1,11 +1,20 @@
 export type Pose = 'idle' | 'open' | 'joy' | 'tired' | 'chew';
 type ShownPose = Exclude<Pose, 'chew'>;
 
-export type MaxParts = {
+type MaxParts = {
   body: HTMLElement;
   shadow: HTMLElement;
   poses: Readonly<Record<ShownPose, HTMLElement>>;
 };
+
+export function readParts(body: HTMLElement | null, shadow: HTMLElement | null): MaxParts | null {
+  if (!body || !shadow) return null;
+  const poses = {} as Record<ShownPose, HTMLElement>;
+  for (const image of body.querySelectorAll<HTMLElement>('[data-pose]')) {
+    poses[image.dataset.pose as ShownPose] = image;
+  }
+  return { body, shadow, poses };
+}
 
 export class MaxMotion {
   pose: Pose | null = null;
@@ -81,4 +90,24 @@ export class MaxMotion {
     this.parts.shadow.style.transform = `scale(${(1 - this.hop / 160).toFixed(3)})`;
     this.parts.shadow.style.opacity = (1 - this.hop / 110).toFixed(2);
   }
+}
+
+export type MaxControls = {
+  setPose: (pose: Pose | null) => void;
+  cheer: (joyful: boolean) => void;
+};
+
+const JUMP = 430;
+const SLUMP = -1.4;
+
+export function controlsFor(max: MaxMotion): MaxControls {
+  return {
+    setPose: (pose) => {
+      max.pose = pose;
+    },
+    cheer: (joyful) => {
+      if (joyful) max.jump(JUMP);
+      else max.kick(SLUMP);
+    },
+  };
 }
