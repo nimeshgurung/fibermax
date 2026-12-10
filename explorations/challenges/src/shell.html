@@ -2,8 +2,6 @@
   (() => {
     const CHEV =
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>';
-    const LOCK =
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>';
     const PLUS =
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
     const TICK =
@@ -102,11 +100,6 @@
       a.setAttribute('aria-hidden', 'true');
       return a;
     }
-    function lockLine(text) {
-      const p = el('p', 'ch-lock');
-      p.append(svgNode(LOCK), text);
-      return p;
-    }
 
     function maxFig(size = 110) {
       const box = el('div', 'ch-max');
@@ -172,7 +165,7 @@
       const mini = el('p', 'ch-mini', title);
       const subP = el('p', '', sub);
       bk.type = 'button';
-      bk.append(svgNode(CHEV), el('span', '', back));
+      bk.append(svgNode(CHEV));
       bk.setAttribute('aria-label', 'Back to ' + back);
       bk.addEventListener('click', () => nav.back());
       large.append(el('h1', '', title), subP);
@@ -372,14 +365,13 @@
         tile,
         avatar,
         maxFig,
-        lockLine,
         svgNode,
         shape,
         fmt,
         eio,
         tokens,
       },
-      icons: { CHEV, LOCK, PLUS, TICK },
+      icons: { CHEV, PLUS, TICK },
     };
   })();
 </script>

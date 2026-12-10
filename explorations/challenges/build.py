@@ -5,7 +5,7 @@ REPO = HERE.parent.parent
 PROTOTYPE_PAGE = REPO / "prototype" / "dist" / "index.html"
 SOURCE = HERE / "src"
 OUT = HERE / "dist" / "index.html"
-FEATURES = ["shell", "data", "sheet", "entry", "hub", "colony", "gut", "league", "steady", "creator", "boot"]
+FEATURES = ["shell", "data", "entry", "hub", "colony", "gut", "league", "steady", "creator", "boot"]
 SCREEN_TOP = '<div class="status" aria-hidden="true">'
 BRIEF = re.compile(r'<aside class="brief">.*?</aside>', re.S)
 TITLE = re.compile(r"<title>.*?</title>", re.S)

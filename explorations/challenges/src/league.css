@@ -96,30 +96,6 @@
 .lg-row.me .lg-n {
   color: var(--num);
 }
-.lg-ghost {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 12px;
-  align-items: center;
-  margin: 6px 0 4px;
-  padding: 14px;
-  border-radius: 20px;
-  border: 2px dashed color-mix(in srgb, var(--deep) 28%, transparent);
-  font: 600 13px/1.35 var(--font);
-  color: var(--mute);
-}
-.lg-ghost b {
-  display: block;
-  font: 800 15px/1.2 var(--font);
-  color: var(--ink);
-}
-.lg-rest {
-  display: inline-flex;
-  padding: 3px 7px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ink) 8%, transparent);
-  color: color-mix(in srgb, var(--ink) 66%, transparent);
-}
 .lg-mine {
   padding: 20px 18px 18px;
 }

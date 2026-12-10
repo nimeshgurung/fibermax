@@ -7,7 +7,7 @@
       Jo: [1, 0, 1],
       Priya: [0, 1, 0],
       Kofi: [1, 1, 0],
-      Lena: ['rest', 'rest', 0],
+      Lena: [0, 0, 0],
       Tom: [1, 0, 0],
     };
     const MEALS = [
@@ -18,15 +18,12 @@
     const S = { meals: 0 };
     const target = () => usualG();
     const hitOn = (i) => i <= NOW && dayG(i) >= target();
-    const myDays = () =>
-      DAYS.map((_, i) =>
-        i > NOW ? null : CH.state.paused && i === NOW && !hitOn(i) ? 'rest' : hitOn(i) ? 1 : 0,
-      );
+    const myDays = () => DAYS.map((_, i) => (i > NOW ? null : hitOn(i) ? 1 : 0));
     const daysHit = (arr) => arr.filter((d) => d === 1).length;
 
     const p = CH.page('steady', {
-      title: 'Consistency Maxing',
-      sub: 'Days you hit your own target, at your own pace',
+      title: 'Consistency Maxxing',
+      sub: 'Days you hit your own target',
     });
     const h = CH.hero('');
     const action = CH.cta(p, 'Join', act);
@@ -42,7 +39,6 @@
       day.type = 'button';
       day.dataset.i = i;
       if (i > NOW) day.classList.add('later');
-      else if (d === 'rest') day.classList.add('rest');
       else if (d === 1) day.classList.add('hit');
       else if (i < NOW) day.classList.add('thin');
       if (i === NOW) day.classList.add('today');
@@ -55,7 +51,7 @@
       day.append(c, el('b', '', i === NOW ? 'Today' : DAYS[i].d), mark);
       day.setAttribute(
         'aria-label',
-        `${DAYS[i].name || 'Later'}: ${i > NOW ? 'still to come' : d === 1 ? 'target hit' : d === 'rest' ? 'resting' : g + ' grams'}`,
+        `${DAYS[i].name || 'Later'}: ${i > NOW ? 'still to come' : d === 1 ? 'target hit' : g + ' grams'}`,
       );
       day.addEventListener('click', () => tapDay(i));
       return day;
@@ -68,21 +64,12 @@
       const n = daysHit(myDays());
       t.append(
         el('b', '', n === 1 ? 'day hit this week' : 'days hit this week'),
-        el(
-          'span',
-          '',
-          `Your target is ${target()} g, your usual day. It rises as your tweaks stick.`,
-        ),
+        el('span', '', `Target ${target()} g`),
       );
       top.append(el('output', '', String(n)), t);
       const cups = el('div', 'cs-cups');
       for (let i = 0; i < 7; i++) cups.append(cup(i));
-      const lg = el('p', 'cs-legend');
-      lg.append(
-        el('b', '', 'Extra grams spill over.'),
-        ` A day counts the same at ${target()} g or ${target() + 18} g, so there’s nothing to win by overdoing it.`,
-      );
-      c.append(top, cups, lg);
+      c.append(top, cups);
       return c;
     }
 
@@ -97,16 +84,16 @@
       c.append(line, sq.node);
       if (g > t) {
         const x = el('p', 'cs-x');
-        x.append(el('s', '', `+${g - t} g`), 'extra today, not counted. Only you see grams.');
+        x.append(el('s', '', `+${g - t} g`), 'extra');
         c.append(x);
-      } else c.append(CH.ui.lockLine('Only you see grams. Friends just see the day.'));
+      }
       return c;
     }
 
     function friendsCard() {
       const c = el('section', 'pn-card cs-fr');
       const hd = el('div', 'lg-h');
-      hd.append(el('h2', '', 'Friends, days hit'), el('span', 'ch-tag', 'No grams'));
+      hd.append(el('h2', '', 'Friends, days hit'));
       const rows = Object.entries(FR).map(([name, d]) => ({
         name,
         d: [...d, ...Array(7 - d.length).fill(null)],
@@ -120,7 +107,7 @@
         const mid = el('div');
         const dots = el('div', 'ch-dots7');
         r.d.forEach((d, i) => {
-          const dot = el('i', d === 1 ? 'hit' : d === 'rest' ? 'rest' : d === null ? 'later' : '');
+          const dot = el('i', d === 1 ? 'hit' : d === null ? 'later' : '');
           dot.dataset.i = i;
           dots.append(dot);
         });
@@ -133,28 +120,12 @@
         );
         c.append(row);
       }
-      c.append(el('p', 'ch-fine', 'Everyone has their own target. Rest days are just rest days.'));
       return c;
-    }
-
-    function joinCard() {
-      const g = el('div', 'lg-ghost');
-      const t = el('div');
-      const b = el('button', 'ch-btn', 'Join');
-      b.type = 'button';
-      b.addEventListener('click', join);
-      t.append(
-        el('b', '', 'Private until you join'),
-        'Friends would see which days you hit. Never grams.',
-      );
-      g.append(t, b);
-      return g;
     }
 
     function render() {
       const parts = [h.node, cupsCard()];
       if (CH.state.joined.steady) parts.push(todayCard());
-      else parts.push(joinCard());
       parts.push(friendsCard());
       p.body.replaceChildren(...parts);
       sync();
@@ -162,15 +133,9 @@
 
     function greet() {
       if (!CH.state.joined.steady)
-        return h.say(
-          'Hit your own target on as many days as you can. Grams past it don’t count.',
-          'idle',
-        );
-      if (CH.state.paused)
-        return h.say('Resting days don’t break anything. Your days are kept.', 'idle');
-      if (dayG(NOW) >= target())
-        return h.say('Today’s done. Anything more is for you, not for points.', 'idle');
-      h.say('Monday counted. Tuesday was thin, and that’s fine. Today’s a fresh cup.', 'idle');
+        return h.say('Hit your target on as many days as you can.', 'idle');
+      if (dayG(NOW) >= target()) return h.say('Today’s done.', 'idle');
+      h.say('Today’s a fresh cup.', 'idle');
     }
 
     function tapDay(i) {
@@ -178,22 +143,11 @@
       const t = target();
       if (i > NOW) return h.say(`${DAYS[i].n} December. Nothing to do yet.`);
       if (i === NOW) return greet();
-      if (g >= t)
-        return h.say(`${DAYS[i].name}: ${t} g counted. The other ${g - t} g were a bonus for you.`);
-      h.say(`${DAYS[i].name}: ${g} g. It still fed your microbes. There’s no streak to lose here.`);
+      if (g >= t) return h.say(`${DAYS[i].name}: target hit.`);
+      h.say(`${DAYS[i].name}: ${g} g.`);
     }
 
-    async function join() {
-      const ok = await CH.sheet.join({
-        title: 'Join Consistency Maxing?',
-        lede: 'Count the days you hit your own target this week, alongside six friends. Everyone’s target is their own.',
-        share: [
-          [1, 'Which <b>days</b> you hit your target'],
-          [0, 'Your target, your grams or what you ate'],
-          [0, 'Why you took a rest day'],
-        ],
-      });
-      if (!ok) return;
+    function join() {
       CH.state.joined.steady = true;
       CH.changed();
       render();
@@ -228,20 +182,16 @@
         bump(p.body.querySelector('.cs-top output'), 1.2);
         pop(p.body.querySelector('.cs-spill'), 500);
         pop(p.body.querySelector('.cs-row.me .ch-dots7 i[data-i="' + NOW + '"]'), 300);
-        h.say(
-          `That’s today! The extra ${now - t} g spills over. It’s for you, not for points.`,
-          'joy',
-        );
+        h.say('That’s today!', 'joy');
       } else if (was >= t) {
         pop(p.body.querySelector('.cs-spill'));
-        h.say('All extra now. Good for you, no extra points. That’s the idea.', 'idle');
+        h.say(`${now} g today.`, 'idle');
       } else h.say(`${now} g. ${t - now} to go, no rush.`, 'idle');
     }
 
     function sync() {
       const s = CH.state;
       if (!s.joined.steady) action.set('Join', false);
-      else if (s.paused) action.set('Paused, nothing lost', true);
       else if (S.meals >= MEALS.length) action.set('Done for today', true);
       else action.set('Log ' + MEALS[S.meals][0], false);
     }
@@ -254,22 +204,16 @@
       render();
       greet();
     };
-    bus.on('ch-paused', () => {
-      if (!p.sec.hidden) {
-        render();
-        greet();
-      }
-    });
 
     CH.register({
       id: 'steady',
-      title: 'Consistency Maxing',
+      title: 'Consistency Maxxing',
       kind: 7,
       kindLabel: 'Friends',
-      pitch: 'Days you hit your own target this week. Extra grams spill over and don’t count.',
+      pitch: 'Days you hit your own target this week.',
       preview() {
         const d = el('div', 'ch-dots7');
-        myDays().forEach((x) => d.append(el('i', x === 1 ? 'hit' : x === 'rest' ? 'rest' : '')));
+        myDays().forEach((x) => d.append(el('i', x === 1 ? 'hit' : '')));
         return d;
       },
       status: () => {

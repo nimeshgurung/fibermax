@@ -134,18 +134,7 @@
       loop = setTimeout(tick, rand(900, 1700));
     }
 
-    async function join() {
-      const ok = await CH.sheet.join({
-        title: 'Join the Big Gut?',
-        lede: 'Every plant you log adds microbes to one giant gut, fed by everyone who follows along.',
-        share: [
-          [1, 'The <b>plant</b> you added, like lentils'],
-          [1, 'Your <b>first name</b>, only if you switch it on'],
-          [0, 'Grams, meals, photos or how your gut feels'],
-        ],
-        name: true,
-      });
-      if (!ok) return;
+    function join() {
       CH.state.joined.gut = true;
       CH.changed();
       sync();
@@ -234,7 +223,7 @@
       if (!live.length) return;
       const cx = live.reduce((s, b) => s + b.x, 0) / live.length;
       const cy = Math.min(...live.map((b) => b.y)) - 18;
-      const tag = el('span', 'bg-yours', CH.state.firstName ? 'Yours' : 'Yours, shown as Someone');
+      const tag = el('span', 'bg-yours', 'Yours');
       tag.style.left = clamp(cx, 90, 300) + 'px';
       tag.style.top = clamp(cy, 140, 470) + 'px';
       p.body.append(tag);
@@ -286,7 +275,6 @@
     function sync() {
       const s = CH.state;
       if (!s.joined.gut) action.set('Join the Big Gut', false);
-      else if (s.paused) action.set('Paused, nothing lost', true);
       else if (g.meals >= MEALS.length) action.set('Fed today', true);
       else if (!g.busy) action.set('Feed it ' + NEXT[g.meals], false);
     }
@@ -303,14 +291,11 @@
       clearTimeout(loop);
       loop = setTimeout(tick, 700);
       if (!CH.state.joined.gut) setTimeout(() => say('Everyone’s plants, one gut. Want in?'), 700);
-      else if (CH.state.paused)
-        setTimeout(() => say('Rest up. Your microbes are still in there.'), 700);
     };
     p.hide = () => {
       col.stop();
       clearTimeout(loop);
     };
-    bus.on('ch-paused', sync);
     bus.on('theme', () => col.retheme());
 
     function preview() {

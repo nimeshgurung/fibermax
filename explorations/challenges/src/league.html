@@ -55,8 +55,8 @@
     CH.hero = hero;
 
     const p = CH.page('league', {
-      title: 'Variety Maxing',
-      sub: 'Most different plants this week. Resets Monday.',
+      title: 'Variety Maxxing',
+      sub: 'Most different plants this week',
     });
     const h = hero('');
     const action = CH.cta(p, 'Join the league', act);
@@ -93,7 +93,6 @@
       const nm = el('p', 'lg-name', x.name);
       const n = el('p', 'lg-n', String(x.n));
       r.dataset.who = x.name;
-      if (x.me && CH.state.paused) nm.append(el('small', 'lg-rest', 'Resting, place kept'));
       n.append(el('small', '', '/30'));
       mid.append(nm, beads(x));
       r.append(el('span', 'lg-rank', String(x.rank)), avatar(x.name, x.kind, x.me), mid, n);
@@ -109,19 +108,6 @@
       const rows = el('div', 'lg-rows');
       rows.append(...people().map(row));
       c.append(hd, rows);
-      if (!CH.state.joined.league) {
-        const g = el('div', 'lg-ghost');
-        const t = el('div');
-        const b = el('button', 'ch-btn', 'Join');
-        b.type = 'button';
-        b.addEventListener('click', join);
-        t.append(
-          el('b', '', 'You’re not in this league'),
-          'Your plants stay private until you join.',
-        );
-        g.append(t, b);
-        c.append(g);
-      }
       return c;
     }
 
@@ -154,15 +140,6 @@
       return c;
     }
 
-    function rules() {
-      const n = el('div', 'ch-note');
-      n.append(
-        el('b', '', 'How it works'),
-        'Count different plants, not grams. Five to ten friends, and everyone is back to zero on Monday. Nobody sees what you ate, only how many.',
-      );
-      return n;
-    }
-
     function foot() {
       const f = el('div', 'lg-foot');
       const a = el('button', '', L.preview ? 'Back to this week' : 'Preview Monday’s reset');
@@ -173,12 +150,6 @@
         greet();
       });
       f.append(a);
-      if (CH.state.joined.league) {
-        const b = el('button', '', CH.state.paused ? 'Resume' : 'Pause');
-        b.type = 'button';
-        b.addEventListener('click', () => CH.sheet.gutCheck());
-        f.append(b);
-      }
       return f;
     }
 
@@ -207,7 +178,7 @@
       if (L.preview && CH.state.joined.league) parts.push(lastWeek());
       parts.push(table());
       if (CH.state.joined.league && !L.preview) parts.push(plantsCard());
-      parts.push(rules(), foot());
+      parts.push(foot());
       p.body.replaceChildren(...parts);
       sync();
       if (!flip || still) return;
@@ -229,7 +200,6 @@
       const me = ps.find((x) => x.me);
       if (L.preview) return h.say('Fresh week. Everyone starts at zero, me included.', 'idle');
       if (!me) return h.say('Your friends are racing to 30 plants. Fancy it?', 'idle');
-      if (CH.state.paused) return h.say('Resting is allowed. Your place is kept.', 'idle');
       const ahead = ps.filter((x) => x.n > me.n).pop();
       if (!ahead)
         return h.say(
@@ -243,17 +213,7 @@
       );
     }
 
-    async function join() {
-      const ok = await CH.sheet.join({
-        title: 'Join Variety Maxing?',
-        lede: 'A small league with six friends. Whoever eats the most different plants this week tops it.',
-        share: [
-          [1, 'How many <b>different plants</b> you ate this week'],
-          [1, 'Their <b>colours</b>, as the beads on your row'],
-          [0, 'Grams, meals, photos or the plants’ names'],
-        ],
-      });
-      if (!ok) return;
+    function join() {
       CH.state.joined.league = true;
       L.preview = false;
       CH.changed();
@@ -302,7 +262,6 @@
     function sync() {
       if (!CH.state.joined.league) action.set('Join the league', false);
       else if (L.preview) action.set('Monday preview', true);
-      else if (CH.state.paused) action.set('Paused, nothing lost', true);
       else action.set('Log a new plant', false);
     }
     function act() {
@@ -326,16 +285,10 @@
       }, 7000);
     };
     p.hide = () => clearTimeout(friendT);
-    bus.on('ch-paused', () => {
-      if (!p.sec.hidden) {
-        render();
-        greet();
-      }
-    });
 
     CH.register({
       id: 'league',
-      title: 'Variety Maxing',
+      title: 'Variety Maxxing',
       kind: 3,
       kindLabel: 'Friends',
       pitch: 'A weekly league with friends, ranked by different plants. Back to zero every Monday.',

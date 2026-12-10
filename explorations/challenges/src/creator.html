@@ -141,13 +141,12 @@
 
     const p = CH.page('creator', {
       title: 'Creator challenges',
-      sub: 'Themed weeks from the creator. Join any you like.',
+      sub: 'Themed weeks',
     });
     const h = CH.hero('');
 
     function card(c) {
       const joined = CH.state.joined[c.id];
-      const rest = joined && CH.state.paused;
       const k = el('section', 'pn-card cr-card');
       const hd = el('div', 'cr-h');
       const mid = el('div');
@@ -155,35 +154,27 @@
       k.dataset.id = c.id;
       k.style.setProperty('--c', chipCol(c.kind));
       mid.append(el('h2', '', c.title), el('small', '', c.when));
-      const tag = el('span', 'ch-tag' + (done[c.id] || (joined && !rest) ? ' on' : ''));
+      const tag = el('span', 'ch-tag' + (done[c.id] || joined ? ' on' : ''));
       if (done[c.id]) tag.append(svgNode(TICK), 'Finished');
-      else tag.append(rest ? 'Paused' : joined ? `${have} of ${c.need}` : fmt(c.joinedN) + ' in');
+      else tag.append(joined ? `${have} of ${c.need}` : fmt(c.joinedN) + ' in');
       hd.append(tile(c.kind, 52), mid, tag);
       const pr = el('div', 'cr-prog');
       pr.append(c.progress());
       const ft = el('div', 'cr-foot');
       const txt = el('p');
       const nx = c.next();
-      if (!joined) txt.append('Private until you join');
+      if (!joined) txt.append(fmt(c.joinedN) + ' joined');
       else if (done[c.id]) txt.append(el('em', '', 'Done. '), 'Nicely played.');
-      else if (rest) txt.append('Paused. Nothing lost.');
       else txt.append(el('em', '', `${c.need - have} to go`), ` · ${fmt(c.joinedN)} joined`);
       ft.append(txt);
-      if (!joined || (!done[c.id] && !rest && nx)) {
+      if (!joined || (!done[c.id] && nx)) {
         const b = el('button', 'ch-btn', joined ? nx.label : 'Join');
         b.type = 'button';
         b.addEventListener('click', () => (joined ? step(c) : join(c)));
         ft.append(b);
       }
       k.append(hd, el('p', 'cr-goal', c.goal), pr, ft);
-      if (
-        c.id === 'bean' &&
-        joined &&
-        !done.bean &&
-        !rest &&
-        bean.today === NOW &&
-        beanDays()[NOW]
-      ) {
+      if (c.id === 'bean' && joined && !done.bean && bean.today === NOW && beanDays()[NOW]) {
         const sk = el('button', 'cr-skip', 'Skip ahead to Saturday');
         sk.type = 'button';
         sk.addEventListener('click', () => {
@@ -199,34 +190,15 @@
     }
 
     function render() {
-      p.body.replaceChildren(
-        h.node,
-        ...CHAL.map(card),
-        el(
-          'p',
-          'ch-fine',
-          'Bloated? A gut check in Challenges pauses all of these, and nothing is lost.',
-        ),
-      );
+      p.body.replaceChildren(h.node, ...CHAL.map(card));
     }
     function greet() {
-      if (CH.state.paused) return h.say('Paused. They’ll wait for you.', 'idle');
       if (!CHAL.some((c) => CH.state.joined[c.id]))
-        return h.say('Pick one that sounds fun. You can do more than one.', 'idle');
-      h.say('Nice. Every log counts towards these, wherever you log it.', 'idle');
+        return h.say('Pick one that sounds fun.', 'idle');
+      h.say('Nice. Keep logging.', 'idle');
     }
 
-    async function join(c) {
-      const ok = await CH.sheet.join({
-        title: `Join ${c.title}?`,
-        lede: c.goal,
-        share: [
-          [1, 'You’re counted in <b>how many joined</b> and finished'],
-          [0, 'Your name, unless you choose to share a finish'],
-          [0, 'Grams, meals or photos'],
-        ],
-      });
-      if (!ok) return;
+    function join(c) {
       CH.state.joined[c.id] = true;
       CH.changed();
       render();
@@ -336,7 +308,7 @@
         el('small', '', 'Challenge finished'),
         el('h3', '', `${c.title}, done!`),
         el('p', '', c.line),
-        el('p', 'cr-who', `You and ${fmt(c.finishedN)} others finished. Sharing is up to you.`),
+        el('p', 'cr-who', `You and ${fmt(c.finishedN)} others finished.`),
         btns,
       );
       o.append(fc);
@@ -355,12 +327,6 @@
       render();
       greet();
     };
-    bus.on('ch-paused', () => {
-      if (!p.sec.hidden) {
-        render();
-        greet();
-      }
-    });
 
     CH.register({
       id: 'creator',
