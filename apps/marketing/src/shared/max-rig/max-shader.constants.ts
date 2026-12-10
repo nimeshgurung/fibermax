@@ -24,7 +24,8 @@ precision highp float;
 uniform sampler2D uAtlas, uViews;
 uniform float uReal;
 uniform vec2 uSize, uOff;
-uniform float uScale;
+uniform float uScale, uLod, uTexel;
+float lod;
 uniform float uTurn, uBlur, uA, uB, uMix, uLift, uShift, uBend, uMouth, uMouthW, uMouthSrc, uPuff;
 uniform vec2 uSq, uEar, uLook, uLid, uLidLow, uGulp;
 uniform vec4 uEyes[8], uEars[8];
@@ -34,7 +35,7 @@ out vec4 o;
 
 vec4 tex(float pose, vec2 q) {
   if (q.x < 1. || q.y < 1. || q.x > 479. || q.y > 479.) return vec4(0);
-  return texture(uAtlas, vec2((pose * 480. + q.x) / 1920., q.y / 480.));
+  return textureLod(uAtlas, vec2((pose * 480. + q.x) / 1920., q.y / 480.), lod);
 }
 vec2 rot(vec2 v, float a) { float c = cos(a), s = sin(a); return vec2(c * v.x - s * v.y, s * v.x + c * v.y); }
 
@@ -102,7 +103,7 @@ vec4 character(float pose, vec2 q) {
 vec4 vtex(int i, vec2 q, bool m) {
   if (m) q.x = 480. - q.x;
   if (q.x < 1. || q.y < 1. || q.x > 479. || q.y > 479.) return vec4(0);
-  return texture(uViews, vec2((float(i) * 480. + q.x) / 2400., q.y / 480.));
+  return textureLod(uViews, vec2((float(i) * 480. + q.x) / 2400., q.y / 480.), lod);
 }
 vec4 view(int k, vec2 q) {
   int idx[9] = int[9](0, 1, 2, 3, 4, 3, 2, 1, 0);
@@ -147,7 +148,9 @@ vec4 render(vec2 p) {
 
 void main() {
   vec2 p = vec2(gl_FragCoord.x, uSize.y - gl_FragCoord.y) / uScale - uOff;
+  lod = uLod;
   if (uBlur < .5) { o = render(p); return; }
+  lod = max(uLod, log2(max(uBlur / 6. * uTexel, 1.)));
   vec4 acc = vec4(0);
   for (int k = -3; k <= 3; k++) acc += render(p + vec2(float(k) * uBlur / 6., 0.));
   o = acc / 7.;

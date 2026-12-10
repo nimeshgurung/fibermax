@@ -20,8 +20,8 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 
 function loadRigImages(): Promise<RigImages> {
   loading ??= Promise.all([
-    loadImage(staticFile('max-rig/poses.png')),
-    loadImage(staticFile('max-rig/views.png')),
+    loadImage(staticFile('max-rig/poses.webp')),
+    loadImage(staticFile('max-rig/views.webp')),
   ]).then(([poses, views]) => ({ poses, views }));
   return loading;
 }

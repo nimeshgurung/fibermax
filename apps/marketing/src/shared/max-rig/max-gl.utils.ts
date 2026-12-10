@@ -62,14 +62,22 @@ function upload(gl: WebGL2RenderingContext, unit: number, image: HTMLImageElemen
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 }
 
-function setFixed(gl: WebGL2RenderingContext, program: WebGLProgram, scale: number): void {
+function setFixed(
+  gl: WebGL2RenderingContext,
+  program: WebGLProgram,
+  scale: number,
+  tile: number,
+): void {
   const u = (name: string) => gl.getUniformLocation(program, name);
+  gl.uniform1f(u('uLod'), Math.max(0, Math.log2(tile / RIG_BOX.art / scale)));
+  gl.uniform1f(u('uTexel'), tile / RIG_BOX.art);
   gl.uniform1i(u('uAtlas'), 0);
   gl.uniform1i(u('uViews'), 1);
   gl.uniform1f(u('uScale'), scale);
@@ -87,7 +95,7 @@ export function createRig(canvas: HTMLCanvasElement, images: RigImages, scale: n
   const program = link(gl);
   upload(gl, 0, images.poses);
   upload(gl, 1, images.views);
-  setFixed(gl, program, scale);
+  setFixed(gl, program, scale, images.poses.naturalHeight);
   const u = (name: string) => gl.getUniformLocation(program, name);
   const singles = SINGLES.map((key) => [key, u(uniformName(key))] as const);
   const pairs = PAIRS.map((key) => [key, u(uniformName(key))] as const);
