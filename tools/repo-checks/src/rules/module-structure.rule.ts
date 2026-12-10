@@ -12,7 +12,7 @@ const LAYERS = [
 const NAMED_SOURCE = /^(packages\/[^/]+\/src|apps\/[^/]+\/src)\//;
 const FOLDER = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const FILE_NAME =
-  /^(index\.tsx?|[A-Z][A-Za-z0-9]*\.(component|screen)\.tsx|use[A-Z][A-Za-z0-9]*\.hook\.ts|[a-z0-9]+(-[a-z0-9]+)*\.(tokens|styles|types|utils|constants|motion|store|context|data|test)\.tsx?)$/;
+  /^(index\.tsx?|[A-Z][A-Za-z0-9]*\.(component|screen)\.tsx|use[A-Z][A-Za-z0-9]*\.hook\.ts|[a-z0-9]+(-[a-z0-9]+)*\.(tokens|styles|types|utils|constants|motion|store|context|data|schema|routes|client|test)\.tsx?)$/;
 
 function moduleRoot(path: string): string | undefined {
   for (const pattern of MODULE_PARENTS) {

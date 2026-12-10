@@ -16,6 +16,7 @@ export function ActionList({ actions }: ActionListProps) {
           key={action.label}
           accessibilityRole="button"
           onPress={() => {
+            action.before?.();
             runNavigationAction(action);
           }}
           style={{

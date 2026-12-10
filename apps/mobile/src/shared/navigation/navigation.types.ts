@@ -1,5 +1,5 @@
 import type { Href } from 'expo-router';
 
-export type NavigationAction =
-  | { label: string; href: Href; mode?: 'push' | 'replace' | 'dismissTo' }
-  | { label: string; mode: 'back' };
+export type NavigationAction = { label: string; before?: () => void } & (
+  { href: Href; mode?: 'push' | 'replace' | 'dismissTo' } | { mode: 'back' }
+);
