@@ -216,15 +216,15 @@
       };
     }
 
-    const TROPHY =
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5.5a5 5 0 0 1-10 0z" fill="currentColor" fill-opacity=".22"/><path d="M7 6.5H4.5a3 3 0 0 0 3.2 4M17 6.5h2.5a3 3 0 0 1-3.2 4M12 14.5V18M8.5 20.5h7"/></svg>';
+    const CUPS =
+      '<svg class="ti" viewBox="0 0 28 28" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="t-off" stroke="currentColor" stroke-width="1.9"><g transform="translate(4.4 12.4) rotate(16)"><path d="M3.4 -1.6V-5.6L1 -7.6"/><path d="M0 0h8l-1 10a1.8 1.8 0 0 1-1.8 1.6H2.8A1.8 1.8 0 0 1 1 10z" fill="currentColor" fill-opacity=".1"/><path d="M-.7 0h9.4a4.7 3.3 0 0 0-9.4 0z" fill="currentColor" fill-opacity=".14"/></g><g transform="translate(23.6 12.4) scale(-1 1) rotate(16)"><path d="M3.4 -1.6V-5.6L1 -7.6"/><path d="M0 0h8l-1 10a1.8 1.8 0 0 1-1.8 1.6H2.8A1.8 1.8 0 0 1 1 10z" fill="currentColor" fill-opacity=".1"/><path d="M-.7 0h9.4a4.7 3.3 0 0 0-9.4 0z" fill="currentColor" fill-opacity=".14"/></g></g><g class="t-on"><g transform="translate(4.4 12.4) rotate(16)"><path d="M3.4 -1.6V-5.6L1 -7.6" stroke="var(--deep)" stroke-width="1.9"/><path d="M0 0h8l-1 10a1.8 1.8 0 0 1-1.8 1.6H2.8A1.8 1.8 0 0 1 1 10z" fill="#E0524C" stroke="var(--deep)" stroke-width="1.9"/><path d="M2.1 3.2l.5 5" stroke="#fff" stroke-width="1.4" opacity=".6"/><path d="M-.7 0h9.4a4.7 3.3 0 0 0-9.4 0z" fill="color-mix(in srgb,var(--deep) 14%,#fff)" stroke="var(--deep)" stroke-width="1.9"/></g><g transform="translate(23.6 12.4) scale(-1 1) rotate(16)"><path d="M3.4 -1.6V-5.6L1 -7.6" stroke="var(--deep)" stroke-width="1.9"/><path d="M0 0h8l-1 10a1.8 1.8 0 0 1-1.8 1.6H2.8A1.8 1.8 0 0 1 1 10z" fill="#4FAF5B" stroke="var(--deep)" stroke-width="1.9"/><path d="M2.1 3.2l.5 5" stroke="#fff" stroke-width="1.4" opacity=".6"/><path d="M-.7 0h9.4a4.7 3.3 0 0 0-9.4 0z" fill="color-mix(in srgb,var(--deep) 14%,#fff)" stroke="var(--deep)" stroke-width="1.9"/></g></g></svg>';
     const tabB = el('button');
     tabB.type = 'button';
     tabB.id = 'tab-challenges';
     tabB.setAttribute('role', 'tab');
     tabB.setAttribute('aria-selected', 'false');
     tabB.setAttribute('aria-controls', 'chv');
-    tabB.append(svgNode(TROPHY), 'Challenges');
+    tabB.append(svgNode(CUPS), 'Challenges');
     $('tab-collections').after(tabB);
 
     const root = el('section', 'view chv');
