@@ -8,7 +8,7 @@
     "apps/landing/src/index.tsx",
     "apps/marketing-assets/src/index.tsx"
   ],
-  "ignorePatterns": ["prototype/**"],
+  "ignorePatterns": ["prototype/**", "explorations/**"],
   "rules": {
     "unused-dev-dependencies": "error",
     "circular-dependencies": "error",

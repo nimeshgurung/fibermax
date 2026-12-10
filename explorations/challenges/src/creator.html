@@ -1,0 +1,396 @@
+<script>
+  (() => {
+    const { pop, bump, tile, maxFig, sparks, svgNode, fmt } = CH.ui;
+    const { TICK } = CH.icons;
+    const foodOf = (kind) =>
+      window.collections ? collections.foods.find((f) => f.k === kind) : null;
+    const isPulse = (kind) => (foodOf(kind) || {}).group === 'pulses';
+    const feedsBifido = (kind) =>
+      ((foodOf(kind) || {}).fib || []).some((x) => x === 'inulin' || x === 'beansugar');
+    const dayColours = () =>
+      new Set(
+        DAYS[NOW].meals
+          .flatMap((m) => m.items)
+          .filter((i) => i.plant)
+          .map((i) => (KMETA[i.kind] || [])[1])
+          .filter(Boolean),
+      );
+    const RAINBOW = {
+      purple: 'blueberries',
+      yellow: 'sweetcorn',
+      orange: 'carrots',
+      red: 'raspberries',
+      green: 'spinach',
+      brown: 'oats',
+    };
+    const BIFIDO_NEXT = ['leeks', 'artichoke', 'asparagus', 'rye bread', 'edamame'];
+    const bean = { extra: [0, 0, 0, 0, 0, 0, 0], today: NOW };
+    const done = {};
+
+    const beanDays = () =>
+      DAYS.map((d, i) =>
+        bean.extra[i] ||
+        (i <= NOW && (d.meals || []).some((m) => m.items.some((f) => isPulse(f.kind))))
+          ? 1
+          : 0,
+      );
+    const bifidoFoods = () =>
+      weekPlants()
+        .filter((q) => feedsBifido(q.kind))
+        .map((q) => ({ kind: q.kind, name: (foodOf(q.kind) || q).name }));
+
+    const CHAL = [
+      {
+        id: 'bean',
+        title: 'Bean week',
+        kind: 10,
+        when: 'This week · 4 days left',
+        goal: 'Beans, lentils or chickpeas on 4 days this week. Your Bifido crowd loves the bean sugars.',
+        joinedN: 8214,
+        finishedN: 3102,
+        need: 4,
+        have: () => beanDays().filter(Boolean).length,
+        line: 'Four bean days. Your Bifido crowd says thank you.',
+        next() {
+          if (beanDays()[bean.today]) return null;
+          return {
+            label: bean.today === NOW ? 'Log beans today' : 'Log beans on Saturday',
+            foods: ['chickpeas'],
+          };
+        },
+        progress() {
+          const row = el('div', 'pn-days');
+          beanDays().forEach((d, i) => {
+            const s = el(
+              'span',
+              'pn-day' +
+                (d ? ' done' : '') +
+                (i === bean.today ? ' today' : '') +
+                (i > bean.today ? ' later' : ''),
+            );
+            s.dataset.i = i;
+            s.append(el('b', '', DAYS[i].d), el('small', '', i === bean.today ? 'Today' : ''));
+            row.append(s);
+          });
+          return row;
+        },
+      },
+      {
+        id: 'rainbow',
+        title: 'Eat the rainbow',
+        kind: 20,
+        when: 'Any one day this week',
+        goal: 'All six colours in a single day. Each colour comes from different plant chemicals.',
+        joinedN: 5930,
+        finishedN: 1877,
+        need: COLOURS.length,
+        have: () => dayColours().size,
+        line: 'Six colours in one day. Your microbes had a proper party.',
+        next() {
+          const miss = COLOURS.find((c) => !dayColours().has(c.id));
+          if (!miss) return null;
+          const name = RAINBOW[miss.id];
+          return { label: `Log ${name}`, foods: [name] };
+        },
+        progress() {
+          const row = el('div', 'pn-cols');
+          const have = dayColours();
+          for (const C of COLOURS) {
+            const on = have.has(C.id);
+            const s = el('span', 'pn-col' + (on ? ' on' : ''));
+            const i = el('i');
+            s.dataset.c = C.id;
+            s.style.setProperty('--h', C.hex);
+            if (on) i.append(svgNode(TICK));
+            s.append(i, el('small', '', C.id === 'brown' ? 'Grains' : cap(C.id)));
+            row.append(s);
+          }
+          return row;
+        },
+      },
+      {
+        id: 'bifido',
+        title: 'Fill your Bifido set',
+        kind: 5,
+        when: 'From Collections · this week',
+        goal: 'Five different foods that feed Bifidobacterium. Onions, leeks, beans and rye all count.',
+        joinedN: 3377,
+        finishedN: 912,
+        need: 5,
+        have: () => Math.min(5, bifidoFoods().length),
+        line: 'Your Bifido set is full. It’s in Collections now, with a gold rim.',
+        next() {
+          const have = new Set(bifidoFoods().map((f) => f.name));
+          const name = BIFIDO_NEXT.find((n) => !have.has(n));
+          return name ? { label: `Log ${name}`, foods: [name] } : null;
+        },
+        progress() {
+          const row = el('div', 'cr-slots');
+          const fs = bifidoFoods().slice(0, 5);
+          for (let i = 0; i < 5; i++) {
+            const f = fs[i];
+            const s = el('span', 'cr-slot' + (f ? '' : ' empty'));
+            s.dataset.i = i;
+            s.append(tile(f ? f.kind : 5, 52), el('span', '', f ? cap(f.name) : 'Empty'));
+            row.append(s);
+          }
+          return row;
+        },
+      },
+    ];
+
+    const p = CH.page('creator', {
+      title: 'Creator challenges',
+      sub: 'Themed weeks from the creator. Join any you like.',
+    });
+    const h = CH.hero('');
+
+    function card(c) {
+      const joined = CH.state.joined[c.id];
+      const rest = joined && CH.state.paused;
+      const k = el('section', 'pn-card cr-card');
+      const hd = el('div', 'cr-h');
+      const mid = el('div');
+      const have = c.have();
+      k.dataset.id = c.id;
+      k.style.setProperty('--c', chipCol(c.kind));
+      mid.append(el('h2', '', c.title), el('small', '', c.when));
+      const tag = el('span', 'ch-tag' + (done[c.id] || (joined && !rest) ? ' on' : ''));
+      if (done[c.id]) tag.append(svgNode(TICK), 'Finished');
+      else tag.append(rest ? 'Paused' : joined ? `${have} of ${c.need}` : fmt(c.joinedN) + ' in');
+      hd.append(tile(c.kind, 52), mid, tag);
+      const pr = el('div', 'cr-prog');
+      pr.append(c.progress());
+      const ft = el('div', 'cr-foot');
+      const txt = el('p');
+      const nx = c.next();
+      if (!joined) txt.append('Private until you join');
+      else if (done[c.id]) txt.append(el('em', '', 'Done. '), 'Nicely played.');
+      else if (rest) txt.append('Paused. Nothing lost.');
+      else txt.append(el('em', '', `${c.need - have} to go`), ` · ${fmt(c.joinedN)} joined`);
+      ft.append(txt);
+      if (!joined || (!done[c.id] && !rest && nx)) {
+        const b = el('button', 'ch-btn', joined ? nx.label : 'Join');
+        b.type = 'button';
+        b.addEventListener('click', () => (joined ? step(c) : join(c)));
+        ft.append(b);
+      }
+      k.append(hd, el('p', 'cr-goal', c.goal), pr, ft);
+      if (
+        c.id === 'bean' &&
+        joined &&
+        !done.bean &&
+        !rest &&
+        bean.today === NOW &&
+        beanDays()[NOW]
+      ) {
+        const sk = el('button', 'cr-skip', 'Skip ahead to Saturday');
+        sk.type = 'button';
+        sk.addEventListener('click', () => {
+          bean.extra[3] = 1;
+          bean.today = 5;
+          render();
+          pop(p.body.querySelector('.cr-card[data-id="bean"] .pn-day[data-i="3"] b'));
+          h.say('Thursday had lentil soup. Saturday now, one bean day to go.', 'idle');
+        });
+        k.append(sk);
+      }
+      return k;
+    }
+
+    function render() {
+      p.body.replaceChildren(
+        h.node,
+        ...CHAL.map(card),
+        el(
+          'p',
+          'ch-fine',
+          'Bloated? A gut check in Challenges pauses all of these, and nothing is lost.',
+        ),
+      );
+    }
+    function greet() {
+      if (CH.state.paused) return h.say('Paused. They’ll wait for you.', 'idle');
+      if (!CHAL.some((c) => CH.state.joined[c.id]))
+        return h.say('Pick one that sounds fun. You can do more than one.', 'idle');
+      h.say('Nice. Every log counts towards these, wherever you log it.', 'idle');
+    }
+
+    async function join(c) {
+      const ok = await CH.sheet.join({
+        title: `Join ${c.title}?`,
+        lede: c.goal,
+        share: [
+          [1, 'You’re counted in <b>how many joined</b> and finished'],
+          [0, 'Your name, unless you choose to share a finish'],
+          [0, 'Grams, meals or photos'],
+        ],
+      });
+      if (!ok) return;
+      CH.state.joined[c.id] = true;
+      CH.changed();
+      render();
+      pop(p.body.querySelector(`.cr-card[data-id="${c.id}"] .ch-tag`));
+      h.say(
+        c.have()
+          ? `You’re in, and ${c.have()} already count${c.have() === 1 ? 's' : ''}.`
+          : 'You’re in. First one’s the best one.',
+        'joy',
+      );
+    }
+
+    async function step(c) {
+      const nx = c.next();
+      if (!nx) return;
+      const before = c.have();
+      if (c.id === 'bean' && bean.today !== NOW) bean.extra[bean.today] = 1;
+      else CH.log(nx.foods);
+      render();
+      const k = p.body.querySelector(`.cr-card[data-id="${c.id}"]`);
+      const after = c.have();
+      if (after > before) {
+        const target =
+          c.id === 'bean'
+            ? k.querySelector(`.pn-day[data-i="${bean.today}"] b`)
+            : c.id === 'rainbow'
+              ? [...k.querySelectorAll('.pn-col.on i')].pop()
+              : k.querySelector(`.cr-slot[data-i="${after - 1}"] .ch-tile`);
+        pop(target);
+        const r = local(target);
+        const host = local(p.body);
+        sparks(p.body, r.x - host.x + r.w / 2, r.y - host.y + r.h / 2, chipCol(c.kind));
+        bump(k.querySelector('.ch-tag'));
+      }
+      if (after >= c.need) {
+        done[c.id] = true;
+        CH.changed();
+        await wait(still ? 0 : 700);
+        render();
+        finish(c);
+      } else
+        h.say(
+          `${after} of ${c.need}. ${c.need - after === 1 ? 'One more!' : 'Keep going.'}`,
+          'idle',
+        );
+    }
+
+    function confetti(host, x, y) {
+      if (still) return;
+      for (let i = 0; i < 36; i++) {
+        const g = glyph(Math.floor(Math.random() * 25));
+        g.className = 'cr-conf';
+        host.append(g);
+        const a = rand(-Math.PI, 0);
+        const v = rand(120, 260);
+        const dx = Math.cos(a) * v;
+        const dy = Math.sin(a) * v;
+        g.animate(
+          [
+            { transform: `translate(${x}px,${y}px) scale(.3) rotate(0deg)`, opacity: 1 },
+            {
+              transform: `translate(${x + dx}px,${y + dy}px) scale(1.1) rotate(${rand(-200, 200)}deg)`,
+              opacity: 1,
+              offset: 0.45,
+            },
+            {
+              transform: `translate(${x + dx * 1.3}px,${y + dy + 260}px) scale(.8) rotate(${rand(-360, 360)}deg)`,
+              opacity: 0,
+            },
+          ],
+          { duration: rand(1300, 1900), easing: 'cubic-bezier(.2,.7,.4,1)' },
+        ).finished.then(() => g.remove());
+      }
+    }
+
+    function finish(c) {
+      const o = el('div', 'cr-fin');
+      const fc = el('div', 'cr-fc');
+      const badge = el('div', 'cr-badge');
+      const m = maxFig(96).pose('joy');
+      const btns = el('div', 'ch-shbtns');
+      const share = el('button', 'ch-btn no', 'Tell my friends');
+      const ok = el('button', 'ch-btn', 'Done');
+      o.style.setProperty('--c', chipCol(c.kind));
+      o.setAttribute('role', 'dialog');
+      o.setAttribute('aria-label', `${c.title}, finished`);
+      badge.append(glyph(c.kind));
+      m.node.classList.add('cr-fmax');
+      share.type = ok.type = 'button';
+      share.addEventListener('click', () => {
+        share.textContent = 'Shared with friends';
+        share.disabled = true;
+        bump(share);
+      });
+      ok.addEventListener('click', () => {
+        if (still) return o.remove();
+        o.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: 220,
+          fill: 'forwards',
+        }).finished.then(() => o.remove());
+        greet();
+      });
+      btns.append(share, ok);
+      fc.append(
+        badge,
+        m.node,
+        el('small', '', 'Challenge finished'),
+        el('h3', '', `${c.title}, done!`),
+        el('p', '', c.line),
+        el('p', 'cr-who', `You and ${fmt(c.finishedN)} others finished. Sharing is up to you.`),
+        btns,
+      );
+      o.append(fc);
+      p.sec.append(o);
+      if (!still) o.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
+      pop(fc);
+      pop(badge, 240);
+      setTimeout(() => {
+        m.jump(30);
+        confetti(o, 195, 330);
+      }, 420);
+      setTimeout(() => m.jump(22), 1050);
+    }
+
+    p.show = () => {
+      render();
+      greet();
+    };
+    bus.on('ch-paused', () => {
+      if (!p.sec.hidden) {
+        render();
+        greet();
+      }
+    });
+
+    CH.register({
+      id: 'creator',
+      title: 'Creator challenges',
+      kind: 10,
+      kindLabel: '3 this week',
+      joined: () => CHAL.some((c) => CH.state.joined[c.id]),
+      pitch: 'Themed weeks from the creator: Bean week, Eat the rainbow, Fill your Bifido set.',
+      preview() {
+        const row = el('div', 'cr-slots');
+        for (const c of CHAL) {
+          const s = el('span', 'cr-slot' + (done[c.id] ? '' : ' empty'));
+          s.style.setProperty('--c', chipCol(c.kind));
+          s.append(tile(c.kind, 44), el('span', '', c.title));
+          row.append(s);
+        }
+        return row;
+      },
+      status: () => {
+        const joined = CHAL.filter((c) => CH.state.joined[c.id]);
+        const fin = CHAL.filter((c) => done[c.id]).length;
+        if (!joined.length) return ['Bean week, Eat the rainbow, Bifido set'];
+        return [
+          fin
+            ? `${fin} finished · ${joined.length} joined`
+            : `${joined[0].title} · ${joined[0].have()} of ${joined[0].need}`,
+          'on',
+        ];
+      },
+    });
+    CH.creator = { CHAL, done, bean };
+  })();
+</script>

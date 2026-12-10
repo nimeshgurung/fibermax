@@ -1,0 +1,345 @@
+.tabbar {
+  width: 346px;
+  margin-left: -173px;
+  grid-template-columns: repeat(4, 1fr);
+}
+.tabbar .pill {
+  width: calc((100% - 10px) / 4);
+}
+[data-tab='challenges'] .tabbar .pill {
+  transform: translateX(300%);
+}
+.chv {
+  --num: color-mix(in srgb, var(--deep) 62%, var(--ink));
+  z-index: 16;
+  background: linear-gradient(180deg, var(--sky), var(--tint) 46%);
+}
+.chv .phead,
+.chv .cl-bar.glass {
+  height: 152px;
+  padding: 0;
+}
+.chv .cl-large p {
+  margin-top: 6px;
+  font: 700 13px/1.2 var(--font);
+  color: var(--mute);
+}
+.chv .cl-large h1 {
+  font: 800 36px/1 var(--display);
+  letter-spacing: -0.02em;
+}
+#chscroll {
+  padding-top: 142px;
+}
+#chv,
+.ch-page {
+  transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.ch-page {
+  --num: color-mix(in srgb, var(--deep) 62%, var(--ink));
+  position: absolute;
+  inset: 0;
+  z-index: 17;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--sky), var(--tint) 46%);
+  box-shadow: -10px 0 30px color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.ch-page.ch-in {
+  transform: translateX(100%);
+}
+.ch-under {
+  transform: translateX(-30%);
+}
+.ch-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.ch-under > .ch-dim {
+  opacity: 1;
+}
+.ch-on .gear,
+.ch-on .askp {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.ch-page::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 190px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--tint) 0%, transparent),
+    color-mix(in srgb, var(--tint) 88%, transparent) 55%,
+    var(--tint)
+  );
+}
+.ch-page.full::after {
+  display: none;
+}
+.ch-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 176px 0 200px;
+  scrollbar-width: none;
+}
+.ch-scroll::-webkit-scrollbar {
+  display: none;
+}
+.ch-body {
+  display: grid;
+  gap: 16px;
+  padding: 0 16px;
+}
+.ch-head {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 160px;
+  pointer-events: none;
+}
+.ch-bar.glass {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 106px;
+  border-radius: 0;
+  opacity: 0;
+  box-shadow: 0 0.5px 0 color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.ch-back {
+  position: absolute;
+  left: 14px;
+  top: 58px;
+  height: 40px;
+  padding: 0 14px 0 8px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font: 700 15px/1 var(--font);
+  color: var(--ink);
+  pointer-events: auto;
+}
+.ch-back svg {
+  width: 20px;
+  height: 20px;
+}
+.ch-back:active {
+  scale: 0.96;
+}
+.ch-large {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: 108px;
+  transform-origin: 0 50%;
+}
+.ch-large h1 {
+  font: 800 34px/1 var(--display);
+  letter-spacing: -0.02em;
+}
+.ch-large p {
+  margin-top: 6px;
+  font: 700 13px/1.2 var(--font);
+  color: var(--mute);
+}
+.ch-mini {
+  position: absolute;
+  left: 104px;
+  right: 104px;
+  top: 66px;
+  text-align: center;
+  font: 700 17px/24px var(--display);
+  opacity: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ch-cta {
+  position: absolute;
+  z-index: 19;
+  left: 50%;
+  bottom: 98px;
+  height: 52px;
+  padding: 0 22px 0 6px;
+  border-radius: 26px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transform: translateX(-50%);
+  color: var(--ink);
+  font: 600 17px/1 var(--display);
+  white-space: nowrap;
+  transition:
+    opacity 0.25s,
+    scale 0.2s;
+}
+.ch-cta:active {
+  scale: 0.97;
+}
+.ch-cta i {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(135deg, var(--brand), var(--deep));
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--deep) 32%, transparent);
+}
+.ch-cta i svg {
+  width: 21px;
+  height: 21px;
+}
+.ch-cta[aria-disabled='true'] {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.ch-max {
+  position: relative;
+  width: 110px;
+  height: 110px;
+  flex: none;
+  pointer-events: none;
+}
+.ch-max .ch-bod {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 94%;
+  animation: pnbob 2.4s ease-in-out infinite;
+}
+.ch-max img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  filter: hue-rotate(var(--fur, 0deg)) saturate(var(--fs)) brightness(var(--furb, 1));
+  -webkit-user-drag: none;
+}
+.ch-max img.on {
+  opacity: 1;
+}
+.ch-say {
+  position: relative;
+  padding: 12px 15px;
+  border-radius: 18px;
+  background: #fff;
+  font: 700 15px/1.3 var(--display);
+  box-shadow: 0 8px 22px rgba(90, 25, 45, 0.12);
+  text-wrap: pretty;
+}
+.ch-say::after {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  background: #fff;
+  border-radius: 3px;
+  transform: rotate(45deg);
+}
+.ch-tile {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--c) 16%, #fff);
+}
+.ch-tile canvas {
+  width: 32px;
+  height: 32px;
+  display: block;
+}
+.ch-av {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font: 800 15px/1 var(--display);
+  background: var(--c);
+}
+.ch-av.you {
+  box-shadow:
+    0 0 0 2.5px #fff,
+    0 0 0 4.5px var(--deep);
+}
+.ch-btn {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 20px;
+  font: 800 15px/1 var(--font);
+  background: var(--deep);
+  color: #fff;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--deep) 32%, transparent);
+  transition: scale 0.2s;
+}
+.ch-btn.no {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--ink);
+  box-shadow: none;
+}
+.ch-btn:active {
+  scale: 0.96;
+}
+.ch-fine {
+  padding: 4px 12px 0;
+  text-align: center;
+  font: 600 12.5px/1.4 var(--font);
+  color: var(--mute);
+}
+.ch-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 12.5px/1.2 var(--font);
+  color: var(--mute);
+}
+.ch-lock svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.ch-spark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 5;
+}
+@media (prefers-reduced-motion: reduce) {
+  #chv,
+  .ch-page,
+  .ch-dim {
+    transition: none;
+  }
+  .ch-max .ch-bod {
+    animation: none;
+  }
+}

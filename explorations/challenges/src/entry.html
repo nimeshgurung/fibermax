@@ -1,0 +1,11 @@
+<script>
+  (() => {
+    const ITEMS = [];
+    CH.items = ITEMS;
+    CH.register = (item) => {
+      ITEMS.push(item);
+      bus.emit('ch-changed');
+    };
+    CH.changed = () => bus.emit('ch-changed');
+  })();
+</script>

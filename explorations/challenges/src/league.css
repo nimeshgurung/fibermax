@@ -1,0 +1,160 @@
+.ch-hero {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 112px;
+  margin: -6px 0 -6px -8px;
+}
+.ch-hero .ch-say {
+  flex: 1;
+  margin-left: 6px;
+}
+.lg-card {
+  padding: 20px 14px 10px;
+}
+.lg-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 4px 8px;
+}
+.lg-h h2 {
+  font: 800 19px/1.15 var(--display);
+}
+.lg-rows {
+  position: relative;
+}
+.lg-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px 38px minmax(0, 1fr) 52px;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 8px;
+  border-radius: 20px;
+  will-change: transform;
+}
+.lg-row + .lg-row::before {
+  content: '';
+  position: absolute;
+  left: 78px;
+  right: 8px;
+  top: 0;
+  height: 1.5px;
+  background: var(--tint);
+}
+.lg-row.me {
+  background: color-mix(in srgb, var(--brand) 16%, #fff);
+}
+.lg-row.me::before,
+.lg-row.me + .lg-row::before {
+  display: none;
+}
+.lg-rank {
+  font: 800 16px/1 var(--display);
+  color: var(--mute);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.lg-name {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font: 800 15px/1.2 var(--font);
+}
+.lg-name small {
+  font: 700 11.5px/1 var(--font);
+  color: var(--num);
+}
+.lg-beads {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  margin-top: 7px;
+}
+.lg-beads i {
+  flex: 1;
+  border-radius: 3px;
+  background: var(--soft);
+}
+.lg-beads i:nth-child(10n + 1):not(:first-child) {
+  margin-left: 3px;
+}
+.lg-n {
+  text-align: right;
+  font: 900 24px/1 var(--display);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.lg-n small {
+  font: 700 11px/1 var(--font);
+  color: var(--mute);
+  letter-spacing: 0;
+}
+.lg-row.me .lg-n {
+  color: var(--num);
+}
+.lg-ghost {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+  margin: 6px 0 4px;
+  padding: 14px;
+  border-radius: 20px;
+  border: 2px dashed color-mix(in srgb, var(--deep) 28%, transparent);
+  font: 600 13px/1.35 var(--font);
+  color: var(--mute);
+}
+.lg-ghost b {
+  display: block;
+  font: 800 15px/1.2 var(--font);
+  color: var(--ink);
+}
+.lg-rest {
+  display: inline-flex;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: color-mix(in srgb, var(--ink) 66%, transparent);
+}
+.lg-mine {
+  padding: 20px 18px 18px;
+}
+.lg-mine .pn-grid {
+  margin-top: 14px;
+}
+.lg-foot {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+.lg-foot button {
+  padding: 8px 4px;
+  font: 800 13.5px/1 var(--font);
+  color: var(--num);
+}
+.lg-last {
+  padding: 18px;
+  display: grid;
+  grid-template-columns: 54px 1fr;
+  gap: 14px;
+  align-items: center;
+}
+.lg-last output {
+  font: 900 44px/0.9 var(--display);
+  letter-spacing: -0.04em;
+  color: var(--num);
+}
+.lg-last b {
+  display: block;
+  font: 800 16px/1.2 var(--font);
+}
+.lg-last span {
+  display: block;
+  margin-top: 3px;
+  font: 600 13px/1.35 var(--font);
+  color: var(--mute);
+}

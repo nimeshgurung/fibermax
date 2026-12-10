@@ -1,0 +1,49 @@
+<script>
+  (() => {
+    const EXTRA = {
+      'red cabbage': 2,
+      kiwi: 3,
+      chia: 5,
+      blueberries: 3,
+      prunes: 3,
+      'rye bread': 4,
+      leeks: 2,
+      asparagus: 2,
+      artichoke: 5,
+      'black beans': 8,
+      edamame: 5,
+      'sweet potato': 4,
+      mango: 3,
+      beetroot: 2,
+      apples: 4,
+    };
+    function food(name) {
+      if (FOODS[name]) return item(name);
+      const c = window.collections && collections.foods.find((f) => f.name === name);
+      return it(name, EXTRA[name] || 3, c ? c.k : 25);
+    }
+    function log(names, time = 'Now') {
+      const meal = { time, items: names.map(food) };
+      DAYS[NOW].meals.unshift(meal);
+      for (const f of meal.items)
+        for (let q = 0; q < Math.round(f.g * PER_G) && bugs.length < NS; q++)
+          bugs.push(mkBug(bugs.length, f.kind));
+      look();
+      bus.emit('logged', { meal });
+      bus.emit('ch-logged', { meal });
+      return meal;
+    }
+
+    const state = { joined: {}, paused: false, firstName: false };
+    const FRIENDS = [
+      ['Ana', 3],
+      ['Jo', 10],
+      ['Priya', 21],
+      ['Kofi', 6],
+      ['Lena', 1],
+      ['Tom', 13],
+    ];
+
+    Object.assign(CH, { state, log, food, FRIENDS });
+  })();
+</script>

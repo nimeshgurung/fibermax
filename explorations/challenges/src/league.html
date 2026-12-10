@@ -1,0 +1,361 @@
+<script>
+  (() => {
+    const { pop, bump, avatar, maxFig, sparks } = CH.ui;
+    const BASE = { Ana: 16, Jo: 12, Priya: 11, Kofi: 10, Lena: 7, Tom: 4 };
+    const QUEUE = [
+      'red cabbage',
+      'kiwi',
+      'chia',
+      'blueberries',
+      'prunes',
+      'rye bread',
+      'apples',
+      'edamame',
+      'leeks',
+      'mango',
+      'beetroot',
+      'asparagus',
+    ];
+    const nth = (n) =>
+      n + (['th', 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th');
+    const plantsOfFriend = (name, n) => {
+      const r = rng(name.length * 97 + name.charCodeAt(0));
+      const ks = [];
+      while (ks.length < n) {
+        const k = Math.floor(r() * 25);
+        if (!ks.includes(k) || ks.length > 24) ks.push(k);
+      }
+      return ks;
+    };
+
+    function hero(start) {
+      const box = el('div', 'ch-hero');
+      const m = maxFig(104);
+      const b = el('p', 'ch-say', start);
+      b.setAttribute('aria-live', 'polite');
+      box.append(m.node, b);
+      return {
+        node: box,
+        max: m,
+        say(text, pose) {
+          if (b.textContent !== text) {
+            b.textContent = text;
+            bump(b, 1.04);
+          }
+          if (pose) {
+            m.pose(pose);
+            if (pose === 'joy') {
+              m.jump(28);
+              setTimeout(() => m.pose('idle'), 1500);
+            }
+          }
+        },
+      };
+    }
+    CH.hero = hero;
+
+    const p = CH.page('league', {
+      title: 'Variety Maxing',
+      sub: 'Most different plants this week. Resets Monday.',
+    });
+    const h = hero('');
+    const action = CH.cta(p, 'Join the league', act);
+    const L = { counts: { ...BASE }, preview: false, last: null };
+
+    const mine = () => weekPlants();
+    function people() {
+      const all = Object.entries(L.counts).map(([name, n]) => ({
+        name,
+        n,
+        kind: CH.FRIENDS.find((f) => f[0] === name)[1],
+      }));
+      if (CH.state.joined.league) all.push({ name: 'You', n: mine().length, kind: 14, me: true });
+      if (L.preview) all.forEach((x) => (x.n = 0));
+      all.sort((a, b) => b.n - a.n || (a.me ? -1 : b.me ? 1 : 0));
+      all.forEach((x, i) => (x.rank = i && all[i - 1].n === x.n ? all[i - 1].rank : i + 1));
+      return all;
+    }
+    const myRank = () => (people().find((x) => x.me) || {}).rank;
+
+    function beads(x) {
+      const row = el('div', 'lg-beads');
+      const ks = x.me ? mine().map((q) => q.kind) : plantsOfFriend(x.name, x.n);
+      for (let i = 0; i < 30; i++) {
+        const b = el('i');
+        if (i < x.n) b.style.background = chipCol(ks[i] ?? i);
+        row.append(b);
+      }
+      return row;
+    }
+    function row(x) {
+      const r = el('div', 'lg-row' + (x.me ? ' me' : ''));
+      const mid = el('div');
+      const nm = el('p', 'lg-name', x.name);
+      const n = el('p', 'lg-n', String(x.n));
+      r.dataset.who = x.name;
+      if (x.me && CH.state.paused) nm.append(el('small', 'lg-rest', 'Resting, place kept'));
+      n.append(el('small', '', '/30'));
+      mid.append(nm, beads(x));
+      r.append(el('span', 'lg-rank', String(x.rank)), avatar(x.name, x.kind, x.me), mid, n);
+      r.setAttribute('aria-label', `${nth(x.rank)}: ${x.name}, ${x.n} plants`);
+      return r;
+    }
+
+    function table() {
+      const c = el('section', 'pn-card lg-card');
+      const hd = el('div', 'lg-h');
+      const tag = el('span', 'ch-tag', L.preview ? 'Week 4 starts' : '4 days left');
+      hd.append(el('h2', '', 'Your league'), tag);
+      const rows = el('div', 'lg-rows');
+      rows.append(...people().map(row));
+      c.append(hd, rows);
+      if (!CH.state.joined.league) {
+        const g = el('div', 'lg-ghost');
+        const t = el('div');
+        const b = el('button', 'ch-btn', 'Join');
+        b.type = 'button';
+        b.addEventListener('click', join);
+        t.append(
+          el('b', '', 'You’re not in this league'),
+          'Your plants stay private until you join.',
+        );
+        g.append(t, b);
+        c.append(g);
+      }
+      return c;
+    }
+
+    function plantsCard() {
+      const c = el('section', 'pn-card lg-mine');
+      const ps = mine();
+      c.append(
+        el('h2', 'cl-sec', 'Your plants this week'),
+        el(
+          'p',
+          'pn-vtip',
+          ps.length + ' different plants. Each one feeds its own kind of microbe.',
+        ),
+      );
+      c.firstChild.style.margin = '0';
+      c.lastChild.style.cssText = 'margin:6px 0 0;text-align:left';
+      const g = el('ul', 'pn-grid');
+      [...ps].reverse().forEach((q, i) => {
+        const li = el('li', 'pn-sp' + (i === 0 && L.fresh === q.kind ? ' new' : ''));
+        const ti = el('i');
+        li.dataset.k = q.kind;
+        li.style.setProperty('--c', chipCol(q.kind));
+        ti.style.setProperty('--c', chipCol(q.kind));
+        ti.style.clipPath = CH.ui.shape(62, 19);
+        ti.append(glyph(q.kind));
+        li.append(ti, el('span', '', cap(q.name)));
+        g.append(li);
+      });
+      c.append(g);
+      return c;
+    }
+
+    function rules() {
+      const n = el('div', 'ch-note');
+      n.append(
+        el('b', '', 'How it works'),
+        'Count different plants, not grams. Five to ten friends, and everyone is back to zero on Monday. Nobody sees what you ate, only how many.',
+      );
+      return n;
+    }
+
+    function foot() {
+      const f = el('div', 'lg-foot');
+      const a = el('button', '', L.preview ? 'Back to this week' : 'Preview Monday’s reset');
+      a.type = 'button';
+      a.addEventListener('click', () => {
+        L.preview = !L.preview;
+        render();
+        greet();
+      });
+      f.append(a);
+      if (CH.state.joined.league) {
+        const b = el('button', '', CH.state.paused ? 'Resume' : 'Pause');
+        b.type = 'button';
+        b.addEventListener('click', () => CH.sheet.gutCheck());
+        f.append(b);
+      }
+      return f;
+    }
+
+    function lastWeek() {
+      const c = el('section', 'pn-card lg-last');
+      const t = el('div');
+      t.append(
+        el('b', '', 'Last week you ate ' + mine().length + ' plants'),
+        el(
+          'span',
+          '',
+          `${nth(myRank() || 4)} in your league, and your best week yet. It’s all zeros again now.`,
+        ),
+      );
+      c.append(el('output', '', String(mine().length)), t);
+      return c;
+    }
+
+    function render(flip) {
+      const before = new Map();
+      if (flip)
+        p.body
+          .querySelectorAll('.lg-row')
+          .forEach((r) => before.set(r.dataset.who, r.getBoundingClientRect().top));
+      const parts = [h.node];
+      if (L.preview && CH.state.joined.league) parts.push(lastWeek());
+      parts.push(table());
+      if (CH.state.joined.league && !L.preview) parts.push(plantsCard());
+      parts.push(rules(), foot());
+      p.body.replaceChildren(...parts);
+      sync();
+      if (!flip || still) return;
+      const k = scale();
+      p.body.querySelectorAll('.lg-row').forEach((r) => {
+        const was = before.get(r.dataset.who);
+        if (was == null) return pop(r);
+        const dy = (was - r.getBoundingClientRect().top) / k;
+        if (Math.abs(dy) > 1)
+          r.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], {
+            duration: 640,
+            easing: 'cubic-bezier(.3,1.25,.4,1)',
+          });
+      });
+    }
+
+    function greet() {
+      const ps = people();
+      const me = ps.find((x) => x.me);
+      if (L.preview) return h.say('Fresh week. Everyone starts at zero, me included.', 'idle');
+      if (!me) return h.say('Your friends are racing to 30 plants. Fancy it?', 'idle');
+      if (CH.state.paused) return h.say('Resting is allowed. Your place is kept.', 'idle');
+      const ahead = ps.filter((x) => x.n > me.n).pop();
+      if (!ahead)
+        return h.say(
+          me.n >= 30
+            ? 'Thirty plants! Your microbes are throwing a party.'
+            : 'Top of the league. Keep it varied.',
+        );
+      const gap = ahead.n - me.n + 1;
+      h.say(
+        `Every plant counts. ${gap === 1 ? 'One more' : gap === 2 ? 'Two more' : gap + ' more'} and you pass ${ahead.name}.`,
+      );
+    }
+
+    async function join() {
+      const ok = await CH.sheet.join({
+        title: 'Join Variety Maxing?',
+        lede: 'A small league with six friends. Whoever eats the most different plants this week tops it.',
+        share: [
+          [1, 'How many <b>different plants</b> you ate this week'],
+          [1, 'Their <b>colours</b>, as the beads on your row'],
+          [0, 'Grams, meals, photos or the plants’ names'],
+        ],
+      });
+      if (!ok) return;
+      CH.state.joined.league = true;
+      L.preview = false;
+      CH.changed();
+      render(true);
+      const me = people().find((x) => x.me);
+      h.say(`You’re in, ${nth(me.rank)} of ${people().length}. Every plant counts.`, 'joy');
+    }
+
+    async function addPlant() {
+      const have = new Set(mine().map((q) => q.name));
+      const name = QUEUE.find((q) => !have.has(q));
+      if (!name) return;
+      const level = Object.keys(L.counts).filter((nm) => L.counts[nm] === mine().length);
+      const meal = CH.log([name]);
+      L.fresh = meal.items[0].kind;
+      render(true);
+      const myRow = p.body.querySelector('.lg-row.me');
+      const tileNew = p.body.querySelector(`.pn-sp[data-k="${L.fresh}"] i`);
+      pop(tileNew, 120);
+      if (myRow) {
+        const filled = myRow.querySelectorAll('.lg-beads i')[mine().length - 1];
+        pop(filled, 200);
+        const r = local(filled);
+        const host = local(p.body);
+        sparks(p.body, r.x - host.x + r.w / 2, r.y - host.y + 4, chipCol(L.fresh));
+        bump(myRow.querySelector('.lg-n'));
+      }
+      const now = myRank();
+      const n = mine().length;
+      const passed = level.filter((nm) => L.counts[nm] < n);
+      if (n >= 30) h.say('Thirty plants! Your microbes are throwing a party.', 'joy');
+      else if (passed.length)
+        h.say(
+          now === 1
+            ? 'Top of the league! Nicely varied.'
+            : `Passed ${list(passed)}! ${nth(now)} now.`,
+          'joy',
+        );
+      else {
+        const tie = people().find((x) => !x.me && x.n === n);
+        if (tie) h.say(`Level with ${tie.name}. One more?`, 'idle');
+        else greet();
+      }
+    }
+
+    function sync() {
+      if (!CH.state.joined.league) action.set('Join the league', false);
+      else if (L.preview) action.set('Monday preview', true);
+      else if (CH.state.paused) action.set('Paused, nothing lost', true);
+      else action.set('Log a new plant', false);
+    }
+    function act() {
+      if (!CH.state.joined.league) join();
+      else addPlant();
+    }
+
+    let friendT = 0;
+    p.show = () => {
+      L.preview = false;
+      render();
+      greet();
+      clearTimeout(friendT);
+      friendT = setTimeout(() => {
+        L.counts.Priya += 1;
+        if (!p.sec.hidden && !L.preview) {
+          render(true);
+          const r = p.body.querySelector('.lg-row[data-who="Priya"] .lg-n');
+          bump(r);
+        }
+      }, 7000);
+    };
+    p.hide = () => clearTimeout(friendT);
+    bus.on('ch-paused', () => {
+      if (!p.sec.hidden) {
+        render();
+        greet();
+      }
+    });
+
+    CH.register({
+      id: 'league',
+      title: 'Variety Maxing',
+      kind: 3,
+      kindLabel: 'Friends',
+      pitch: 'A weekly league with friends, ranked by different plants. Back to zero every Monday.',
+      preview() {
+        const b = el('div', 'lg-beads');
+        b.style.height = '10px';
+        mine()
+          .slice(0, 30)
+          .forEach((q) => {
+            const x = el('i');
+            x.style.background = chipCol(q.kind);
+            b.append(x);
+          });
+        for (let i = mine().length; i < 30; i++) b.append(el('i'));
+        return b;
+      },
+      status: () =>
+        CH.state.joined.league
+          ? [`${nth(myRank())} of ${people().length} · ${mine().length} plants`, 'on']
+          : ['Six friends are racing to 30 plants'],
+    });
+  })();
+</script>

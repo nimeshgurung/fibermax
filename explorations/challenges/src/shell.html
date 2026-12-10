@@ -1,0 +1,385 @@
+<script>
+  (() => {
+    const CHEV =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>';
+    const LOCK =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>';
+    const PLUS =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+    const TICK =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2 8.8-9.4"/></svg>';
+    const EASE = 'cubic-bezier(.32,.72,0,1)';
+    const PAGES = new Map();
+    const stack = [];
+    const shapes = new Map();
+    const fmt = (n) => Math.round(n).toLocaleString('en-GB');
+    const eio = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+    const svgNode = (s) => {
+      const t = document.createElement('template');
+      t.innerHTML = s.trim();
+      return t.content.firstElementChild;
+    };
+    const shape = (w, r) => {
+      const key = w + ':' + r;
+      if (!shapes.has(key)) shapes.set(key, `path("${squircle(w, w, r)}")`);
+      return shapes.get(key);
+    };
+
+    function tokens(node) {
+      const m = Math.pow(clamp(usualG() / PLAN.profile.goal), 0.62);
+      const set = (k, v) => node.style.setProperty(k, v);
+      set('--brand', hsl(HUE, SMAX * 0.86, 68));
+      set('--deep', hsl(HUE - 3, SMAX * 0.72, DEEPL));
+      set('--tint', hsl(HUE + 4, SMAX * 0.75, 96.5));
+      set('--soft', hsl(HUE + 3, SMAX * 0.8, 91));
+      set('--fs', lerp(0.3, 1.04, m).toFixed(3));
+    }
+
+    function pop(node, delay = 0) {
+      if (!node || still) return;
+      node.animate(
+        [
+          { transform: 'scale(.2)', opacity: 0 },
+          { transform: 'scale(1.22)', opacity: 1, offset: 0.5 },
+          { transform: 'scale(.94)', offset: 0.75 },
+          { transform: 'scale(1)', opacity: 1 },
+        ],
+        { duration: 560, delay, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'backwards' },
+      );
+    }
+    function bump(node, k = 1.14) {
+      if (!node || still) return;
+      node.animate(
+        [{ transform: 'scale(1)' }, { transform: `scale(${k})` }, { transform: 'scale(1)' }],
+        {
+          duration: 420,
+          easing: 'cubic-bezier(.3,1.6,.5,1)',
+        },
+      );
+    }
+    function sparks(host, x, y, col, n = 9) {
+      if (still) return;
+      for (let i = 0; i < n; i++) {
+        const s = el('i', 'ch-spark');
+        const a = (i / n) * TAU + rand(-0.2, 0.2);
+        const r = rand(24, 38);
+        s.style.background = i % 3 ? col : 'var(--deep)';
+        s.style.left = x + 'px';
+        s.style.top = y + 'px';
+        host.append(s);
+        s.animate(
+          [
+            { transform: 'translate(0,0) scale(1.2)', opacity: 1 },
+            {
+              transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px) scale(.2)`,
+              opacity: 0,
+            },
+          ],
+          { duration: 520 + rand(0, 160), easing: 'cubic-bezier(.2,.8,.3,1)' },
+        ).finished.then(() => s.remove());
+      }
+    }
+    function count(out, from, to, ms = 800) {
+      if (still || from === to) {
+        out.textContent = fmt(to);
+        return Promise.resolve();
+      }
+      return tween(ms, (k) => (out.textContent = fmt(lerp(from, to, k))), eio).then(() =>
+        bump(out),
+      );
+    }
+    function tile(kind, size = 44) {
+      const t = el('i', 'ch-tile');
+      t.style.setProperty('--c', chipCol(kind));
+      t.style.clipPath = shape(size, Math.round(size * 0.31));
+      if (size !== 44) t.style.width = t.style.height = size + 'px';
+      t.append(glyph(kind));
+      return t;
+    }
+    function avatar(name, kind, you) {
+      const a = el('span', 'ch-av' + (you ? ' you' : ''), name[0]);
+      a.style.setProperty('--c', chipCol(kind));
+      a.setAttribute('aria-hidden', 'true');
+      return a;
+    }
+    function lockLine(text) {
+      const p = el('p', 'ch-lock');
+      p.append(svgNode(LOCK), text);
+      return p;
+    }
+
+    function maxFig(size = 110) {
+      const box = el('div', 'ch-max');
+      const bod = el('div', 'ch-bod');
+      const imgs = {};
+      for (const p of ['idle', 'open', 'joy', 'tired']) {
+        const im = new Image();
+        im.alt = '';
+        im.draggable = false;
+        im.src = ART.frames[p] || '';
+        bod.append(im);
+        imgs[p] = im;
+      }
+      box.style.width = box.style.height = size + 'px';
+      box.append(bod);
+      box.setAttribute('aria-hidden', 'true');
+      let cur = '';
+      const api = {
+        node: box,
+        pose(p) {
+          if (p === cur) return api;
+          if (imgs[cur]) imgs[cur].classList.remove('on');
+          imgs[p].classList.add('on');
+          cur = p;
+          return api;
+        },
+        jump(h = 26) {
+          if (still) return;
+          bod.animate(
+            [
+              { transform: 'translateY(0) scale(1,1)' },
+              { transform: 'translateY(2px) scale(1.08,.9)', offset: 0.15 },
+              { transform: `translateY(${-h}px) scale(.96,1.05)`, offset: 0.45 },
+              { transform: 'translateY(0) scale(1.06,.93)', offset: 0.8 },
+              { transform: 'translateY(0) scale(1,1)' },
+            ],
+            { duration: 620, easing: 'ease-out', composite: 'add' },
+          );
+        },
+      };
+      return api.pose('idle');
+    }
+
+    function collapse(p) {
+      const s = Math.max(0, p.scroll.scrollTop);
+      p.large.style.transform = `translateY(${-s}px)`;
+      p.large.style.opacity = (1 - ss(8, 44, s)).toFixed(3);
+      p.bar.style.opacity = ss(40, 80, s).toFixed(3);
+      p.mini.style.opacity = ss(54, 80, s).toFixed(3);
+    }
+
+    function page(id, { title, sub = '', back = 'Challenges', full = false }) {
+      const sec = el('section', 'ch-page ch-in' + (full ? ' full' : ''));
+      sec.id = 'ch-' + id;
+      sec.hidden = true;
+      sec.setAttribute('aria-label', title);
+      const scroll = el('div', 'ch-scroll');
+      const body = el('div', 'ch-body');
+      const head = el('header', 'ch-head');
+      const bar = el('div', 'ch-bar glass');
+      const bk = el('button', 'ch-back glass');
+      const large = el('div', 'ch-large');
+      const mini = el('p', 'ch-mini', title);
+      const subP = el('p', '', sub);
+      bk.type = 'button';
+      bk.append(svgNode(CHEV), el('span', '', back));
+      bk.setAttribute('aria-label', 'Back to ' + back);
+      bk.addEventListener('click', () => nav.back());
+      large.append(el('h1', '', title), subP);
+      head.append(bar, bk, large, mini);
+      if (full) sec.append(body, head, el('i', 'ch-dim'));
+      else {
+        scroll.append(body);
+        sec.append(scroll, head, el('i', 'ch-dim'));
+      }
+      document.querySelector('#screen > .status').before(sec);
+      const p = {
+        id,
+        sec,
+        body,
+        scroll,
+        head,
+        bar,
+        large,
+        mini,
+        sub: subP,
+        show: null,
+        hide: null,
+      };
+      if (!full) scroll.addEventListener('scroll', () => collapse(p), { passive: true });
+      tokens(sec);
+      PAGES.set(id, p);
+      return p;
+    }
+
+    function cta(p, label, onClick) {
+      const b = el('button', 'ch-cta glass');
+      const i = el('i');
+      const lab = el('span', '', label);
+      b.type = 'button';
+      i.append(svgNode(PLUS));
+      b.append(i, lab);
+      b.addEventListener('click', () => {
+        if (b.getAttribute('aria-disabled') !== 'true') onClick();
+      });
+      p.sec.append(b);
+      return {
+        node: b,
+        set(text, off) {
+          lab.textContent = text;
+          b.setAttribute('aria-disabled', off ? 'true' : 'false');
+          i.replaceChildren(svgNode(off ? TICK : PLUS));
+        },
+      };
+    }
+
+    const TROPHY =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5.5a5 5 0 0 1-10 0z" fill="currentColor" fill-opacity=".22"/><path d="M7 6.5H4.5a3 3 0 0 0 3.2 4M17 6.5h2.5a3 3 0 0 1-3.2 4M12 14.5V18M8.5 20.5h7"/></svg>';
+    const tabB = el('button');
+    tabB.type = 'button';
+    tabB.id = 'tab-challenges';
+    tabB.setAttribute('role', 'tab');
+    tabB.setAttribute('aria-selected', 'false');
+    tabB.setAttribute('aria-controls', 'chv');
+    tabB.append(svgNode(TROPHY), 'Challenges');
+    $('tab-collections').after(tabB);
+
+    const root = el('section', 'view chv');
+    const rscroll = el('div', 'pscroll');
+    const rbody = el('div', 'ch-body');
+    const rhead = el('header', 'phead');
+    const rbar = el('div', 'cl-bar glass');
+    const rlarge = el('div', 'cl-large');
+    const rmini = el('div', 'cl-mini', 'Challenges');
+    const rsub = el('p', '', `Week ${PLAN.profile.week} · ${DAYS[0].n} to ${DAYS[6].n} December`);
+    root.id = 'chv';
+    root.hidden = true;
+    root.inert = true;
+    root.setAttribute('aria-label', 'Challenges');
+    rscroll.id = 'chscroll';
+    rscroll.append(rbody);
+    rlarge.append(el('h1', '', 'Challenges'), rsub);
+    rhead.append(rbar, rlarge, rmini);
+    root.append(rscroll, rhead, el('i', 'ch-dim'));
+    $('coll').after(root);
+    rscroll.addEventListener(
+      'scroll',
+      () => {
+        const s = Math.max(0, rscroll.scrollTop);
+        rlarge.style.transform = `translateY(${-s}px)`;
+        rlarge.style.opacity = (1 - ss(8, 44, s)).toFixed(3);
+        rbar.style.opacity = ss(26, 58, s).toFixed(3);
+        rmini.style.opacity = ss(40, 64, s).toFixed(3);
+      },
+      { passive: true },
+    );
+    tokens(root);
+    TABS.push('challenges');
+    VIEW.challenges = 'chv';
+    tabB.addEventListener('click', () => {
+      if (tab === 'challenges' && stack.length) nav.home();
+      else if (tab === 'challenges')
+        rscroll.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+      else setTab('challenges');
+    });
+
+    const top = () => (stack.length ? PAGES.get(stack[stack.length - 1]).sec : root);
+    const settle = (ms) => wait(still ? 0 : ms);
+
+    const nav = {
+      get depth() {
+        return stack.length;
+      },
+      get top() {
+        return stack[stack.length - 1] || null;
+      },
+      async push(id) {
+        const p = PAGES.get(id);
+        if (!p || stack.includes(id)) return;
+        if (tab !== 'challenges') setTab('challenges', true);
+        const from = top();
+        stack.push(id);
+        scr.classList.add('ch-on');
+        p.sec.style.zIndex = 17 + stack.length;
+        p.sec.hidden = false;
+        p.sec.inert = false;
+        if (p.scroll) p.scroll.scrollTop = 0;
+        if (!p.sec.classList.contains('full')) collapse(p);
+        tokens(p.sec);
+        try {
+          if (p.show) p.show();
+        } catch (e) {
+          console.error(e);
+        }
+        void p.sec.offsetWidth;
+        p.sec.classList.remove('ch-in');
+        from.classList.add('ch-under');
+        from.inert = true;
+        await settle(500);
+      },
+      async back() {
+        const id = stack.pop();
+        if (!id) return;
+        const p = PAGES.get(id);
+        const under = top();
+        under.classList.remove('ch-under');
+        under.inert = false;
+        p.sec.classList.add('ch-in');
+        if (!stack.length) scr.classList.remove('ch-on');
+        if (p.hide) p.hide();
+        await settle(500);
+        if (!stack.includes(id)) p.sec.hidden = true;
+      },
+      async home() {
+        while (stack.length > 1) {
+          const p = PAGES.get(stack.pop());
+          p.sec.hidden = true;
+          p.sec.classList.add('ch-in');
+          p.sec.classList.remove('ch-under');
+          if (p.hide) p.hide();
+        }
+        return nav.back();
+      },
+      reset() {
+        while (stack.length) {
+          const p = PAGES.get(stack.pop());
+          p.sec.hidden = true;
+          p.sec.classList.add('ch-in');
+          p.sec.classList.remove('ch-under');
+          if (p.hide) p.hide();
+        }
+        root.classList.remove('ch-under');
+        scr.classList.remove('ch-on');
+      },
+    };
+
+    bus.on('tab', (t) => {
+      if (t === 'challenges') return bus.emit('ch-root');
+      nav.reset();
+      if (root.hidden) return;
+      const out = root.getAnimations();
+      const hide = () => {
+        if (tab !== 'challenges') root.hidden = true;
+      };
+      if (out.length) Promise.all(out.map((a) => a.finished)).then(hide, hide);
+      else hide();
+    });
+    bus.on('theme', () => {
+      tokens(root);
+      PAGES.forEach((p) => tokens(p.sec));
+    });
+
+    window.CH = {
+      nav,
+      root: { sec: root, body: rbody, scroll: rscroll },
+      page,
+      cta,
+      ui: {
+        pop,
+        bump,
+        sparks,
+        count,
+        tile,
+        avatar,
+        maxFig,
+        lockLine,
+        svgNode,
+        shape,
+        fmt,
+        eio,
+        tokens,
+      },
+      icons: { CHEV, LOCK, PLUS, TICK },
+    };
+  })();
+</script>

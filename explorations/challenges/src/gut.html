@@ -1,0 +1,344 @@
+<script>
+  (() => {
+    const { pop, bump, count, tile, maxFig, svgNode, fmt } = CH.ui;
+    const NAMES = [
+      'Sam',
+      'Ana',
+      'Mei',
+      'Ravi',
+      'Ellie',
+      'Noor',
+      'Finn',
+      'Aisha',
+      'Leo',
+      'Maya',
+      'Ollie',
+      'Zara',
+      'Ben',
+      'Ines',
+      'Kai',
+      'Rosa',
+      'Dev',
+      'Hana',
+      'Luca',
+      'Theo',
+    ];
+    const PLANTS = Object.entries(KMETA).map(([k, [name]]) => [name, +k]);
+    const MILES = [
+      [1000000, 'Live Q&A'],
+      [2000000, 'Recipe drop'],
+      [3000000, 'Max’s new look'],
+    ];
+    const UNLOCK = {
+      'Recipe drop':
+        '2,000,000 plants, fed by all of you. Three new bean recipes are waiting in Ask Max.',
+      'Max’s new look': 'Three million plants. Max has a new coat, and it’s yours to try.',
+    };
+    const MEALS = [
+      ['lentils', 'spinach', 'brown rice'],
+      ['chickpeas', 'carrots', 'red cabbage'],
+      ['blueberries', 'oats', 'walnuts'],
+    ];
+    const NEXT = ['your lunch', 'your dinner', 'a snack'];
+    const pick = (a) => a[Math.floor(Math.random() * a.length)];
+    const g = { total: 1999968, meals: 0, mine: 0, busy: false };
+
+    const p = CH.page('gut', { title: 'The Big Gut', full: true });
+    const live = el('span', 'bg-live', '312 feeding now');
+    p.sub.append(live, ' · 12,408 followers, one gut');
+    const cv = el('canvas', 'bg-cv');
+    cv.setAttribute('role', 'img');
+    cv.setAttribute('aria-label', 'One giant gut colony fed by every follower');
+    const feed = el('div', 'bg-feed');
+    feed.setAttribute('aria-live', 'polite');
+    const max = maxFig(124);
+    max.node.classList.add('bg-max');
+    const bubble = el('p', 'ch-say bg-say');
+    const card = el('section', 'pn-card bg-card');
+    const out = el('output', '', fmt(g.total));
+    const num = el('div', 'bg-num');
+    num.append(out, el('span', '', 'plants fed together this month'));
+    const trk = el('div', 'bg-trk');
+    const bar = squiggle('Progress to the next unlock');
+    trk.append(bar.node);
+    const ms = el('div', 'bg-ms');
+    card.append(num, trk, ms);
+    p.body.append(cv, el('div', 'bg-veil'), feed, card, max.node, bubble);
+    const col = CH.colony(cv, {
+      w: 390,
+      h: 844,
+      box: { x0: 12, x1: 378, y0: 178, y1: 536 },
+      n: 900,
+      start: 560,
+    });
+    const action = CH.cta(p, 'Join the Big Gut', act);
+
+    let sayT = 0;
+    function say(text, ms = 3200) {
+      bubble.textContent = text;
+      bubble.classList.add('on');
+      clearTimeout(sayT);
+      sayT = setTimeout(() => bubble.classList.remove('on'), ms);
+    }
+
+    function milestones() {
+      const i = MILES.findIndex(([at]) => g.total < at);
+      const [from] = MILES[i - 1] || [0];
+      const [to, name] = MILES[i] || MILES[MILES.length - 1];
+      const done = el('span', 'bg-m done');
+      done.append(svgNode(CH.icons.TICK), MILES[i - 1][1]);
+      const next = el('span', 'bg-m next');
+      next.append(name, el('em', '', fmt(to - g.total) + ' to go'));
+      ms.replaceChildren(done, next);
+      if (MILES[i + 1]) ms.append(el('span', 'bg-m', MILES[i + 1][1]));
+      bar.set((g.total - from) / (to - from), `${fmt(to - g.total)} plants until ${name}`);
+      return name;
+    }
+
+    function addTotal(n) {
+      const before = milestones();
+      const from = g.total;
+      g.total += n;
+      count(out, from, g.total, 420);
+      const after = milestones();
+      if (after !== before) unlock(before);
+    }
+
+    let pills = [];
+    function pill(kind, text, me) {
+      const pl = el('div', 'bg-pill' + (me ? ' me' : ''));
+      const words = el('span');
+      words.append(...text);
+      pl.append(tile(kind, 30), words);
+      pl.style.transform = 'translateY(26px) scale(.92)';
+      pl.style.opacity = '0';
+      feed.append(pl);
+      pills.unshift(pl);
+      void pl.offsetWidth;
+      pills.forEach((x, i) => {
+        x.style.transform = `translateY(${-i * 42}px)`;
+        x.style.opacity = i > 2 ? '0' : String(1 - i * 0.3);
+      });
+      pills.slice(4).forEach((x) => x.remove());
+      pills = pills.slice(0, 4);
+    }
+
+    let loop = 0;
+    function tick() {
+      const [plant, kind] = pick(PLANTS);
+      const b = el('b', '', pick(NAMES));
+      pill(kind, [b, ' added ' + plant]);
+      for (let q = 0; q < 1 + (Math.random() < 0.35); q++) col.add(kind);
+      addTotal(1 + Math.floor(Math.random() * 3));
+      live.textContent = 300 + Math.floor(Math.random() * 40) + ' feeding now';
+      loop = setTimeout(tick, rand(900, 1700));
+    }
+
+    async function join() {
+      const ok = await CH.sheet.join({
+        title: 'Join the Big Gut?',
+        lede: 'Every plant you log adds microbes to one giant gut, fed by everyone who follows along.',
+        share: [
+          [1, 'The <b>plant</b> you added, like lentils'],
+          [1, 'Your <b>first name</b>, only if you switch it on'],
+          [0, 'Grams, meals, photos or how your gut feels'],
+        ],
+        name: true,
+      });
+      if (!ok) return;
+      CH.state.joined.gut = true;
+      CH.changed();
+      sync();
+      max.pose('joy').jump();
+      say('You’re in. Feed me and everyone sees it bloom.');
+      setTimeout(() => max.pose('idle'), 1400);
+    }
+
+    function mouth() {
+      return { x: 195, y: 434 + 124 * 0.63 };
+    }
+    async function fly(chip) {
+      const r = local(chip);
+      const x0 = r.x + r.w / 2;
+      const y0 = r.y + r.h / 2;
+      chip.style.transition = 'none';
+      max.pose('open');
+      await wait(still ? 0 : 160);
+      await tween(
+        520,
+        (t) => {
+          const m = mouth();
+          const cx = (x0 + m.x) / 2 + (x0 < m.x ? -30 : 30);
+          const cy = Math.min(y0, m.y) - 80;
+          const u = 1 - t;
+          const x = u * u * x0 + 2 * u * t * cx + t * t * m.x;
+          const y = u * u * y0 + 2 * u * t * cy + t * t * m.y;
+          chip.style.translate = `${x - r.w / 2}px ${y - r.h / 2}px`;
+          chip.style.scale = String(lerp(1, 0.25, ss(0.2, 1, t)));
+          chip.style.opacity = String(1 - ss(0.8, 1, t));
+        },
+        CH.ui.eio,
+      );
+      chip.remove();
+    }
+
+    async function feedMe() {
+      if (g.busy || g.meals >= MEALS.length) return;
+      g.busy = true;
+      action.set('Feeding…', true);
+      const meal = CH.log(MEALS[g.meals], 'Now');
+      g.meals++;
+      const chips = meal.items.map((f) => {
+        const c = el('div', 'chip', cap(f.name));
+        c.style.background = chipCol(f.kind);
+        c.style.transition = 'none';
+        p.body.append(c);
+        return [c, f];
+      });
+      let x = 195 - (chips.reduce((s, [c]) => s + c.offsetWidth, 0) + 10 * (chips.length - 1)) / 2;
+      for (const [c] of chips) {
+        c.style.translate = `${x}px 330px`;
+        x += c.offsetWidth + 10;
+      }
+      for (const [c] of chips) {
+        void c.offsetWidth;
+        c.style.transition = '';
+        c.classList.add('on');
+        await wait(still ? 0 : 200);
+      }
+      await wait(still ? 0 : 500);
+      const born = [];
+      for (const [c, f] of chips) {
+        await fly(c);
+        max.pose('idle').jump(10);
+        const n = Math.max(3, Math.round(f.g * PER_G));
+        for (let q = 0; q < n; q++)
+          born.push(col.add(f.kind, { from: { x: 195, y: 479 }, mine: true, delay: q * 0.03 }));
+        await wait(still ? 0 : 240);
+      }
+      g.mine += born.length;
+      const names = meal.items.map((f) => f.name);
+      pill(meal.items[0].kind, [el('b', '', 'You'), ' added ' + list(names)], true);
+      addTotal(names.length);
+      max.pose('joy').jump(30);
+      say('That’s yours, glowing. Can you spot it?');
+      await wait(still ? 0 : 900);
+      yours(born);
+      setTimeout(() => max.pose('idle'), 1200);
+      g.busy = false;
+      sync();
+    }
+
+    function yours(born) {
+      const live = born.filter((b) => !b.gone);
+      if (!live.length) return;
+      const cx = live.reduce((s, b) => s + b.x, 0) / live.length;
+      const cy = Math.min(...live.map((b) => b.y)) - 18;
+      const tag = el('span', 'bg-yours', CH.state.firstName ? 'Yours' : 'Yours, shown as Someone');
+      tag.style.left = clamp(cx, 90, 300) + 'px';
+      tag.style.top = clamp(cy, 140, 470) + 'px';
+      p.body.append(tag);
+      pop(tag);
+      setTimeout(() => {
+        if (still) return tag.remove();
+        tag
+          .animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400 })
+          .finished.then(() => tag.remove());
+      }, 2600);
+    }
+
+    async function unlock(name) {
+      const u = el('div', 'pn-card bg-un');
+      const ok = el('button', 'ch-btn', 'Lovely');
+      ok.type = 'button';
+      u.append(
+        el('small', '', 'Unlocked together'),
+        el('h3', '', name),
+        el('p', '', UNLOCK[name] || ''),
+        ok,
+      );
+      p.body.append(u);
+      pop(u);
+      ok.addEventListener('click', () => {
+        if (still) return u.remove();
+        u.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.9)' }], {
+          duration: 220,
+          fill: 'forwards',
+        }).finished.then(() => u.remove());
+      });
+      for (let i = 0; i < 80; i++) {
+        const a = rand(0, TAU);
+        const v = rand(260, 760);
+        col.add(Math.floor(Math.random() * 25), {
+          from: { x: 195, y: 320 },
+          vx: Math.cos(a) * v,
+          vy: Math.sin(a) * v - 120,
+          delay: i * 0.006,
+        });
+      }
+      bump(card, 1.04);
+      max.pose('joy').jump(34);
+      setTimeout(() => max.jump(26), 560);
+      setTimeout(() => max.pose('idle'), 1800);
+      say('We did that. All of us.', 3400);
+    }
+
+    function sync() {
+      const s = CH.state;
+      if (!s.joined.gut) action.set('Join the Big Gut', false);
+      else if (s.paused) action.set('Paused, nothing lost', true);
+      else if (g.meals >= MEALS.length) action.set('Fed today', true);
+      else if (!g.busy) action.set('Feed it ' + NEXT[g.meals], false);
+    }
+    function act() {
+      if (!CH.state.joined.gut) join();
+      else feedMe();
+    }
+
+    p.show = () => {
+      col.retheme();
+      col.start();
+      milestones();
+      sync();
+      clearTimeout(loop);
+      loop = setTimeout(tick, 700);
+      if (!CH.state.joined.gut) setTimeout(() => say('Everyone’s plants, one gut. Want in?'), 700);
+      else if (CH.state.paused)
+        setTimeout(() => say('Rest up. Your microbes are still in there.'), 700);
+    };
+    p.hide = () => {
+      col.stop();
+      clearTimeout(loop);
+    };
+    bus.on('ch-paused', sync);
+    bus.on('theme', () => col.retheme());
+
+    function preview() {
+      const c = el('canvas', 'ch-mini-col');
+      const mini = CH.colony(c, {
+        w: 322,
+        h: 64,
+        box: { x0: 8, x1: 314, y0: 8, y1: 56 },
+        n: 110,
+        start: 110,
+        size: 0.9,
+        seed: 3,
+      });
+      requestAnimationFrame(() => mini.paint());
+      return c;
+    }
+
+    CH.register({
+      id: 'gut',
+      title: 'The Big Gut',
+      kind: 21,
+      kindLabel: 'Everyone',
+      pitch: 'Every follower feeds one shared gut. Watch it fill up, and unlock things together.',
+      preview,
+      status: () =>
+        CH.state.joined.gut
+          ? [`${fmt(g.total)} plants · ${g.mine} microbes are yours`, 'on']
+          : ['One gut fed by 12,408 followers'],
+    });
+  })();
+</script>

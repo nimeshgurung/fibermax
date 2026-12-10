@@ -1,0 +1,212 @@
+<script>
+  (() => {
+    const KINDS = 25;
+    const pickKind = (r) => (r() < 0.05 ? -1 : Math.floor(r() * KINDS));
+
+    function slotsIn(box, n, seed) {
+      const r = rng(seed);
+      const W = box.x1 - box.x0;
+      const H = box.y1 - box.y0;
+      const cell = Math.sqrt((W * H) / n);
+      const cols = Math.max(1, Math.round(W / cell));
+      const rows = Math.max(1, Math.round(H / cell));
+      const pts = [];
+      for (let j = 0; j < rows; j++)
+        for (let i = 0; i < cols; i++)
+          pts.push({
+            x: box.x0 + (i + 0.5 + (r() - 0.5) * 0.85 + ((j % 2) - 0.5) * 0.4) * (W / cols),
+            y: box.y0 + (j + 0.5 + (r() - 0.5) * 0.85) * (H / rows),
+          });
+      for (let i = pts.length - 1; i > 0; i--) {
+        const j = Math.floor(r() * (i + 1));
+        [pts[i], pts[j]] = [pts[j], pts[i]];
+      }
+      return pts;
+    }
+
+    function colony(cv, { w, h, box, n, start, size = 1, seed = 7 }) {
+      const D = Math.min(2, devicePixelRatio || 1);
+      const c = cv.getContext('2d');
+      const slots = slotsIn(box, n, seed);
+      const sprites = new Map();
+      const r = rng(seed + 1);
+      let bugs = [];
+      let raf = 0;
+      let deep = '';
+      cv.width = Math.round(w * D);
+      cv.height = Math.round(h * D);
+
+      function sprite(kind) {
+        let s = sprites.get(kind);
+        if (s) return s;
+        const k = 2.4 * D * size;
+        const px = Math.ceil(34 * k);
+        const [fill, line] = kindCol(kind, 0.92);
+        s = document.createElement('canvas');
+        s.width = s.height = px;
+        const g = s.getContext('2d');
+        g.setTransform(k, 0, 0, k, px / 2, px / 2);
+        bug(g, kind < 0 ? kind & 1 : kind % 10, 0, 0, 0, 1, fill, line, 1);
+        s.k = k;
+        sprites.set(kind, s);
+        return s;
+      }
+      function retheme() {
+        sprites.clear();
+        deep = hsl(HUE - 3, SMAX * 0.72, DEEPL);
+      }
+      function make(i, kind, born) {
+        const q = slots[i];
+        return {
+          i,
+          kind,
+          born,
+          x: q.x,
+          y: q.y,
+          vx: 0,
+          vy: 0,
+          ph: hash(i, 9) * 100,
+          a: hash(i, 8) * TAU,
+          z: 0.38 + hash(i, 7) * 0.26,
+          gone: 0,
+          mine: 0,
+        };
+      }
+      for (let i = 0; i < Math.min(start, slots.length); i++) bugs.push(make(i, pickKind(r), -9));
+
+      function freeSlot() {
+        const used = new Set(bugs.filter((b) => !b.gone).map((b) => b.i));
+        const open = [];
+        for (let i = 0; i < slots.length; i++) if (!used.has(i)) open.push(i);
+        if (open.length) return open[Math.floor(Math.random() * open.length)];
+        const old = bugs.filter((b) => !b.gone && !b.mine);
+        const victim = old[Math.floor(Math.random() * old.length)];
+        victim.gone = performance.now() / 1000;
+        return victim.i;
+      }
+
+      function add(kind, o = {}) {
+        const t = performance.now() / 1000;
+        const b = make(o.slot ?? freeSlot(), kind, t + (o.delay || 0));
+        if (o.from && !still) {
+          b.x = o.from.x + rand(-10, 10);
+          b.y = o.from.y + rand(-4, 6);
+          b.vx = o.vx ?? rand(-170, 170);
+          b.vy = o.vy ?? rand(-560, -300);
+        }
+        if (o.mine) b.mine = t + (o.delay || 0);
+        bugs.push(b);
+        return b;
+      }
+
+      function put(s, x, y, ang, scl, alpha) {
+        const ww = (s.width * scl) / s.k;
+        c.globalAlpha = alpha;
+        c.setTransform(
+          D * Math.cos(ang),
+          D * Math.sin(ang),
+          -D * Math.sin(ang),
+          D * Math.cos(ang),
+          x * D,
+          y * D,
+        );
+        c.drawImage(s, -ww / 2, -ww / 2, ww, ww);
+      }
+
+      function glow() {
+        c.setTransform(D, 0, 0, D, 0, 0);
+        for (const [gx, gy, gr, dh] of [
+          [w * 0.27, lerp(box.y0, box.y1, 0.35), w * 0.5, -6],
+          [w * 0.75, lerp(box.y0, box.y1, 0.72), w * 0.45, 24],
+        ]) {
+          const g = c.createRadialGradient(gx, gy, 0, gx, gy, gr);
+          g.addColorStop(0, `hsla(${HUE + dh},88%,80%,.42)`);
+          g.addColorStop(1, `hsla(${HUE},80%,85%,0)`);
+          c.fillStyle = g;
+          c.fillRect(0, 0, w, h);
+        }
+      }
+
+      function halo(b, t) {
+        const age = t - b.mine;
+        if (age < 0 || age > 9) return;
+        const k = 1 - ss(6, 9, age);
+        c.setTransform(D, 0, 0, D, 0, 0);
+        c.globalAlpha = (0.22 + 0.12 * Math.sin(t * 5 + b.ph)) * k;
+        c.fillStyle = deep;
+        c.beginPath();
+        c.arc(b.x, b.y, 14 * b.z * size + 3, 0, TAU);
+        c.fill();
+      }
+
+      function draw(t, dt) {
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.clearRect(0, 0, cv.width, cv.height);
+        glow();
+        const keep = [];
+        for (const b of bugs) {
+          if (t < b.born) {
+            keep.push(b);
+            continue;
+          }
+          if (b.gone && t - b.gone > 0.6) continue;
+          keep.push(b);
+          const q = slots[b.i];
+          const hx = q.x + n1(t * 0.1 + b.ph, 1) * 7;
+          const hy = q.y + n1(t * 0.1 + b.ph, 2) * 6;
+          if (still) {
+            b.x = hx;
+            b.y = hy;
+          } else {
+            b.vx += ((hx - b.x) * 5 - b.vx * 3.1) * dt;
+            b.vy += ((hy - b.y) * 5 - b.vy * 3.1) * dt;
+            b.x += b.vx * dt;
+            b.y += b.vy * dt;
+          }
+          const a = still ? 1 : clamp((t - b.born) / 0.5);
+          const popK = a < 1 ? 0.4 + 0.6 * a + 0.4 * Math.sin(a * Math.PI) : 1;
+          const fade = b.gone ? 1 - clamp((t - b.gone) / 0.6) : 1;
+          if (b.mine) halo(b, t);
+          const ang = b.a + n1(t * 0.08 + b.ph, 3) * 1.2 + (1 - a) * 3;
+          put(sprite(b.kind), b.x, b.y, ang, b.z * popK * size, (b.z < 0.48 ? 0.78 : 1) * fade);
+        }
+        bugs = keep;
+        c.globalAlpha = 1;
+      }
+
+      let last = 0;
+      function frame(ms) {
+        raf = requestAnimationFrame(frame);
+        const t = ms / 1000;
+        const dt = last ? clamp(t - last, 0, 0.05) : 0;
+        last = t;
+        draw(t, dt);
+      }
+      retheme();
+      return {
+        add,
+        slots,
+        get count() {
+          return bugs.filter((b) => !b.gone).length;
+        },
+        mine: () => bugs.filter((b) => b.mine && !b.gone),
+        start() {
+          if (!raf) {
+            last = 0;
+            raf = requestAnimationFrame(frame);
+          }
+        },
+        stop() {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        },
+        paint() {
+          draw(performance.now() / 1000, 0);
+        },
+        retheme,
+      };
+    }
+
+    CH.colony = colony;
+  })();
+</script>

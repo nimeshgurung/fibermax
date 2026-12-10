@@ -1,0 +1,86 @@
+<script>
+  (() => {
+    const { svgNode, tile, pop } = CH.ui;
+    const p = CH.root;
+    const SHIELD =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.4-3 8-7 9.5-4-1.5-7-5.1-7-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.4-4.6"/></svg>';
+
+    function intro() {
+      const n = el('div', 'ch-intro');
+      const i = el('i');
+      const t = el('div');
+      i.append(svgNode(SHIELD));
+      t.append(
+        el('b', '', 'Private unless you join'),
+        'Nobody sees anything until you say so. Ranked by plants and days, never grams. Pause any time and lose nothing.',
+      );
+      n.append(i, t);
+      return n;
+    }
+
+    function card(item) {
+      const c = el('button', 'pn-card ch-card');
+      const h = el('div', 'ch-ch');
+      const joined = item.joined ? item.joined() : CH.state.joined[item.id];
+      const rest = joined && CH.state.paused;
+      const tag = el('span', 'ch-tag' + (joined && !rest ? ' on' : ''));
+      c.type = 'button';
+      c.dataset.id = item.id;
+      if (joined && !rest) tag.append(svgNode(CH.icons.TICK));
+      tag.append(rest ? 'Paused' : joined ? 'Joined' : item.kindLabel || 'Opt-in');
+      h.append(tile(item.kind), el('h2', '', item.title), tag);
+      c.append(h, el('p', 'ch-pitch', item.pitch));
+      if (item.preview) {
+        const pv = el('div', 'ch-prev');
+        pv.append(item.preview());
+        c.append(pv);
+      }
+      c.addEventListener('click', () => CH.nav.push(item.id));
+      return c;
+    }
+
+    function gutCard() {
+      const c = el('section', 'pn-card ch-gutc');
+      const t = el('div');
+      const b = el(
+        'button',
+        'ch-btn' + (CH.state.paused ? '' : ' no'),
+        CH.state.paused ? 'Resume' : 'Check in',
+      );
+      b.type = 'button';
+      t.append(
+        el('b', '', CH.state.paused ? 'Resting your gut' : 'Gut check'),
+        el(
+          'small',
+          '',
+          CH.state.paused
+            ? 'Every challenge is paused. Your places and days are kept, and nobody is told why.'
+            : 'Any bloating? Pause every challenge for a few days without losing anything.',
+        ),
+      );
+      b.addEventListener('click', () => CH.sheet.gutCheck());
+      c.append(t, b);
+      return c;
+    }
+
+    function render() {
+      p.body.replaceChildren(
+        intro(),
+        ...CH.items.map(card),
+        gutCard(),
+        el('p', 'ch-fine', 'A prototype. Friends, names and numbers are made up.'),
+      );
+    }
+    const live = () => tab === 'challenges' || !p.sec.hidden;
+    bus.on('ch-root', render);
+    bus.on('ch-changed', () => {
+      if (live()) render();
+    });
+    bus.on('ch-paused', () => {
+      if (!live()) return;
+      render();
+      pop(p.body.querySelector('.ch-gutc'));
+    });
+    CH.hub = { render };
+  })();
+</script>

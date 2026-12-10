@@ -1,0 +1,232 @@
+.ch-page.full .ch-body {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 0;
+}
+.bg-cv {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 390px;
+  height: 844px;
+}
+.bg-veil {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 214px;
+  background: linear-gradient(
+    180deg,
+    var(--sky) 62%,
+    color-mix(in srgb, var(--sky) 70%, transparent) 80%,
+    transparent
+  );
+  pointer-events: none;
+}
+.bg-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.bg-live::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--deep);
+  animation: bglive 1.6s ease-in-out infinite;
+}
+@keyframes bglive {
+  50% {
+    opacity: 0.25;
+  }
+}
+.bg-feed {
+  position: absolute;
+  left: 16px;
+  top: 196px;
+  width: 300px;
+  height: 140px;
+  pointer-events: none;
+}
+.bg-pill {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 300px;
+  padding: 5px 13px 5px 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #fff 78%, transparent);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--ink) 10%, transparent);
+  font: 600 13.5px/1.2 var(--font);
+  white-space: nowrap;
+  transition:
+    transform 0.45s cubic-bezier(0.3, 1.2, 0.4, 1),
+    opacity 0.45s;
+}
+.bg-pill b {
+  font-weight: 800;
+}
+.bg-pill small {
+  font: 600 11.5px/1 var(--font);
+  color: var(--mute);
+}
+.bg-pill .ch-tile canvas {
+  width: 22px;
+  height: 22px;
+}
+.bg-pill.me {
+  background: #fff;
+  box-shadow:
+    0 0 0 2px var(--deep),
+    0 6px 16px color-mix(in srgb, var(--deep) 24%, transparent);
+}
+.bg-max {
+  position: absolute;
+  z-index: 4;
+  left: 133px;
+  top: 434px;
+}
+.bg-say {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 392px;
+  max-width: 260px;
+  translate: -50% 0;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+.bg-say.on {
+  opacity: 1;
+}
+.bg-say::after {
+  left: 50%;
+  top: auto;
+  bottom: -6px;
+  margin: 0 0 0 -7px;
+}
+.bg-card {
+  position: absolute;
+  z-index: 3;
+  left: 16px;
+  right: 16px;
+  top: 548px;
+  padding: 14px 18px 14px;
+  border-radius: 28px;
+}
+.bg-num {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.bg-num output {
+  font: 900 30px/1 var(--display);
+  letter-spacing: -0.03em;
+  color: var(--num);
+  font-variant-numeric: tabular-nums;
+  display: inline-block;
+}
+.bg-num span {
+  font: 700 13px/1.2 var(--font);
+  color: var(--mute);
+}
+.bg-trk {
+  margin: 8px 0 6px;
+}
+.bg-trk .gut {
+  height: 18px;
+}
+.bg-ms {
+  display: flex;
+  gap: 6px;
+}
+.bg-m {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 6px 10px 6px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: color-mix(in srgb, var(--ink) 62%, transparent);
+  font: 800 12px/1 var(--font);
+  white-space: nowrap;
+}
+.bg-m svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+.bg-m.done {
+  background: color-mix(in srgb, var(--deep) 14%, #fff);
+  color: var(--num);
+}
+.bg-m.next {
+  flex: 1;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--deep) 40%, transparent);
+}
+.bg-m.next em {
+  margin-left: auto;
+  font-style: normal;
+  color: var(--num);
+}
+.bg-yours {
+  position: absolute;
+  z-index: 5;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--deep);
+  color: #fff;
+  font: 800 12.5px/1 var(--font);
+  translate: -50% -50%;
+  pointer-events: none;
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--deep) 35%, transparent);
+}
+.bg-un {
+  position: absolute;
+  z-index: 25;
+  left: 24px;
+  right: 24px;
+  top: 230px;
+  padding: 24px 22px 20px;
+  border-radius: 32px;
+  text-align: center;
+}
+.bg-un small {
+  font: 800 12.5px/1 var(--font);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--num);
+}
+.bg-un h3 {
+  margin-top: 8px;
+  font: 800 30px/1.05 var(--display);
+  letter-spacing: -0.02em;
+}
+.bg-un p {
+  margin-top: 8px;
+  font: 600 14.5px/1.4 var(--font);
+  color: color-mix(in srgb, var(--ink) 74%, transparent);
+  text-wrap: pretty;
+}
+.bg-un .ch-btn {
+  margin-top: 16px;
+  height: 46px;
+  padding: 0 28px;
+  border-radius: 23px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bg-live::before {
+    animation: none;
+  }
+}
