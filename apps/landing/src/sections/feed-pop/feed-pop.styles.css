@@ -1,8 +1,10 @@
 .fp {
   --pop: cubic-bezier(0.3, 1.6, 0.5, 1);
   --column: calc(50vw - 203px * var(--stage-s, 1));
-  --go: #1fae5b;
-  --go-dark: #168a47;
+  --feed: #ff4b2b;
+  --feed-edge: #c4301a;
+  --snap: #1f2552;
+  --snap-edge: #0b0e2b;
   --c0: #ffd84d;
   --c1: #ff9ec0;
   --c2: #8ee6bd;
@@ -91,11 +93,11 @@
   height: 56px;
   padding: 0 22px 0 8px;
   border-radius: 999px;
-  background: var(--go);
+  background: var(--feed);
   color: #fff;
   font: 700 19px/1 var(--display);
   white-space: nowrap;
-  --edge: var(--go-dark);
+  --edge: var(--feed-edge);
   box-shadow:
     0 6px 0 var(--edge),
     0 14px 24px rgba(29, 29, 31, 0.2);
@@ -106,9 +108,9 @@
 }
 
 .fp-actions .fp-second {
-  --edge: #e0789e;
-  background: var(--c1);
-  color: var(--ink);
+  --edge: var(--snap-edge);
+  background: var(--snap);
+  color: #fff;
 }
 
 .fp-chip {
@@ -119,11 +121,11 @@
   height: 40px;
   border-radius: 50%;
   background: #fff;
-  color: var(--go);
+  color: var(--feed);
 }
 
 .fp-second .fp-chip {
-  color: var(--ink);
+  color: var(--snap);
 }
 
 .fp-icon {
