@@ -5,7 +5,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSharedValue, withTiming } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
 import { requestVoiceToken } from '@/shared/api';
-import { awaitOpen, openDeepgramSocket, streamingRecording } from './deepgram.client';
+import {
+  awaitOpen,
+  isUtteranceEnd,
+  openDeepgramSocket,
+  streamingRecording,
+} from './deepgram.client';
 import { pcmLevel, toPcmBuffer } from './pcm.utils';
 import {
   closeVoiceSession,
@@ -61,7 +66,8 @@ async function connect(
 }
 
 export function useLiveVoice(options: LiveVoiceOptions) {
-  const recorder = useAudioRecorder();
+  const latestRecorder = useAudioRecorder();
+  const recorderRef = useRef(latestRecorder);
   const [phase, setPhase] = useState<VoicePhase>('idle');
   const [words, setWords] = useState('');
   const level = useSharedValue(0);
@@ -70,6 +76,7 @@ export function useLiveVoice(options: LiveVoiceOptions) {
 
   useEffect(() => {
     optionsRef.current = options;
+    recorderRef.current = latestRecorder;
   });
 
   const abandon = useCallback(
@@ -77,9 +84,9 @@ export function useLiveVoice(options: LiveVoiceOptions) {
       closeVoiceSession(session);
       if (sessionRef.current === session) sessionRef.current = null;
       level.set(0);
-      void recorder.stopRecording().catch(() => undefined);
+      void recorderRef.current.stopRecording().catch(() => undefined);
     },
-    [level, recorder],
+    [level],
   );
 
   const finish = useCallback(async () => {
@@ -89,13 +96,13 @@ export function useLiveVoice(options: LiveVoiceOptions) {
     session.ended = true;
     setPhase('finishing');
     level.set(0);
-    await recorder.stopRecording().catch(() => undefined);
+    await recorderRef.current.stopRecording().catch(() => undefined);
     if (live) await finaliseWords(session);
     const transcript = sessionTranscript(session);
     abandon(session);
     setPhase('idle');
     if (live) optionsRef.current.onFinished(transcript);
-  }, [abandon, level, recorder]);
+  }, [abandon, level]);
 
   const start = useCallback(async () => {
     if (sessionRef.current) return;
@@ -104,13 +111,14 @@ export function useLiveVoice(options: LiveVoiceOptions) {
     setWords('');
     setPhase('connecting');
     try {
-      const socket = await connect(session, recorder, level);
+      const socket = await connect(session, recorderRef.current, level);
       if (!socket) {
         abandon(session);
         return;
       }
       socket.onmessage = (event: MessageEvent) => {
         if (hearWords(session, event.data)) setWords(sessionTranscript(session));
+        else if (isUtteranceEnd(event.data) && sessionTranscript(session)) void finish();
       };
       socket.onclose = socket.onerror = () => {
         void finish();
@@ -124,7 +132,7 @@ export function useLiveVoice(options: LiveVoiceOptions) {
       setPhase('idle');
       optionsRef.current.onUnavailable();
     }
-  }, [abandon, finish, level, recorder]);
+  }, [abandon, finish, level]);
 
   useEffect(
     () => () => {

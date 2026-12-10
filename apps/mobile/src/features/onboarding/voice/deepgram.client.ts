@@ -82,6 +82,14 @@ export function readDeepgramWords(data: unknown): DeepgramWords | null {
   }
 }
 
+export function isUtteranceEnd(data: unknown): boolean {
+  try {
+    return (JSON.parse(String(data)) as DeepgramMessage).type === 'UtteranceEnd';
+  } catch {
+    return false;
+  }
+}
+
 export function sendControl(
   socket: WebSocket | null,
   type: 'KeepAlive' | 'Finalize' | 'CloseStream',
