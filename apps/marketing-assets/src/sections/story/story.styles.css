@@ -127,6 +127,10 @@
     margin-top: 28px;
   }
 
+  .story__body--slides {
+    grid-template-columns: 1fr;
+  }
+
   .video {
     width: 100%;
   }

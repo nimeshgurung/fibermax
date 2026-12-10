@@ -10,7 +10,6 @@ export const slideFile = (story: Story, index: number) => `${story.id}/slide-${i
 export const mediaUrl = (file: string) => `${mediaRoot}/${file}`;
 
 export const mediaFiles: readonly string[] = catalogue.flatMap((story) => [
-  videoFile(story),
-  posterFile(story),
+  ...(story.video === undefined ? [] : [videoFile(story), posterFile(story)]),
   ...story.slides.map((_, index) => slideFile(story, index)),
 ]);

@@ -1,38 +1,12 @@
 import { familyColors, fixedColors, palettes, withAlpha } from '@fibermax/design-system/tokens';
 import { brandColors } from '../../shared/brand';
 import type { Food } from './foods.data';
-import { foodGlyphs } from './food-glyphs.data';
-import type { FoodGlyph } from './food-glyphs.data';
+import { FoodGlyphArt, foodGlyphs } from '../../shared/food';
 import { stage, storyPalette } from './stage.constants';
 
 const { families: swatches, nonPlant } = familyColors(palettes[storyPalette], 1);
 const shadow = withAlpha(brandColors(1, storyPalette).ink, 0.2);
 const glyphScale = 0.78;
-
-type GlyphProps = { glyph: FoodGlyph; ink: string; cut: string };
-
-function Glyph({ glyph, ink, cut }: GlyphProps) {
-  return (
-    <g
-      transform={`scale(${glyphScale}) translate(-50 -50)`}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {glyph.ink.map((d) => (
-        <path key={d} d={d} fill={ink} />
-      ))}
-      {glyph.inkLines?.map((d) => (
-        <path key={d} d={d} fill="none" stroke={ink} strokeWidth={7} />
-      ))}
-      {glyph.cut?.map((d) => (
-        <path key={d} d={d} fill={cut} />
-      ))}
-      {glyph.cutLines?.map((d) => (
-        <path key={d} d={d} fill="none" stroke={cut} strokeWidth={5} />
-      ))}
-    </g>
-  );
-}
 
 type StickerProps = {
   food: Food;
@@ -61,7 +35,12 @@ export function Sticker({ food, x, y, rotation, scaleX, scaleY }: StickerProps) 
         strokeWidth={7}
         strokeLinecap="round"
       />
-      <Glyph glyph={foodGlyphs[glyphName]} ink={fixedColors.white} cut={fill} />
+      <FoodGlyphArt
+        glyph={foodGlyphs[glyphName]}
+        ink={fixedColors.white}
+        cut={fill}
+        scale={glyphScale}
+      />
     </g>
   );
 }

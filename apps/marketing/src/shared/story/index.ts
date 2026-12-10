@@ -1,1 +1,1 @@
-export type { StoryDefinition } from './story.types';
+export type { CarouselDefinition, StoryDefinition } from './story.types';

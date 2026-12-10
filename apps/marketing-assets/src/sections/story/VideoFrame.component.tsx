@@ -15,7 +15,7 @@ function PlayIcon({ playing }: { playing: boolean }) {
   );
 }
 
-export function VideoFrame({ story }: { story: Story }) {
+export function VideoFrame({ story, caption }: { story: Story; caption: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const reducedMotion = useReducedMotion();
   const [playing, setPlaying] = useState(false);
@@ -41,7 +41,7 @@ export function VideoFrame({ story }: { story: Story }) {
           ref={videoRef}
           src={mediaUrl(videoFile(story))}
           poster={mediaUrl(posterFile(story))}
-          aria-label={story.video}
+          aria-label={caption}
           preload={reducedMotion ? 'none' : 'metadata'}
           muted
           loop
@@ -63,7 +63,7 @@ export function VideoFrame({ story }: { story: Story }) {
           <PlayIcon playing={playing} />
         </button>
       </div>
-      <figcaption>{story.video}</figcaption>
+      <figcaption>{caption}</figcaption>
     </figure>
   );
 }

@@ -1,6 +1,6 @@
 import { Composition, Still } from 'remotion';
 import { slideFormat, videoFormat } from './shared/format';
-import { stories } from './stories';
+import { carousels, stories } from './stories';
 
 export function MarketingRoot() {
   return (
@@ -16,7 +16,7 @@ export function MarketingRoot() {
           height={videoFormat.height}
         />
       ))}
-      {stories.flatMap((story) =>
+      {[...stories, ...carousels].flatMap((story) =>
         story.slides.map((Slide, index) => (
           <Still
             key={`${story.id}-slide-${index + 1}`}

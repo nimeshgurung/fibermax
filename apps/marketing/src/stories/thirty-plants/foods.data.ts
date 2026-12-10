@@ -1,4 +1,4 @@
-import type { FoodGlyphName } from './food-glyphs.data';
+import type { FoodGlyphName } from '../../shared/food';
 
 export type Food = readonly [glyph: FoodGlyphName, family: number];
 

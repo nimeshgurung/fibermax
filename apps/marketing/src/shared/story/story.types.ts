@@ -7,3 +7,9 @@ export type StoryDefinition = {
   Video: ComponentType;
   slides: readonly ComponentType[];
 };
+
+export type CarouselDefinition = {
+  id: string;
+  title: string;
+  slides: readonly ComponentType[];
+};
