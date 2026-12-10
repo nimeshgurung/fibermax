@@ -1,14 +1,9 @@
 import { useCallback, useEffect } from 'react';
 import { usePanGesture } from 'react-native-gesture-handler';
-import {
-  cancelAnimation,
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-} from 'react-native-reanimated';
+import { cancelAnimation, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { spring } from '../../tokens';
+import { withSheetSpring } from '../../motion/frame-physics';
 import { sheetDragPhysics } from './sheet-drag.constants';
 import {
   nearestSnapIndex,
@@ -23,6 +18,7 @@ type SheetDragOptions = {
   initialIndex?: number;
   onSnap?: (index: number) => void;
   scrollOffset?: SharedValue<number>;
+  position?: SharedValue<number>;
 };
 
 const SNAP_KEY_SEPARATOR = ',';
@@ -32,8 +28,10 @@ export function useSheetDrag({
   initialIndex = 0,
   onSnap,
   scrollOffset,
+  position: sharedPosition,
 }: SheetDragOptions) {
-  const position = useSharedValue(snapPoints[initialIndex] ?? 0);
+  const ownPosition = useSharedValue(snapPoints[initialIndex] ?? 0);
+  const position = sharedPosition ?? ownPosition;
   const points = useSharedValue<readonly number[]>(snapPoints);
   const dragStart = useSharedValue(0);
   const restingScroll = useSharedValue(0);
@@ -41,11 +39,11 @@ export function useSheetDrag({
   const snapKey = snapPoints.join(SNAP_KEY_SEPARATOR);
 
   const settle = useCallback(
-    (index: number, velocity: number) => {
+    (index: number, velocity?: number) => {
       'worklet';
       const target = points.get()[index];
       if (target === undefined) return;
-      position.set(withSpring(target, { ...spring.sheet, velocity }));
+      position.set(withSheetSpring(target, velocity));
     },
     [points, position],
   );
@@ -53,7 +51,7 @@ export function useSheetDrag({
   useEffect(() => {
     const nextPoints = snapKey.split(SNAP_KEY_SEPARATOR).map(Number);
     points.set(nextPoints);
-    settle(nearestSnapIndex(position.get(), nextPoints), 0);
+    settle(nearestSnapIndex(position.get(), nextPoints));
   }, [points, position, settle, snapKey]);
 
   const gesture = usePanGesture({
@@ -84,7 +82,7 @@ export function useSheetDrag({
 
   const snapTo = useCallback(
     (index: number) => {
-      settle(index, 0);
+      settle(index);
     },
     [settle],
   );

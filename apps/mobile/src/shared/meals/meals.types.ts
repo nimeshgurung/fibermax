@@ -20,6 +20,8 @@ export type Plate = {
   label: string;
   source: ImageSourcePropType;
   foods: readonly Food[];
+  spots: readonly (readonly [x: number, y: number])[];
+  circle: readonly [x: number, y: number, radius: number];
 };
 
 export type DayMenu = readonly { minute: number; foods: readonly Food[] }[];

@@ -58,7 +58,7 @@ export function Screen({
   const { color } = useTheme();
   const insets = useSafeAreaInsets();
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
-  const scrollOffset = useScrollOffset(scrollRef);
+  const scrollOffset = useScrollOffset(scroll ? scrollRef : null);
   const [headerHeight, setHeaderHeight] = useState<number | null>(null);
   const contentStyle = screenPadding({
     safeTop: insets.top,

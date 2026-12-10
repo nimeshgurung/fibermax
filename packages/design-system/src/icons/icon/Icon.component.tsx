@@ -11,7 +11,11 @@ export function Icon(props: IconProps) {
   const theme = useTheme();
   const [today] = useState(() => new Date());
   const { dimension, color, viewBox, strokeScale, shapes } = iconLayout(props);
-  const colors = iconThemeColors(theme.color[color], theme.color.deep, theme.color.onPrimary);
+  const colors = iconThemeColors(
+    props.ink ?? theme.color[color],
+    props.deepInk ?? theme.color.deep,
+    theme.color.onPrimary,
+  );
   const date = props.date ?? today;
   return (
     <View

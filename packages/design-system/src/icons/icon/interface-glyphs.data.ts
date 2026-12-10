@@ -24,6 +24,13 @@ export const interfaceGlyphs = {
       { kind: 'circle', cx: 12, cy: 12, r: 3.2, stroke: current(2.1) },
     ],
   },
+  'mic-line': {
+    viewBox: GRID_24,
+    shapes: [
+      line('M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z', 2.3),
+      line('M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21', 2.3),
+    ],
+  },
   check: lineGlyph('M5 12.5l4.5 4.5L19 7.5', 2.6),
   'check-badge': {
     viewBox: [0, 0, 20, 20],

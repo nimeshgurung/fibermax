@@ -1,61 +1,14 @@
-export const fontFamily = {
-  semibold: 'Figtree_600SemiBold',
-  bold: 'Figtree_700Bold',
-  extrabold: 'Figtree_800ExtraBold',
-  black: 'Figtree_900Black',
-  medium: 'Figtree_500Medium',
-} as const;
+import { role } from './type-role.utils';
+import type { TypeStyle } from './type-role.utils';
+import { sceneTypeScale } from './scene-type.tokens';
 
-export type FontWeightToken = keyof typeof fontFamily;
+export { fontFamily } from './font-family.tokens';
+export type { FontWeightToken } from './font-family.tokens';
 
-type TypeKind = 'text' | 'heading' | 'numeral';
-
-export type TypeStyle = {
-  fontSize: number;
-  lineHeight: number;
-  letterSpacing: number;
-  weight: FontWeightToken;
-  emphasizedWeight: FontWeightToken;
-  maxFontSize: number;
-  heading: boolean;
-  numeric: boolean;
-};
-
-type RoleSpec = {
-  size: number;
-  leading: number;
-  weight: FontWeightToken;
-  emphasized: FontWeightToken;
-  maxSize: number;
-  trackingEm?: number;
-  kind?: TypeKind;
-};
-
-const LAYOUT_UNITS_PER_POINT = 64;
-
-const snappedLeading = (leading: number) =>
-  Math.round((Math.floor(leading * LAYOUT_UNITS_PER_POINT) / LAYOUT_UNITS_PER_POINT) * 100) / 100;
-
-const role = ({
-  size,
-  leading,
-  weight,
-  emphasized,
-  maxSize,
-  trackingEm = 0,
-  kind = 'text',
-}: RoleSpec): TypeStyle => ({
-  fontSize: size,
-  lineHeight: snappedLeading(leading),
-  letterSpacing: Math.round(size * trackingEm * 100) / 100,
-  weight,
-  emphasizedWeight: emphasized,
-  maxFontSize: maxSize,
-  heading: kind === 'heading',
-  numeric: kind === 'numeral',
-});
+export type { TypeStyle } from './type-role.utils';
 
 export const typeScale = {
+  ...sceneTypeScale,
   jumbo: role({
     size: 66,
     leading: 57,

@@ -70,8 +70,9 @@ export function weekdayInitials(weekStart: WeekStart, locale?: string): WeekdayI
   });
 }
 
-export function monthTitle(date: Date, locale?: string): string {
-  return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(date);
+export function monthTitle(date: Date, locale?: string, withYear = true): string {
+  const year = withYear ? 'numeric' : undefined;
+  return new Intl.DateTimeFormat(locale, { month: 'long', year }).format(date);
 }
 
 type DayLabelInput = {

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { View, useWindowDimensions } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
+import type { SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme';
 import { cornerCurve, layout, radius, size, space } from '../../tokens';
@@ -18,6 +19,8 @@ export type BottomSheetProps = {
   header?: ReactNode;
   initialIndex?: number;
   onSnap?: (index: number) => void;
+  position?: SharedValue<number>;
+  locked?: boolean;
 };
 
 export function BottomSheet({
@@ -28,12 +31,14 @@ export function BottomSheet({
   header,
   initialIndex = 0,
   onSnap,
+  position,
+  locked = false,
 }: BottomSheetProps) {
   const theme = useTheme();
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { index, sheetGesture, sheetStyle, scrollGesture, scrollRef, scrollHandler, toggle, step } =
-    useBottomSheet({ snapPoints, initialIndex, onSnap });
+    useBottomSheet({ snapPoints, initialIndex, onSnap, position });
   const expanded = index === 0;
 
   return (
@@ -55,6 +60,7 @@ export function BottomSheet({
             borderColor: theme.color.outline,
           },
           sheetStyle,
+          { pointerEvents: locked ? 'none' : 'auto' },
         ]}
       >
         <SheetGrabber

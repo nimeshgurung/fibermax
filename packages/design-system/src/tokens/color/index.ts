@@ -19,3 +19,5 @@ export { foodColours, glyphHighlight, rewardStar, swatchShine } from './food-col
 export type { FoodColourName } from './food-colours.tokens';
 export { islandColors, plantColours } from './island-colors.tokens';
 export type { PlantColour } from './island-colors.tokens';
+export { mascotLidColors } from './mascot-colors.tokens';
+export { sceneColors } from './scene-colors.tokens';

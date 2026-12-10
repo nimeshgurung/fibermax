@@ -7,6 +7,8 @@ export type IconProps = {
   name: IconName;
   size?: IconSizeToken;
   color?: keyof ColorRoles;
+  ink?: string;
+  deepInk?: string;
   weight?: IconWeight;
   selected?: boolean;
   date?: Date;

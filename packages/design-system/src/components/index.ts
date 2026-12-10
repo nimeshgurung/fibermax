@@ -29,7 +29,7 @@ export { MealRow } from './meal-row';
 export { ProgressSquiggle } from './progress-squiggle';
 export { SpeechBubble } from './speech-bubble';
 export { Sticker } from './sticker';
-export { TabBar } from './tab-bar';
+export { TabBar, TabButton, useSelectBump } from './tab-bar';
 export { WeekStrip, dateKey } from './week-strip';
 export * from './gut-colony';
 export { FoodColourDot, GlyphTile, NewBadge } from './microbe-glyph';

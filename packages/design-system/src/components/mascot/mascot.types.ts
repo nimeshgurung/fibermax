@@ -8,4 +8,6 @@ export type MascotHandle = {
   poke: () => void;
   hop: () => void;
   chew: () => void;
+  kick: (impulse: number) => void;
+  jump: (...launchVelocities: number[]) => void;
 };

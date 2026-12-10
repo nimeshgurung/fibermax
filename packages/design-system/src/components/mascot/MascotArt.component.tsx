@@ -1,31 +1,22 @@
-import { useId } from 'react';
+import { Canvas, ColorMatrix, Image } from '@shopify/react-native-skia';
 import type { ImageSourcePropType } from 'react-native';
-import Svg, { FeColorMatrix, Filter, Image } from 'react-native-svg';
+import { useMascotImage } from './useMascotImage.hook';
 
 type MascotArtProps = {
   source: ImageSourcePropType;
   matrix: readonly number[];
   dimension: number;
-  sRGB?: boolean;
 };
 
-const NOT_ID_SAFE = /[^a-zA-Z0-9_-]/g;
-
-export function MascotArt({ source, matrix, dimension, sRGB = false }: MascotArtProps) {
-  const space = sRGB ? { colorInterpolationFilters: 'sRGB' } : {};
-  const filterId = `mascot-tint-${useId().replace(NOT_ID_SAFE, '')}`;
+export function MascotArt({ source, matrix, dimension }: MascotArtProps) {
+  const image = useMascotImage(source);
   return (
-    <Svg width={dimension} height={dimension} pointerEvents="none">
-      <Filter id={filterId} x={0} y={0} width="100%" height="100%" {...space}>
-        <FeColorMatrix type="matrix" values={[...matrix]} />
-      </Filter>
-      <Image
-        href={source}
-        width={dimension}
-        height={dimension}
-        preserveAspectRatio="xMidYMid meet"
-        filter={`url(#${filterId})`}
-      />
-    </Svg>
+    <Canvas style={{ width: dimension, height: dimension }} pointerEvents="none">
+      {image ? (
+        <Image image={image} x={0} y={0} width={dimension} height={dimension} fit="contain">
+          <ColorMatrix matrix={[...matrix]} />
+        </Image>
+      ) : null}
+    </Canvas>
   );
 }

@@ -62,9 +62,9 @@ export function BobbingMascot({ pose = 'joy', dimension, vigour, saturation }: B
       style={{ width: dimension, height: dimension }}
     >
       <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: BOB_ORIGIN }, bobStyle]}>
-        <MascotArt source={mascotPoseArt[pose]} matrix={tint.grey} dimension={dimension} sRGB />
+        <MascotArt source={mascotPoseArt[pose]} matrix={tint.grey} dimension={dimension} />
         <View style={[StyleSheet.absoluteFill, { opacity: saturation ?? furSaturation(vigour) }]}>
-          <MascotArt source={mascotPoseArt[pose]} matrix={tint.colour} dimension={dimension} sRGB />
+          <MascotArt source={mascotPoseArt[pose]} matrix={tint.colour} dimension={dimension} />
         </View>
       </Animated.View>
     </View>

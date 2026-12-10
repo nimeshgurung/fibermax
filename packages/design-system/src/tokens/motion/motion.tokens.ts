@@ -50,7 +50,6 @@ export const duration = {
 export const ambientDuration = {
   pulse: 2500,
   breathe: 3200,
-  breatheTired: 4800,
   drift: 6500,
   glow: 48000,
   dots: 1050,
@@ -105,6 +104,9 @@ export const easing = {
   fold: [0.5, 0, 0.75, 0.3],
   flipAway: [0.5, 0, 0.8, 0.4],
   fill: [0.3, 1.2, 0.5, 1],
+  lensOpen: [0.3, 1.25, 0.4, 1],
+  lensClose: [0.5, 0, 0.7, 0.4],
+  guide: [0.3, 1.5, 0.4, 1],
 } as const satisfies Record<string, CubicBezier>;
 
 export const spring = {
@@ -150,6 +152,60 @@ export const choreography = {
   tagFade: 150,
   mull: 800,
   focusLead: 200,
+} as const;
+
+export const mascotBlink = {
+  firstAfter: 2000,
+  shut: 130,
+  gapMin: 1600,
+  gapSpread: 2400,
+} as const;
+
+export const feedingBeats = {
+  mouthOpen: 170,
+  beadFlight: 540,
+  swallow: 230,
+  chew: 260,
+  rest: 240,
+  plusFlight: 950,
+  joyEcho: 520,
+  cheer: 1250,
+  sulk: 1100,
+  settle: 700,
+  reactionHold: 3200,
+  pokeHold: 1700,
+  chipPop: 350,
+  chipFade: 200,
+  chipTravel: 500,
+  chipBeat: 230,
+  rowArrive: 600,
+  rowOpen: 350,
+  squiggleFill: 600,
+  bump: 400,
+} as const;
+
+export const lensBeats = {
+  open: 520,
+  close: 320,
+  appear: 200,
+  seek: 750,
+  found: 1750,
+  guide: 500,
+  guideFade: 300,
+  flash: 500,
+  flashHold: 360,
+  dim: 450,
+  lift: 600,
+  gloss: 750,
+  glossDelay: 120,
+  ring: 700,
+  chipsHold: 650,
+  park: 620,
+  land: 700,
+  settle: 460,
+  drift: 6500,
+  hint: 200,
+  backdrop: 320,
 } as const;
 
 export const pressScale = {

@@ -26,6 +26,7 @@ type Command = {
   burst: ColonyBurst | null;
   keep: number;
   pop: boolean;
+  seeded: boolean;
 };
 
 const slots = colonySlots();
@@ -51,34 +52,45 @@ function between(low: number, high: number): number {
   return low + Math.random() * (high - low);
 }
 
+type Newcomer = { born: number; x: number; y: number; vx: number; vy: number };
+
+function fountainBug(burst: ColonyBurst, order: number, t: number): Newcomer {
+  'worklet';
+  return {
+    born: t + colonyFountain.delay + order * colonyFountain.stagger,
+    x: burst.x + between(-colonyFountain.spreadX, colonyFountain.spreadX),
+    y: burst.y + between(colonyFountain.riseAbove, colonyFountain.dropBelow),
+    vx: between(-colonyFountain.sideSpeed, colonyFountain.sideSpeed),
+    vy: between(colonyFountain.fastestRise, colonyFountain.slowestRise),
+  };
+}
+
+function homeBug(index: number, start: ColonyZone, born: number): Newcomer {
+  'worklet';
+  const home = slotPoint(slots[index % slots.length] ?? { u: 0, v: 0 }, start);
+  return { born, x: home.x, y: home.y, vx: 0, vy: 0 };
+}
+
+function startZone(command: Command, zone: ColonyZone): ColonyZone {
+  'worklet';
+  if (!command.seeded) return zone;
+  return { ...zone, top: colonyMeasure.seedTop, bottom: colonyMeasure.seedBottom };
+}
+
 function applyCommand(state: ColonyState, command: Command, zone: ColonyZone, t: number) {
   'worklet';
-  const keep = command.keep;
+  const { keep, burst } = command;
   state.kinds = [...command.kinds];
-  state.born.length = keep;
-  state.x.length = keep;
-  state.y.length = keep;
-  state.vx.length = keep;
-  state.vy.length = keep;
+  for (const list of [state.born, state.x, state.y, state.vx, state.vy]) list.length = keep;
+  const start = startZone(command, zone);
+  const born = command.pop ? t : ALREADY_THERE;
   for (let index = keep; index < command.kinds.length; index += 1) {
-    const home = slotPoint(slots[index % slots.length] ?? { u: 0, v: 0 }, zone);
-    const burst = command.burst;
-    const order = index - keep;
-    state.born.push(
-      burst
-        ? t + colonyFountain.delay + order * colonyFountain.stagger
-        : command.pop
-          ? t
-          : ALREADY_THERE,
-    );
-    state.x.push(
-      burst ? burst.x + between(-colonyFountain.spreadX, colonyFountain.spreadX) : home.x,
-    );
-    state.y.push(
-      burst ? burst.y + between(colonyFountain.riseAbove, colonyFountain.dropBelow) : home.y,
-    );
-    state.vx.push(burst ? between(-colonyFountain.sideSpeed, colonyFountain.sideSpeed) : 0);
-    state.vy.push(burst ? between(colonyFountain.fastestRise, colonyFountain.slowestRise) : 0);
+    const bug = burst ? fountainBug(burst, index - keep, t) : homeBug(index, start, born);
+    state.born.push(bug.born);
+    state.x.push(bug.x);
+    state.y.push(bug.y);
+    state.vx.push(bug.vx);
+    state.vy.push(bug.vy);
   }
 }
 
@@ -131,6 +143,7 @@ function useColonyTargets(input: ColonyInput) {
     burst: null,
     keep: 0,
     pop: false,
+    seeded: true,
   });
   const targets = useSharedValue<Targets>({
     progress: input.progress,
@@ -140,6 +153,7 @@ function useColonyTargets(input: ColonyInput) {
   });
   const previousKindsRef = useRef(input.kinds);
   const seqRef = useRef(0);
+  const seenRef = useRef(new Set([input.kinds.join(',')]));
 
   useEffect(() => {
     const previous = previousKindsRef.current;
@@ -147,12 +161,16 @@ function useColonyTargets(input: ColonyInput) {
     if (sameKinds(previous, input.kinds)) return;
     seqRef.current += 1;
     const growing = grows(previous, input.kinds);
+    const key = input.kinds.join(',');
+    const seeded = !growing && !seenRef.current.has(key);
+    seenRef.current.add(key);
     command.set({
       seq: seqRef.current,
       kinds: input.kinds,
       burst: input.burstFrom && growing ? input.burstFrom : null,
       keep: growing ? previous.length : 0,
       pop: growing && Boolean(input.popIn),
+      seeded,
     });
   }, [command, input.burstFrom, input.kinds, input.popIn]);
 
@@ -177,8 +195,8 @@ export function useColonyPicture(input: ColonyInput, width: number, height: numb
     seq: -1,
     mood: input.progress,
     dim: 1,
-    top: input.zoneTop,
-    bottom: input.zoneBottom,
+    top: colonyMeasure.seedTop,
+    bottom: colonyMeasure.seedBottom,
     last: -1,
   });
   const state = useSharedValue<ColonyState>({ kinds: [], born: [], x: [], y: [], vx: [], vy: [] });

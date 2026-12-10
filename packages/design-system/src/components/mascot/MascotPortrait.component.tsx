@@ -21,7 +21,7 @@ export function MascotPortrait({ palette, dimension, pose = 'idle' }: MascotPort
       pointerEvents="none"
       style={{ width: dimension, height: dimension }}
     >
-      <MascotArt source={mascotPoseArt[pose]} matrix={matrix} dimension={dimension} sRGB />
+      <MascotArt source={mascotPoseArt[pose]} matrix={matrix} dimension={dimension} />
     </View>
   );
 }

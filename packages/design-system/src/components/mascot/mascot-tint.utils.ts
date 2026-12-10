@@ -1,4 +1,4 @@
-import { lerp, moodFromProgress } from '../../tokens';
+import { lerp, moodFromProgress, parseHex } from '../../tokens';
 import type { Palette } from '../../tokens';
 
 type Matrix3 = readonly number[];
@@ -62,6 +62,25 @@ export function mascotTint(palette: Palette) {
     colour: toColorMatrix(rotation, palette.mascotBrightness),
     grey: toColorMatrix(multiply(greyscale, rotation), palette.mascotBrightness),
   };
+}
+
+const COLOR_MATRIX_ROW = 5;
+
+export function tintHex(hex: string, matrix: readonly number[]): string {
+  const [red, green, blue] = parseHex(hex);
+  const channel = (row: number) =>
+    (matrix[row * COLOR_MATRIX_ROW] ?? 0) * red +
+    (matrix[row * COLOR_MATRIX_ROW + 1] ?? 0) * green +
+    (matrix[row * COLOR_MATRIX_ROW + 2] ?? 0) * blue;
+  return rgbHex(channel(0), channel(1), channel(2));
+}
+
+function rgbHex(red: number, green: number, blue: number): string {
+  const part = (value: number) =>
+    Math.round(Math.min(1, Math.max(0, value)) * 255)
+      .toString(16)
+      .padStart(2, '0');
+  return `#${part(red)}${part(green)}${part(blue)}`;
 }
 
 export function furSaturation(progress: number): number {

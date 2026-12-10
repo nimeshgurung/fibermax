@@ -29,6 +29,9 @@ export const easingDurations: Record<EasingToken, DurationToken> = {
   fold: 'dismiss',
   flipAway: 'flip',
   fill: 'fill',
+  lensOpen: 'long',
+  lensClose: 'moderate',
+  guide: 'long',
 };
 
 export const reduceMotionModes: readonly { label: string; value: boolean | null }[] = [

@@ -1,111 +1,236 @@
 import {
-  BottomSheet,
-  Button,
-  FibreCounter,
-  MealRow,
-  ProgressSquiggle,
+  Pressable,
   Text,
-  WeekStrip,
-  dateKey,
-  space,
+  fixedColors,
+  sceneColors,
+  useBottomSheet,
+  withAlpha,
+  withApproach,
 } from '@fibermax/design-system';
-import { useMemo, useState } from 'react';
-import { View, useWindowDimensions } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { plantsIn, resetToday, toMealRow } from '@/shared/meals';
+import { useState } from 'react';
+import type { ComponentRef, RefObject } from 'react';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
+import Animated from 'react-native-reanimated';
+import type { SharedValue } from 'react-native-reanimated';
+import { resetToday } from '@/shared/meals';
 import type { MealsView } from '@/shared/meals';
-import { useTabChromeInset } from '@/shared/navigation';
+import { TodayCalendar } from './TodayCalendar.component';
+import { TodayMealRow } from './TodayMealRow.component';
+import { TodaySheetHead } from './TodaySheetHead.component';
+import type { SelectedDay } from './useSelectedDay.hook';
+import { useSceneInk } from './useSceneInk.hook';
+
+type ViewHandle = ComponentRef<typeof View>;
 
 const DETENT_LABELS = ['Expanded', 'Collapsed'] as const;
-const PEEK_MAX_SHARE = 0.62;
+const GUTTER = 22;
+const RADIUS = 32;
+const SHADOW_ALPHA = 0.1;
+const HANDLE_REACH = 16;
+const MONTH_RATE = 13;
+const MONTH_SETTLE = 0.002;
+const LIST_BOTTOM = 120;
+const RULE = 1.5;
 
 type TodaySheetProps = {
   meals: MealsView;
-  peekTop: number;
+  day: SelectedDay;
+  grams: number;
+  snapPoints: readonly number[];
+  sheetTop: SharedValue<number>;
+  monthOpening: SharedValue<number>;
+  locked: boolean;
+  counterRef: RefObject<ViewHandle | null>;
+  stickerRef: RefObject<ViewHandle | null>;
+  landing: boolean;
+  bumps: number;
+  onSnap: (index: number) => void;
 };
 
-function plantWords(count: number): string {
-  return count === 1 ? '1 plant' : `${count} plants`;
+function useMonth(opening: SharedValue<number>) {
+  const [open, setOpen] = useState(false);
+  const set = (next: boolean) => {
+    setOpen(next);
+    opening.set(withApproach(next ? 1 : 0, MONTH_RATE, MONTH_SETTLE));
+  };
+  return { open, opening, set };
 }
 
-function useSelectedDay(meals: MealsView) {
-  const [selected, setSelected] = useState(meals.now);
-  const key = dateKey(selected);
-  const isToday = key === dateKey(meals.now);
-  return useMemo(() => {
-    const dayMeals = isToday ? meals.today : meals.allMeals.filter((meal) => meal.day === key);
-    return {
-      selected,
-      setSelected,
-      isToday,
-      title: isToday
-        ? 'Today'
-        : selected.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric' }),
-      meals: dayMeals,
-      grams: meals.fibreByDay[key] ?? 0,
-      plants: plantsIn(dayMeals).length,
-      eaten: [...dayMeals].reverse().flatMap((meal) => toMealRow(meal).items),
-    };
-  }, [isToday, key, meals, selected]);
-}
-
-export function TodaySheet({ meals, peekTop }: TodaySheetProps) {
-  const { height } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
-  const chromeInset = useTabChromeInset();
-  const day = useSelectedDay(meals);
-  const snapPoints = useMemo(
-    () => [insets.top + space.sm, Math.min(peekTop, height * PEEK_MAX_SHARE)],
-    [height, insets.top, peekTop],
-  );
+function SheetList({ meals, day, landing, stickerRef }: TodaySheetProps) {
+  const ink = useSceneInk();
   return (
-    <BottomSheet
-      snapPoints={snapPoints}
-      initialIndex={1}
-      detentLabels={DETENT_LABELS}
-      accessibilityLabel="Today’s food"
-    >
-      <WeekStrip
-        today={meals.now}
-        selectedDate={day.selected}
-        onSelectDate={day.setSelected}
-        fibreByDay={meals.fibreByDay}
-        goal={meals.goal}
-        weekStart={1}
-      />
-      <View style={{ gap: space.xxs }}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.sm }}>
-          <Text variant="subheadline" emphasized>
-            {day.title}
-          </Text>
-          <Text variant="subheadline" color="textMuted">
-            {plantWords(day.plants)}
-          </Text>
-        </View>
-        <FibreCounter grams={day.grams} goal={meals.goal} />
-      </View>
-      <ProgressSquiggle grams={day.grams} goal={meals.goal} eatenInOrder={day.eaten} />
-      <View>
-        <Text variant="footnote" color="textMuted" emphasized>
-          {day.isToday ? 'Eaten today' : 'Eaten that day'}
+    <>
+      <View style={styles.listTitle}>
+        <Text variant="listTitle" ink={ink.mute}>
+          {day.isToday ? 'Eaten today' : `Eaten on ${day.weekday}`}
         </Text>
+      </View>
+      <View>
         {day.meals.map((meal, index) => (
-          <MealRow
+          <TodayMealRow
             key={meal.id}
-            meal={toMealRow(meal)}
-            separated={index > 0}
+            meal={meal}
+            first={index === 0}
             fresh={meal.id === meals.freshId}
+            hideSticker={landing && meal.id === meals.freshId}
+            stickerRef={meal.id === meals.freshId ? stickerRef : undefined}
           />
         ))}
       </View>
-      <View style={{ alignItems: 'center', gap: space.xs, paddingBottom: chromeInset }}>
-        <Text variant="footnote" color="textMuted" align="center">
+      <View style={[styles.fine, { borderColor: ink.tint }]}>
+        <Text variant="finePrint" ink={ink.mute}>
           Fibre figures are estimates. Not medical advice.
         </Text>
         {day.isToday ? (
-          <Button label="Start today again" variant="plain" size="compact" onPress={resetToday} />
+          <Pressable
+            feedback="none"
+            accessibilityRole="button"
+            onPress={resetToday}
+            style={styles.again}
+          >
+            <Text variant="finePrintAction" ink={ink.deep}>
+              Start today again
+            </Text>
+          </Pressable>
         ) : null}
       </View>
-    </BottomSheet>
+    </>
   );
 }
+
+type Month = ReturnType<typeof useMonth>;
+
+type SheetGrabProps = {
+  props: TodaySheetProps;
+  month: Month;
+  index: number;
+  onHandle: () => void;
+  onMonth: () => void;
+};
+
+function SheetGrab({ props, month, index, onHandle, onMonth }: SheetGrabProps) {
+  const { meals, day, sheetTop } = props;
+  const ink = useSceneInk();
+  return (
+    <View style={styles.grab}>
+      <Pressable
+        feedback="none"
+        onPress={onHandle}
+        accessibilityRole="adjustable"
+        accessibilityLabel="Today’s food"
+        accessibilityValue={{ text: DETENT_LABELS[index] ?? DETENT_LABELS[1] }}
+        hitSlop={HANDLE_REACH}
+        style={[styles.handle, { backgroundColor: ink.soft }]}
+      />
+      <TodayCalendar
+        today={meals.now}
+        selected={day.selected}
+        onSelect={(date) => {
+          if (month.open) month.set(false);
+          day.setSelected(date);
+        }}
+        fibreByDay={meals.fibreByDay}
+        goal={meals.goal}
+        sheetTop={sheetTop}
+        open={month.open}
+        opening={month.opening}
+        onToggle={onMonth}
+      />
+      <TodaySheetHead
+        title={day.isToday ? 'Today' : day.weekday}
+        plants={day.plants}
+        grams={props.grams}
+        goal={meals.goal}
+        bumps={props.bumps}
+        sheetTop={sheetTop}
+        counterRef={props.counterRef}
+      />
+    </View>
+  );
+}
+
+function sheetFrame(height: number, top: number, locked: boolean) {
+  return [
+    styles.sheet,
+    {
+      height: height - top,
+      boxShadow: [
+        {
+          offsetX: 0,
+          offsetY: -12,
+          blurRadius: 40,
+          color: withAlpha(sceneColors.warmShadow, SHADOW_ALPHA),
+        },
+      ],
+      pointerEvents: locked ? ('none' as const) : ('auto' as const),
+    },
+  ];
+}
+
+export function TodaySheet(props: TodaySheetProps) {
+  const { snapPoints, sheetTop, monthOpening, locked, onSnap } = props;
+  const { height } = useWindowDimensions();
+  const month = useMonth(monthOpening);
+  const { index, sheetGesture, sheetStyle, scrollGesture, scrollRef, scrollHandler, toggle, step } =
+    useBottomSheet({
+      snapPoints,
+      initialIndex: snapPoints.length - 1,
+      position: sheetTop,
+      onSnap: (next) => {
+        if (next !== 0) month.set(false);
+        onSnap(next);
+      },
+    });
+  const expanded = index === 0;
+  const toggleMonth = () => {
+    if (locked) return;
+    if (!month.open && !expanded) step('expand');
+    month.set(!month.open);
+  };
+  return (
+    <GestureDetector gesture={sheetGesture}>
+      <Animated.View style={[sheetFrame(height, snapPoints[0] ?? 0, locked), sheetStyle]}>
+        <SheetGrab
+          props={props}
+          month={month}
+          index={index}
+          onHandle={toggle}
+          onMonth={toggleMonth}
+        />
+        <GestureDetector gesture={scrollGesture}>
+          <Animated.ScrollView
+            ref={scrollRef}
+            onScroll={scrollHandler}
+            scrollEnabled={expanded}
+            pointerEvents={expanded ? 'auto' : 'none'}
+            showsVerticalScrollIndicator={false}
+            bounces={false}
+            overScrollMode="never"
+            contentContainerStyle={styles.list}
+          >
+            <SheetList {...props} />
+          </Animated.ScrollView>
+        </GestureDetector>
+      </Animated.View>
+    </GestureDetector>
+  );
+}
+
+const styles = StyleSheet.create({
+  sheet: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    borderTopLeftRadius: RADIUS,
+    borderTopRightRadius: RADIUS,
+    backgroundColor: fixedColors.white,
+  },
+  grab: { paddingTop: 10, paddingHorizontal: GUTTER, paddingBottom: 16 },
+  handle: { width: 40, height: 5, borderRadius: 3, alignSelf: 'center', marginBottom: 12 },
+  list: { paddingHorizontal: GUTTER, paddingBottom: LIST_BOTTOM },
+  listTitle: { paddingTop: 2, paddingBottom: 6 },
+  fine: { paddingTop: 18, marginTop: 4, borderTopWidth: RULE },
+  again: { alignSelf: 'flex-start', marginTop: 12, paddingVertical: 6 },
+});

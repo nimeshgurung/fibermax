@@ -10,6 +10,8 @@ export const colonyMeasure = {
   slotFieldWidth: 346,
   slotFieldHeight: 270,
   sideMargin: 22,
+  seedTop: 70,
+  seedBottom: 232,
   archRadius: 218,
   archFeet: 44,
   archHeadroom: 60,

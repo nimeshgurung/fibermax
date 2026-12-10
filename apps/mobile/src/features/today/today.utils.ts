@@ -1,40 +1,129 @@
+import { feedingBeats } from '@fibermax/design-system/tokens';
 import type { MascotPose } from '@fibermax/design-system';
+import type { Food } from '@/shared/meals';
 
 const TIRED_BELOW_SHARE = 0.2;
-const TOAST_BELOW_SHARE = 0.2;
-const BETTER_BELOW_SHARE = 0.55;
-const SMALL_BITE_GRAMS = 2;
+const LOW_MOOD_SHARE = 0.3;
+const TOAST_BELOW_GRAMS = 6;
+const BETTER_BELOW_GRAMS = 16;
+const GOOD_DAY_GRAMS = 16;
+const NIBBLE_GRAMS = 1;
+const JOY_HOP = 430;
+const JOY_ECHO = 360;
+const POKE_HOP = 260;
+const LISTEN_TILT = -3;
+const POKE_KICK = { low: -1.4, happy: -2.2 } as const;
 
-export type MaxReaction = 'poked' | 'newPlant' | 'fed' | null;
+export type ScenePhase = 'home' | 'listen' | 'lens' | 'eat';
 
-type MoodInput = {
-  grams: number;
-  goal: number;
-  reaction: MaxReaction;
-  lastGrams: number;
-};
+export type PoseOverride = MascotPose | 'listen' | 'chew' | null;
 
-const reactionLines = {
-  poked: 'Hee. That tickles.',
-  newPlant: 'Mmm. A new crowd moved in.',
-  fed: 'That hit the spot!',
+const pokeLines = {
+  low: ['Poking is not feeding.', 'Still hungry.', 'Ow. Also: lunch?'],
+  happy: ['Hee. That tickles.', 'Again!', 'Stop. No, don’t.'],
 } as const;
 
-function restingLine(share: number): string {
-  if (share < TOAST_BELOW_SHARE) return 'I’m running on toast.';
-  if (share < BETTER_BELOW_SHARE) return 'Better. Keep it coming.';
-  if (share < 1) return 'Now we’re talking.';
+export function greeting(grams: number, goal: number): string {
+  if (grams < TOAST_BELOW_GRAMS) return 'I’m running on toast.';
+  if (grams < BETTER_BELOW_GRAMS) return 'Better. Keep it coming.';
+  if (grams < goal) return 'Now we’re talking.';
   return 'I feel amazing.';
 }
 
-function reactionLine(reaction: MaxReaction, lastGrams: number): string | null {
-  if (reaction === null) return null;
-  if (reaction !== 'poked' && lastGrams < SMALL_BITE_GRAMS) return 'Barely a nibble.';
-  return reactionLines[reaction];
+export function pastDayLine(weekday: string, grams: number): string {
+  return grams >= GOOD_DAY_GRAMS ? `${weekday} was a good day.` : `${weekday} was thin.`;
 }
 
-export function maxMood({ grams, goal, reaction, lastGrams }: MoodInput) {
-  const share = grams / Math.max(1, goal);
-  const pose: MascotPose = share >= 1 ? 'joy' : share < TIRED_BELOW_SHARE ? 'tired' : 'idle';
-  return { pose, line: reactionLine(reaction, lastGrams) ?? restingLine(share) };
+export function isLowMood(grams: number, goal: number): boolean {
+  return grams / Math.max(1, goal) < LOW_MOOD_SHARE;
+}
+
+export function pokeLine(low: boolean, pokes: number): string {
+  const lines = low ? pokeLines.low : pokeLines.happy;
+  return lines[pokes % lines.length] ?? lines[0];
+}
+
+type MealOutcome = {
+  mealGrams: number;
+  dayGrams: number;
+  goal: number;
+  newPlants: number;
+};
+
+function ateWell(mealGrams: number): boolean {
+  return mealGrams > NIBBLE_GRAMS;
+}
+
+export type MaxMove = { kick: number; hops: readonly { at: number; height: number }[] };
+
+function newPlantCount(before: readonly Food[], foods: readonly Food[]): number {
+  const known = new Set(before.map((food) => food.label));
+  const fresh = new Set(
+    foods
+      .filter((food) => food.group !== 'not-plant' && !known.has(food.label))
+      .map((food) => food.label),
+  );
+  return fresh.size;
+}
+
+export function mealReaction(
+  foods: readonly Food[],
+  day: { grams: number; goal: number; plants: readonly Food[] },
+) {
+  const mealGrams = foods.reduce((sum, food) => sum + food.grams, 0);
+  const line = mealLine({
+    mealGrams,
+    dayGrams: day.grams + mealGrams,
+    goal: day.goal,
+    newPlants: newPlantCount(day.plants, foods),
+  });
+  if (!ateWell(mealGrams)) {
+    return { pose: 'tired' as const, line, hold: feedingBeats.sulk, move: { kick: 0, hops: [] } };
+  }
+  const hops = [
+    { at: 0, height: JOY_HOP },
+    { at: feedingBeats.joyEcho, height: JOY_ECHO },
+  ];
+  return { pose: 'joy' as const, line, hold: feedingBeats.cheer, move: { kick: 0, hops } };
+}
+
+export function pokeReaction(low: boolean, pokes: number) {
+  const move: MaxMove = low
+    ? { kick: POKE_KICK.low, hops: [] }
+    : { kick: POKE_KICK.happy, hops: [{ at: 0, height: POKE_HOP }] };
+  return { move, line: pokeLine(low, pokes) };
+}
+
+export function mealLine({ mealGrams, dayGrams, goal, newPlants }: MealOutcome): string {
+  if (!ateWell(mealGrams)) return 'Barely a nibble.';
+  if (dayGrams >= goal && dayGrams - mealGrams < goal) return 'Full house!';
+  if (newPlants > 1) return `Mmm. ${newPlants} new crowds moved in.`;
+  if (newPlants === 1) return 'Mmm. A new crowd moved in.';
+  return 'That hit the spot!';
+}
+
+export function shownPose(override: PoseOverride, grams: number, goal: number): MascotPose {
+  if (override === 'listen') return 'open';
+  if (override === 'chew') return 'idle';
+  if (override) return override;
+  return grams / Math.max(1, goal) < TIRED_BELOW_SHARE ? 'tired' : 'idle';
+}
+
+export function mealName(foods: readonly Food[]): string {
+  const names = foods.map((food) => food.label.toLowerCase());
+  const last = names.pop() ?? '';
+  const joined = names.length ? `${names.join(', ')} and ${last}` : last;
+  return joined.charAt(0).toUpperCase() + joined.slice(1);
+}
+
+export function sceneLook(phase: ScenePhase, override: PoseOverride, speaking: boolean) {
+  const busy = phase !== 'home';
+  return {
+    busy,
+    dimmed: phase === 'listen' || phase === 'lens',
+    tilt: override === 'listen' ? LISTEN_TILT : 0,
+    lineVisible: !busy || speaking,
+    joyLift: override === 'joy',
+    chewing: override === 'chew',
+  };
 }

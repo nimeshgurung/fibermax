@@ -2,36 +2,29 @@ import { useCallback, useEffect, useRef } from 'react';
 import {
   Easing,
   ReduceMotion,
-  cancelAnimation,
   useAnimatedStyle,
+  useFrameCallback,
   useSharedValue,
   withDelay,
-  withRepeat,
   withSequence,
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
-import { ambientDuration } from '../../tokens';
-import { springConfig, timingConfig } from '../config';
+import { approachConfig, springConfig } from '../config';
 import { usePrefersReducedMotion } from '../reduced-motion';
 import { chewBeats, mascotKick, mascotTransformOrigin } from './mascot.motion';
 import { hopArc, hopShadow, mascotScale } from './mascot.utils';
 
-const FULL_TURN = Math.PI * 2;
+const BREATH_RATE = 2;
+const BREATH_RATE_TIRED = 1.3;
 
 function useBreathPhase(tired: boolean, reduceMotion: boolean): SharedValue<number> {
   const phase = useSharedValue(0);
-  useEffect(() => {
-    phase.set(0);
-    if (!reduceMotion) {
-      const period = ambientDuration[tired ? 'breatheTired' : 'breathe'];
-      phase.set(withRepeat(withTiming(FULL_TURN, timingConfig(period, { easing: 'linear' })), -1));
-    }
-    return () => {
-      cancelAnimation(phase);
-    };
-  }, [phase, reduceMotion, tired]);
+  const rate = reduceMotion ? 0 : tired ? BREATH_RATE_TIRED : BREATH_RATE;
+  useFrameCallback((frame) => {
+    phase.set((frame.timestamp / 1000) * rate);
+  });
   return phase;
 }
 
@@ -80,18 +73,40 @@ function useHop(reduceMotion: boolean, kick: (impulse: number, delayMs?: number)
   return { height, hop };
 }
 
-export function useMascotMotion({ tired = false }: { tired?: boolean } = {}) {
+type MascotMotionOptions = { tired?: boolean; tilt?: number; loudness?: SharedValue<number> };
+
+const LOUDNESS_STRETCH = 0.03;
+
+function useTilt(target: number) {
+  const tilt = useSharedValue(target);
+  useEffect(() => {
+    tilt.set(withTiming(target, approachConfig('brisk')));
+  }, [target, tilt]);
+  return tilt;
+}
+
+export function useMascotMotion({
+  tired = false,
+  tilt: leaning = 0,
+  loudness,
+}: MascotMotionOptions = {}) {
   const reduceMotion = usePrefersReducedMotion();
   const phase = useBreathPhase(tired, reduceMotion);
   const { voices, kick } = useSquash(reduceMotion);
   const { height, hop } = useHop(reduceMotion, kick);
   const [first, second, third] = voices;
+  const tilt = useTilt(leaning);
 
   const style = useAnimatedStyle(() => {
     const { scaleX, scaleY } = mascotScale(phase.get(), first.get() + second.get() + third.get());
     return {
       transformOrigin: mascotTransformOrigin,
-      transform: [{ translateY: -height.get() }, { scaleX }, { scaleY }],
+      transform: [
+        { translateY: -height.get() },
+        { rotate: `${tilt.get()}deg` },
+        { scaleX },
+        { scaleY: scaleY + (loudness?.get() ?? 0) * LOUDNESS_STRETCH },
+      ],
     };
   });
 

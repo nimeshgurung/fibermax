@@ -11,6 +11,8 @@ export const iconSize = {
   lg: 24,
   xl: 28,
   tab: 26,
+  action: 29,
+  gear: 21,
 } as const;
 
 export const controlHeight = {

@@ -26,6 +26,7 @@ type WeekStripProps = {
   fibreByDay: Readonly<Record<string, number>>;
   goal: number;
   weekStart?: WeekStart;
+  showYear?: boolean;
   defaultExpanded?: boolean;
 };
 
@@ -52,6 +53,7 @@ export function WeekStrip({
   fibreByDay,
   goal,
   weekStart = 1,
+  showYear = true,
   defaultExpanded = false,
 }: WeekStripProps) {
   const [expanded, setExpanded] = useState(defaultExpanded);
@@ -62,7 +64,7 @@ export function WeekStrip({
   return (
     <View style={{ gap: space.xs }}>
       <MonthToggle
-        title={monthTitle(selectedDate)}
+        title={monthTitle(selectedDate, undefined, showYear)}
         expanded={expanded}
         onToggle={() => {
           setExpanded((open) => !open);

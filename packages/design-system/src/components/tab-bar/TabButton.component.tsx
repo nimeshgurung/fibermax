@@ -1,10 +1,9 @@
-import { useEffect, useRef } from 'react';
 import Animated from 'react-native-reanimated';
 import { Icon } from '../../icons';
 import type { IconName } from '../../icons';
-import { useBump } from '../../motion';
 import { Pressable, Text } from '../../primitives';
 import { controlHeight, space } from '../../tokens';
+import { useSelectBump } from './useSelectBump.hook';
 
 type TabButtonProps = {
   label: string;
@@ -13,16 +12,8 @@ type TabButtonProps = {
   onPress: () => void;
 };
 
-const ICON_BOUNCE = 1.15;
-
 export function TabButton({ label, icon, selected, onPress }: TabButtonProps) {
-  const { style, bump } = useBump(ICON_BOUNCE);
-  const wasSelectedRef = useRef(selected);
-
-  useEffect(() => {
-    if (selected && !wasSelectedRef.current) bump();
-    wasSelectedRef.current = selected;
-  }, [bump, selected]);
+  const style = useSelectBump(selected);
 
   return (
     <Pressable

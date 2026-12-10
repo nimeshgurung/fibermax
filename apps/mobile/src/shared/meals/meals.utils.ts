@@ -2,6 +2,26 @@ import type { FoodGroup, TallyFood } from '@fibermax/api-contract';
 import type { Meal } from '@fibermax/design-system';
 import { groupEmoji, pastWeekMenus, usualMealMinutes } from './meals.data';
 import type { Food, LoggedMeal } from './meals.types';
+import { microbeKindByWord, microbeKindCount } from './microbe-kinds.data';
+
+function labelHash(label: string): number {
+  let total = 0;
+  for (const letter of label) total = (total * 31 + letter.charCodeAt(0)) >>> 0;
+  return total;
+}
+
+export function microbeKind(food: Food): number {
+  if (food.group === 'not-plant') return -1;
+  const label = food.label.toLowerCase();
+  const known = microbeKindByWord.find(([word]) => label.includes(word));
+  return known ? known[1] : labelHash(label) % microbeKindCount;
+}
+
+export function colonyFoods(meals: readonly LoggedMeal[]): { grams: number; kind: number }[] {
+  return [...meals]
+    .reverse()
+    .flatMap((meal) => meal.foods.map((food) => ({ grams: food.grams, kind: microbeKind(food) })));
+}
 
 const MINUTES_PER_HOUR = 60;
 const DAYS_PER_WEEK = 7;
