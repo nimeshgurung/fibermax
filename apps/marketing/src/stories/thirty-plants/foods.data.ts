@@ -1,0 +1,36 @@
+import type { FoodGlyphName } from './food-glyphs.data';
+
+export type Food = readonly [glyph: FoodGlyphName, family: number];
+
+export const foods: readonly Food[] = [
+  ['leaf', 0],
+  ['carrot', 5],
+  ['blueberry', 7],
+  ['apple', 4],
+  ['bean', 6],
+  ['oat', 3],
+  ['peas', 1],
+  ['tomato', 4],
+  ['broccoli', 0],
+  ['banana', 3],
+  ['lentils', 5],
+  ['grapes', 7],
+  ['avocado', 1],
+  ['cherries', 6],
+  ['corn', 3],
+  ['mushroom', 2],
+  ['chilli', 4],
+  ['almond', 5],
+  ['pear', 1],
+  ['onion', 6],
+  ['walnut', 2],
+  ['orange', 5],
+  ['chickpea', 3],
+  ['seeds', 0],
+  ['potato', 4],
+  ['kiwi', 1],
+  ['pumpkin', 5],
+  ['beetroot', 6],
+  ['radish', 7],
+  ['strawberry', 4],
+];
