@@ -2,6 +2,7 @@ import type { PreviewSection } from './preview.types';
 import { FoundationsPreview } from './sections/foundations';
 import { TypePreview } from './sections/type';
 import { NavigationPreview } from './sections/navigation';
+import { IconsPreview } from './sections/icons';
 
 export const previewSections: readonly PreviewSection[] = [
   {
@@ -21,5 +22,11 @@ export const previewSections: readonly PreviewSection[] = [
     title: 'Navigation',
     summary: 'Routes, presentation styles, deep links and shared elements',
     Content: NavigationPreview,
+  },
+  {
+    key: 'icons',
+    title: 'Icons',
+    summary: 'Every icon at each size, weight, colour and state',
+    Content: IconsPreview,
   },
 ];
