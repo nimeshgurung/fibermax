@@ -1,13 +1,3 @@
-import { PlaceholderScreen } from '@/shared/navigation';
+import { PlanScreen } from '@/features/plan';
 
-export default function PlanRoute() {
-  return (
-    <PlaceholderScreen
-      title="Plan"
-      actions={[
-        { label: 'Ask Max', href: '/ask-max' },
-        { label: 'Settings', href: '/settings' },
-      ]}
-    />
-  );
-}
+export default PlanScreen;

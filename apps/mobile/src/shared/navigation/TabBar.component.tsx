@@ -1,7 +1,8 @@
-import { TabBar as FloatingTabBar } from '@fibermax/design-system';
+import { TabBar as FloatingTabBar, space } from '@fibermax/design-system';
 import type { IconName } from '@fibermax/design-system';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { View } from 'react-native';
+import { AskMaxPill } from './AskMaxPill.component';
 
 const tabIcons: Readonly<Record<string, IconName>> = {
   today: 'calendar',
@@ -17,7 +18,17 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
     icon: tabIcons[route.name] ?? 'calendar',
   }));
   return (
-    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, pointerEvents: 'box-none' }}>
+    <View
+      style={{
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        bottom: 0,
+        gap: space.md,
+        pointerEvents: 'box-none',
+      }}
+    >
+      <AskMaxPill />
       <FloatingTabBar
         items={items}
         selectedKey={selectedKey}

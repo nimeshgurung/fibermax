@@ -1,10 +1,3 @@
-import { OverlayPlaceholderScreen } from '@/shared/navigation';
+import { AskMaxScreen } from '@/features/ask-max';
 
-export default function AskMaxRoute() {
-  return (
-    <OverlayPlaceholderScreen
-      title="Ask Max anything about fibre"
-      actions={[{ label: 'Done', mode: 'back' }]}
-    />
-  );
-}
+export default AskMaxScreen;

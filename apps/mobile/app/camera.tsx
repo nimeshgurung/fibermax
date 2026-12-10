@@ -1,5 +1,3 @@
-import { PlaceholderScreen } from '@/shared/navigation';
+import { CameraScreen } from '@/features/camera';
 
-export default function CameraRoute() {
-  return <PlaceholderScreen title="Camera" actions={[{ label: 'Close', mode: 'back' }]} />;
-}
+export default CameraScreen;

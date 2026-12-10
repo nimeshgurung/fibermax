@@ -9,7 +9,11 @@
     "ios": { "bundleIdentifier": "app.fibermax.mobile", "supportsTablet": false },
     "android": { "package": "app.fibermax.mobile" },
     "web": { "bundler": "metro", "output": "single" },
-    "plugins": ["expo-router", "expo-font"],
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      ["expo-camera", { "cameraPermission": "FiberMax uses the camera to snap your meals." }]
+    ],
     "experiments": { "typedRoutes": true }
   }
 }

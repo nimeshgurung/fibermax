@@ -1,13 +1,3 @@
-import { PlaceholderScreen } from '@/shared/navigation';
+import { CollectionsScreen } from '@/features/collections';
 
-export default function CollectionsRoute() {
-  return (
-    <PlaceholderScreen
-      title="Collections"
-      actions={[
-        { label: 'Ask Max', href: '/ask-max' },
-        { label: 'Settings', href: '/settings' },
-      ]}
-    />
-  );
-}
+export default CollectionsScreen;
