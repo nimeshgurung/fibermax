@@ -1,4 +1,5 @@
 import type { PreviewSection } from './preview.types';
+import { ColourPreview } from './sections/colour';
 import { FoundationsPreview } from './sections/foundations';
 import { TypePreview } from './sections/type';
 import { NavigationPreview } from './sections/navigation';
@@ -42,5 +43,11 @@ export const previewSections: readonly PreviewSection[] = [
     title: 'Motion',
     summary: 'Durations, easings, springs, reduced motion and the signature moments',
     Content: MotionPreview,
+  },
+  {
+    key: 'colour',
+    title: 'Colour',
+    summary: 'Fibre-reactive roles, dark mode, contrast and food families',
+    Content: ColourPreview,
   },
 ];

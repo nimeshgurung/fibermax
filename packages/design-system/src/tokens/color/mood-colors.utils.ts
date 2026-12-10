@@ -27,10 +27,20 @@ export function moodColors(palette: Palette, progress: number): MoodColors {
   };
 }
 
-export function familyColor(palette: Palette, family: number, progress: number): string {
-  const entry = palette.families[family % palette.families.length];
-  if (!entry) return hsl(palette.hue, 5, 74);
-  const [hueOffset, saturationScale, lightness] = entry;
-  const saturation = lerp(26, 90, moodFromProgress(progress)) * saturationScale;
-  return hsl(palette.hue + hueOffset, saturation, lightness);
+export function darkMoodColors(palette: Palette, progress: number): MoodColors {
+  const mood = moodFromProgress(progress);
+  const { hue, maxSaturation } = palette;
+  const saturation = lerp(MIN_SATURATION, maxSaturation, mood);
+  const pageSaturation = lerp(MIN_PAGE_SATURATION, maxSaturation * 0.8, mood) * 0.5;
+  return {
+    brand: hsl(hue, saturation * 0.7, lerp(62, 68, mood)),
+    deep: hsl(hue - 3, saturation * 0.72, lerp(56, 62, mood)),
+    tint: hsl(hue + 4, saturation * 0.3, lerp(11, 12, mood)),
+    soft: hsl(hue + 3, saturation * 0.3, lerp(19, 21, mood)),
+    sky: hsl(hue + 10, saturation * 0.4, lerp(9, 11, mood)),
+    page: hsl(hue + 18, pageSaturation, lerp(7, 9, mood)),
+    pageDeep: hsl(hue - 2, pageSaturation, lerp(14, 20, mood)),
+    ink: hsl(hue, 18, 94),
+    mute: hsl(hue, 8, 56),
+  };
 }

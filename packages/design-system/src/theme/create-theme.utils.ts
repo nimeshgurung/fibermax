@@ -1,35 +1,19 @@
-import { fixedColors, moodColors, palettes, withAlpha } from '../tokens';
-import type { PaletteName } from '../tokens';
-import type { ColorRoles, ColorScheme, Theme } from './theme.types';
-
-function colorRoles(paletteName: PaletteName, progress: number): ColorRoles {
-  const mood = moodColors(palettes[paletteName], progress);
-  return {
-    ...mood,
-    background: mood.page,
-    backgroundDeep: mood.pageDeep,
-    surface: mood.tint,
-    surfaceRaised: fixedColors.white,
-    surfaceVariant: mood.soft,
-    primary: mood.brand,
-    primaryStrong: mood.deep,
-    onPrimary: fixedColors.white,
-    text: mood.ink,
-    textMuted: mood.mute,
-    outline: withAlpha(mood.ink, 0.12),
-    scrim: withAlpha(mood.ink, 0.4),
-  };
-}
+import { familyColors, palettes } from '../tokens';
+import type { ColorScheme, PaletteName } from '../tokens';
+import { colorRoles } from './color-roles.utils';
+import type { Theme } from './theme.types';
 
 export function createTheme(
   paletteName: PaletteName,
   progress: number,
   scheme: ColorScheme = 'light',
 ): Theme {
+  const palette = palettes[paletteName];
   return {
-    palette: palettes[paletteName],
+    palette,
     scheme,
     progress,
-    color: colorRoles(paletteName, progress),
+    color: colorRoles(palette, progress, scheme),
+    family: familyColors(palette, progress),
   };
 }
