@@ -47,6 +47,11 @@ export default tseslint.config(
           selector: `Literal[value=${RAW_COLOUR}]`,
           message: 'Use a colour token from the design system.',
         },
+        {
+          selector: "FunctionDeclaration[body.body.0.directive='worklet'] > AssignmentPattern",
+          message:
+            'Worklets do not capture values used in default parameters. Make the parameter optional and fill it in the body.',
+        },
       ],
       '@typescript-eslint/consistent-type-imports': 'error',
       '@typescript-eslint/consistent-type-definitions': ['error', 'type'],

@@ -5,9 +5,10 @@ export function rubberBandSheet(
   position: number,
   top: number,
   bottom: number,
-  physics: SheetDragPhysics = sheetDragPhysics,
+  physics?: SheetDragPhysics,
 ): number {
   'worklet';
+  physics ??= sheetDragPhysics;
   if (position < top) return top - (top - position) * physics.overshootResistance;
   if (position <= bottom) return position;
   const stretch = 1 - Math.exp((bottom - position) / physics.restStretchFalloff);
@@ -47,9 +48,10 @@ export function resolveSnapIndex(
   position: number,
   velocity: number,
   snapPoints: readonly number[],
-  flingVelocity: number = sheetDragPhysics.flingVelocity,
+  flingVelocity?: number,
 ): number {
   'worklet';
+  flingVelocity ??= sheetDragPhysics.flingVelocity;
   if (Math.abs(velocity) <= flingVelocity) return nearestSnapIndex(position, snapPoints);
   return velocity > 0
     ? nextSnapIndexBelow(position, snapPoints)
@@ -60,26 +62,26 @@ export function sheetReleaseVelocity(
   position: number,
   velocity: number,
   bottom: number,
-  maxVelocity: number = sheetDragPhysics.maxReleaseVelocity,
+  maxVelocity?: number,
 ): number {
   'worklet';
+  maxVelocity ??= sheetDragPhysics.maxReleaseVelocity;
   if (position > bottom) return 0;
   return Math.min(maxVelocity, Math.max(-maxVelocity, velocity));
 }
 
-export function scrollHoldsSheet(
-  scrollOffset: number,
-  physics: SheetDragPhysics = sheetDragPhysics,
-): boolean {
+export function scrollHoldsSheet(scrollOffset: number, physics?: SheetDragPhysics): boolean {
   'worklet';
+  physics ??= sheetDragPhysics;
   return scrollOffset > physics.scrollRestTolerance;
 }
 
 export function sheetLocksScroll(
   position: number,
   top: number,
-  physics: SheetDragPhysics = sheetDragPhysics,
+  physics?: SheetDragPhysics,
 ): boolean {
   'worklet';
+  physics ??= sheetDragPhysics;
   return position > top + physics.scrollRestTolerance;
 }

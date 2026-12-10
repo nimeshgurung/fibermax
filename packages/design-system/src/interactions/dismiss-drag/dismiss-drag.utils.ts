@@ -6,11 +6,9 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-export function rubberBandDismiss(
-  offset: number,
-  physics: DismissDragPhysics = dismissDragPhysics,
-): number {
+export function rubberBandDismiss(offset: number, physics?: DismissDragPhysics): number {
   'worklet';
+  physics ??= dismissDragPhysics;
   if (offset >= 0) return offset;
   return -physics.upwardStretch * (1 - Math.exp(offset / physics.upwardStretchFalloff));
 }
@@ -18,9 +16,10 @@ export function rubberBandDismiss(
 export function shouldDismiss(
   offset: number,
   velocity: number,
-  physics: DismissDragPhysics = dismissDragPhysics,
+  physics?: DismissDragPhysics,
 ): boolean {
   'worklet';
+  physics ??= dismissDragPhysics;
   if (velocity > physics.dismissVelocity) return true;
   return offset > physics.dismissDistance && velocity > physics.keepOpenVelocity;
 }
@@ -28,19 +27,18 @@ export function shouldDismiss(
 export function dismissReleaseVelocity(
   dismissing: boolean,
   velocity: number,
-  physics: DismissDragPhysics = dismissDragPhysics,
+  physics?: DismissDragPhysics,
 ): number {
   'worklet';
+  physics ??= dismissDragPhysics;
   return dismissing
     ? clamp(velocity, 0, physics.maxCloseVelocity)
     : clamp(velocity, -physics.maxReturnVelocity, physics.maxReturnVelocity);
 }
 
-export function closedOffset(
-  sheetHeight: number,
-  physics: DismissDragPhysics = dismissDragPhysics,
-): number {
+export function closedOffset(sheetHeight: number, physics?: DismissDragPhysics): number {
   'worklet';
+  physics ??= dismissDragPhysics;
   return sheetHeight + physics.offscreenMargin;
 }
 
