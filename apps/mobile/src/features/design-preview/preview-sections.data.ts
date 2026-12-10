@@ -8,6 +8,7 @@ import { IconsPreview } from './sections/icons';
 import { InteractionsPreview } from './sections/interactions';
 import { MotionPreview } from './sections/motion';
 import { SurfacesPreview } from './sections/surfaces';
+import { FibrePreview } from './sections/fibre';
 
 export const previewSections: readonly PreviewSection[] = [
   {
@@ -63,5 +64,11 @@ export const previewSections: readonly PreviewSection[] = [
     title: 'Surfaces',
     summary: 'Screen, large title, cards, sheets, settings rows, popover, confirm and notices',
     Content: SurfacesPreview,
+  },
+  {
+    key: 'fibre',
+    title: 'Fibre',
+    summary: 'Max, the fibre counter, gut tube, week, meals, stickers and the tab bar',
+    Content: FibrePreview,
   },
 ];

@@ -1,45 +1,32 @@
-import { Pressable, Text, controlHeight, space, useTheme } from '@fibermax/design-system';
+import { TabBar as FloatingTabBar } from '@fibermax/design-system';
+import type { IconName } from '@fibermax/design-system';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { View } from 'react-native';
 
+const tabIcons: Readonly<Record<string, IconName>> = {
+  today: 'calendar',
+  plan: 'vine',
+  collections: 'jar',
+};
+
 export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
-  const { color } = useTheme();
+  const selectedKey = state.routes[state.index]?.key ?? '';
+  const items = state.routes.map((route) => ({
+    key: route.key,
+    label: descriptors[route.key]?.options.title ?? route.name,
+    icon: tabIcons[route.name] ?? 'calendar',
+  }));
   return (
-    <View
-      accessibilityRole="tablist"
-      style={{
-        flexDirection: 'row',
-        paddingBottom: insets.bottom,
-        paddingTop: space.xs,
-        backgroundColor: color.surface,
-        borderTopWidth: 1,
-        borderTopColor: color.outline,
-      }}
-    >
-      {state.routes.map((route, index) => {
-        const focused = index === state.index;
-        const title = descriptors[route.key]?.options.title ?? route.name;
-        return (
-          <Pressable
-            key={route.key}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: focused }}
-            onPress={() => {
-              const event = emitter.emit({
-                type: 'tabPress',
-                target: route.key,
-                canPreventDefault: true,
-              });
-              if (!focused && !event.defaultPrevented) navigateToTab(route.key);
-            }}
-            style={{ flex: 1, minHeight: controlHeight.regular, justifyContent: 'center' }}
-          >
-            <Text variant="footnote" align="center" color={focused ? 'primaryStrong' : 'textMuted'}>
-              {title}
-            </Text>
-          </Pressable>
-        );
-      })}
+    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, pointerEvents: 'box-none' }}>
+      <FloatingTabBar
+        items={items}
+        selectedKey={selectedKey}
+        bottomInset={insets.bottom}
+        onSelect={(key) => {
+          const event = emitter.emit({ type: 'tabPress', target: key, canPreventDefault: true });
+          if (key !== selectedKey && !event.defaultPrevented) navigateToTab(key);
+        }}
+      />
     </View>
   );
 }
