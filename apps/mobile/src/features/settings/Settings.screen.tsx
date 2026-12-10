@@ -15,6 +15,7 @@ import { resetToday } from '@/shared/meals';
 import { resetProfile } from '@/shared/profile';
 import { LookSettings } from './LookSettings.component';
 import { PlanSettings } from './PlanSettings.component';
+import { closeScreen } from '@/shared/navigation';
 
 function DemoSettings() {
   return (
@@ -33,7 +34,7 @@ function DemoSettings() {
         title="Design system"
         subtitle="Every colour, type style and component"
         onPress={() => {
-          router.back();
+          closeScreen();
           router.push('/design-system');
         }}
       />
@@ -62,7 +63,7 @@ export function SettingsScreen() {
           variant="secondary"
           accessibilityLabel="Close settings"
           onPress={() => {
-            router.back();
+            closeScreen();
           }}
         />
       </View>

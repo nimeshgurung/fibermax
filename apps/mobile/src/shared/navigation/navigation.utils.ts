@@ -1,9 +1,17 @@
 import { router } from 'expo-router';
 import type { NavigationAction } from './navigation.types';
 
+export function closeScreen(): void {
+  if (router.canGoBack()) {
+    router.back();
+    return;
+  }
+  router.replace('/');
+}
+
 export function runNavigationAction(action: NavigationAction): void {
   if (action.mode === 'back') {
-    router.back();
+    closeScreen();
     return;
   }
   if (action.mode === 'replace') {

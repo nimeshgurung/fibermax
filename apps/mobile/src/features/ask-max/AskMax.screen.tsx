@@ -10,7 +10,6 @@ import {
   useTheme,
   withAlpha,
 } from '@fibermax/design-system';
-import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,12 +17,13 @@ import { overlayExpandFromTop } from '@/shared/navigation';
 import { questions } from './ask-max.utils';
 import { IslandButton } from './IslandButton.component';
 import { useAskMax } from './useAskMax.hook';
+import { closeScreen } from '@/shared/navigation';
 
 const MUTED_INK = 0.64;
 const muted = withAlpha(fixedColors.white, MUTED_INK);
 
 const close = () => {
-  router.back();
+  closeScreen();
 };
 
 function Menu({ onAsk }: { onAsk: (id: (typeof questions)[number]['id']) => void }) {

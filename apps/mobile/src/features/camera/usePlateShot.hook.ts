@@ -1,5 +1,4 @@
 import { duration, timingConfig, usePrefersReducedMotion } from '@fibermax/design-system';
-import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
   useAnimatedStyle,
@@ -10,6 +9,7 @@ import {
 } from 'react-native-reanimated';
 import { logMeal } from '@/shared/meals';
 import type { Plate } from '@/shared/meals';
+import { closeScreen } from '@/shared/navigation';
 
 export type ShotStage = 'seeking' | 'found' | 'shot';
 
@@ -77,7 +77,7 @@ export function usePlateShot(plate: Plate, { startScale, dropDistance }: ShotPat
     setTimeout(
       () => {
         logMeal(plate.foods, plate.source);
-        router.back();
+        closeScreen();
       },
       reduceMotion ? duration.standard : duration.travel + duration.long,
     );

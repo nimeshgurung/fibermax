@@ -9,3 +9,4 @@ export { useStackOptions } from './useStackOptions.hook';
 export { overlayExpandFromTop } from './navigation.motion';
 export { useTabChromeInset } from './useTabChromeInset.hook';
 export { SettingsButton } from './SettingsButton.component';
+export { closeScreen } from './navigation.utils';

@@ -7,7 +7,6 @@ import {
   controlHeight,
 } from '@fibermax/design-system';
 import { useCameraPermissions } from 'expo-camera';
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { Platform, View, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -17,6 +16,7 @@ import { ShutterButton } from './ShutterButton.component';
 import { usePlateShot } from './usePlateShot.hook';
 import type { ShotStage } from './usePlateShot.hook';
 import { Viewfinder } from './Viewfinder.component';
+import { closeScreen } from '@/shared/navigation';
 
 const FRAME_ASPECT = 1.13;
 const PLATE_SHARE = 0.74;
@@ -63,7 +63,7 @@ export function CameraScreen() {
           variant="secondary"
           accessibilityLabel="Close camera"
           onPress={() => {
-            router.back();
+            closeScreen();
           }}
         />
         <Text

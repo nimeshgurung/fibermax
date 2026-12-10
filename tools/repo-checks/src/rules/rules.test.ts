@@ -11,7 +11,7 @@ const check = (...files: ReturnType<typeof file>[]) =>
 const longFile = 'x\n'.repeat(400);
 
 describe('repo rules', () => {
-  it('passes a clean repo, including comment-like text in strings, a shebang and the prototype', () => {
+  it('passes a clean repo, including comment-like text in strings, a shebang, tool-generated files and the prototype', () => {
     expect(
       check(
         file('apps/mobile/src/features/today/index.ts', 'export const today = 1;\n'),
@@ -27,6 +27,10 @@ describe('repo rules', () => {
         file('apps/landing/src/sections/hero/index.ts'),
         file('apps/landing/src/sections/hero/hero.styles.css'),
         file('tools/run.ts', '#!/usr/bin/env bun\nconst a = 1;\n'),
+        file(
+          'apps/mobile/.gitignore',
+          '# @generated expo-cli sync-2b81\n# by expo-cli\n\nexpo-env.d.ts\n',
+        ),
         file('prototype/src/app.html', longFile),
       ),
     ).toEqual([]);

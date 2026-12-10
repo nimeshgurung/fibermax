@@ -23,7 +23,14 @@ function lineOf(text: string, offset: number): number {
   return text.slice(0, offset).split('\n').length;
 }
 
+const TOOL_GENERATED_MARKER = /^\S*\s*@generated\b/;
+
+function isToolGenerated(file: RepoFile): boolean {
+  return TOOL_GENERATED_MARKER.test(file.text.split('\n', 1)[0] ?? '');
+}
+
 function violationsFor(file: RepoFile): Violation[] {
+  if (isToolGenerated(file)) return [];
   const detector = DETECTORS.find(([pattern]) => pattern.test(file.path))?.[1];
   if (!detector) return [];
   return detector(file.text, file.path).map((offset) => ({
