@@ -1,5 +1,4 @@
 import type { CarouselDefinition, StoryDefinition } from '../shared/story';
-import { brandSting } from './brand-sting';
 import { neverAlone } from './never-alone';
 import { gransSoup } from './grans-soup';
 import { mondayPromise } from './monday-promise';
@@ -12,7 +11,6 @@ import { saladMyth } from './salad-myth';
 import { startSlow } from './start-slow';
 
 export const stories: readonly StoryDefinition[] = [
-  brandSting,
   neverAlone,
   gransSoup,
   mondayPromise,

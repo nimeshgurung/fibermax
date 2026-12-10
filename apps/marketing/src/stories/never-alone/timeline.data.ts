@@ -1,17 +1,24 @@
-import { seconds } from '../../shared/film';
-
 export const beats = {
-  diveIn: [seconds(3), seconds(5)],
-  crumbs: seconds(6.3),
-  quiet: [seconds(6.6), seconds(8.8)],
-  diveOut: [seconds(9), seconds(10)],
-  add: seconds(10.6),
-  diveBack: [seconds(12), seconds(13)],
-  feast: seconds(13.2),
-  join: seconds(14.6),
-  trillions: [seconds(14.4), seconds(18)],
-  surface: [seconds(18), seconds(19)],
-  tableForOne: [seconds(19.2), seconds(22)],
-  end: seconds(22),
-  total: seconds(26),
+  bite: 40,
+  tummy: 84,
+  dive: [104, 134],
+  crumbs: 164,
+  glance: 212,
+  tote: 268,
+  tip: 312,
+  feast: 364,
+  glow: 388,
+  join: 436,
+  after: 548,
+  end: 662,
+  total: 752,
 } as const;
+
+export const lines = [
+  { text: 'Lunch for one.', window: [10, 80] },
+  { text: 'Not quite.', window: [190, 262] },
+  { text: 'Trillions of microbes eat with you.', window: [446, 540] },
+  { text: 'Never a table for one.', window: [566, 654] },
+] as const;
+
+export const endLine = 'Feed your crowd.';

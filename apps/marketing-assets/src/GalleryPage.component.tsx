@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { FilmRow, ShapeSwitch, StoryGroup } from './sections/story';
+import { CarouselRow, FilmRow, ShapeSwitch, ZoneToggle } from './sections/story';
 import { catalogue, type SlideShape } from './shared/catalogue';
 
-const films = catalogue.filter((story) => story.video !== undefined && story.slides.length === 0);
+const films = catalogue.filter((story) => story.video !== undefined);
+const carousels = catalogue.filter((story) => story.slides.length > 0);
 
 export function GalleryPage() {
   const [shape, setShape] = useState<SlideShape>('tall');
+  const [safeZones, setSafeZones] = useState(false);
   return (
     <main className="gallery">
       <header className="mark">
@@ -14,13 +16,12 @@ export function GalleryPage() {
           Fiber<em>Max</em>
         </h1>
       </header>
-      <FilmRow films={films} />
-      <ShapeSwitch shape={shape} onChange={setShape} />
-      {catalogue
-        .filter((story) => !films.includes(story))
-        .map((story) => (
-          <StoryGroup key={story.id} story={story} shape={shape} />
-        ))}
+      <div className="controls">
+        <ShapeSwitch shape={shape} onChange={setShape} />
+        <ZoneToggle on={safeZones} onChange={setSafeZones} />
+      </div>
+      <FilmRow films={films} safeZones={safeZones} />
+      <CarouselRow stories={carousels} shape={shape} safeZones={safeZones} />
     </main>
   );
 }

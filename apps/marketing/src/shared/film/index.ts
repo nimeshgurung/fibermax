@@ -1,11 +1,17 @@
 export { Crowd, type Member } from './Crowd.component';
 export { Dive } from './Dive.component';
 export { EndCard } from './EndCard.component';
+export { Falling, FallingBlurs, type FallingItem } from './Falling.component';
+export { Grain } from './Grain.component';
+export { Iris } from './Iris.component';
 export { FoodRain, type Drop } from './FoodRain.component';
 export { GutRoom } from './GutRoom.component';
 export { MaxActor } from './MaxActor.component';
 export { Person } from './Person.component';
 export { Say } from './Say.component';
+export { SetMax } from './SetMax.component';
+export { Stage } from './Stage.component';
+export { shotBetween, type Shot } from './shot.utils';
 export { hairTones, setColors, skinTones, type SetColors } from './film-colors.utils';
 export type { MaxMove } from '../max-rig';
 export { maxLift } from './max-frame.utils';

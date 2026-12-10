@@ -32,15 +32,16 @@ const textAt = (frame: number) => {
 };
 
 describe('you never eat alone', () => {
-  it('tells each beat once, in order, and ends on the end card', () => {
-    const seen: string[] = [];
-    for (let frame = 0; frame < neverAlone.durationInFrames; frame += 15) {
+  it('plays each line once, one at a time and in order, then holds the end line', () => {
+    const told: string[] = [];
+    for (let frame = 0; frame < neverAlone.durationInFrames; frame += 5) {
       const text = textAt(frame);
-      beats
-        .filter((line) => text.includes(line) && !seen.includes(line))
-        .forEach((line) => seen.push(line));
+      const showing = beats.filter((line) => text.includes(line));
+      expect(showing.length).toBeLessThanOrEqual(1);
+      const [line] = showing;
+      if (line && told.at(-1) !== line) told.push(line);
     }
-    expect(seen).toEqual(beats);
+    expect(told).toEqual(beats);
     expect(textAt(neverAlone.durationInFrames - 1)).toContain(beats.at(-1));
-  }, 30_000);
+  }, 60_000);
 });

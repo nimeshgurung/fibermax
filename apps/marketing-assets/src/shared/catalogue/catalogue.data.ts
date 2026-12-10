@@ -36,6 +36,7 @@ export const catalogue: readonly Story[] = [
   {
     id: 'fibre-gap',
     title: 'The 30 g gap',
+    post: "Most of us eat half the fibre we need. Here's a day that gets to 30 g.",
     slides: [
       'Problem: most adults eat half of 30 g.',
       'Breakfast: oats and berries, 7 g.',
@@ -49,6 +50,7 @@ export const catalogue: readonly Story[] = [
   {
     id: 'salad-myth',
     title: 'The salad myth',
+    post: "A big salad isn't the fibre win it looks like. Two easy adds fix it.",
     slides: [
       'Myth: a big salad covers your fibre.',
       'Fact: leaves and tomato give about 2 g.',
@@ -61,6 +63,7 @@ export const catalogue: readonly Story[] = [
   {
     id: 'start-slow',
     title: 'Start slow',
+    post: 'More fibre without the bloat: build up over three weeks.',
     slides: [
       'Problem: jumping straight to 30 g bloats you.',
       'Fix: add about 5 g each week.',
@@ -73,6 +76,7 @@ export const catalogue: readonly Story[] = [
   {
     id: 'plant-variety',
     title: 'Thirty plants a week',
+    post: 'Your microbes love variety. Herbs, nuts, seeds and tins all count.',
     slides: [
       'Problem: the same five plants every week.',
       'Fact: each plant feeds different microbes.',
@@ -85,6 +89,7 @@ export const catalogue: readonly Story[] = [
   {
     id: 'easy-swaps',
     title: 'Easy swaps',
+    post: 'Same meals, about 11 g more fibre. Four swaps to try this week.',
     slides: [
       'Problem: more fibre sounds like less fun.',
       'Swap: white toast to wholemeal, 3 g more.',
@@ -94,11 +99,5 @@ export const catalogue: readonly Story[] = [
       'Outcome: same meals, about 11 g more.',
       END,
     ],
-  },
-  {
-    id: 'brand-sting',
-    title: 'Brand sting',
-    video: 'Three-second logo sting to close any ad.',
-    slides: ['Max with the line "Feed Max fibre."'],
   },
 ];

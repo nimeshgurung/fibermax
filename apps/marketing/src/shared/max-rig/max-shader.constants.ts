@@ -47,6 +47,7 @@ vec4 character(float pose, vec2 q) {
     float hd = length((q - vec2(240., 330.)) / vec2(118., 160.));
     float w = smoothstep(-.05 * L, .8 * L, al) * smoothstep(.25, .65, al / len) * smoothstep(.9, 1.06, hd) * smoothstep(e.y + 150., e.y + 115., q.y);
     float th = clamp(i == 0 ? -uEar.x : uEar.y, -.7, .7) * w;
+    th *= smoothstep(.25, .65, dot(rot(v, -th), e.zw) / len);
     q = e.xy + rot(v, -th);
   }
   vec2 M = uMouthC[pi];
