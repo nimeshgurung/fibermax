@@ -19,6 +19,7 @@ export type TextAlign = 'auto' | 'left' | 'center' | 'right';
 export type TextProps = Omit<NativeTextProps, ScaleControlledProps> & {
   variant?: TypeScaleToken;
   color?: TextColor;
+  ink?: string;
   align?: TextAlign;
   emphasized?: boolean;
   tabularNumbers?: boolean;
@@ -27,6 +28,7 @@ export type TextProps = Omit<NativeTextProps, ScaleControlledProps> & {
 export function Text({
   variant = 'body',
   color = 'text',
+  ink,
   align = 'auto',
   emphasized = false,
   tabularNumbers = false,
@@ -41,7 +43,7 @@ export function Text({
       accessibilityRole={accessibilityRole ?? (type.heading ? 'header' : undefined)}
       allowFontScaling={type.allowFontScaling}
       maxFontSizeMultiplier={type.maxFontSizeMultiplier}
-      style={[type.style, { color: theme.color[color], textAlign: align }]}
+      style={[type.style, { color: ink ?? theme.color[color], textAlign: align }]}
     />
   );
 }

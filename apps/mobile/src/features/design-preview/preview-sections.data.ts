@@ -1,5 +1,6 @@
 import type { PreviewSection } from './preview.types';
 import { ColourPreview } from './sections/colour';
+import { ControlsPreview } from './sections/controls';
 import { FoundationsPreview } from './sections/foundations';
 import { TypePreview } from './sections/type';
 import { NavigationPreview } from './sections/navigation';
@@ -49,5 +50,11 @@ export const previewSections: readonly PreviewSection[] = [
     title: 'Colour',
     summary: 'Fibre-reactive roles, dark mode, contrast and food families',
     Content: ColourPreview,
+  },
+  {
+    key: 'controls',
+    title: 'Controls',
+    summary: 'Buttons, segmented controls, switches, steppers, chips, badges and swatches',
+    Content: ControlsPreview,
   },
 ];
