@@ -29,7 +29,7 @@ describe('repo rules', () => {
         file('tools/run.ts', '#!/usr/bin/env bun\nconst a = 1;\n'),
         file(
           'apps/mobile/.gitignore',
-          '# @generated expo-cli sync-2b81\n# by expo-cli\n\nexpo-env.d.ts\n',
+          '\n# @generated expo-cli sync-2b81\n# by expo-cli\n\nexpo-env.d.ts\n',
         ),
         file('prototype/src/app.html', longFile),
       ),

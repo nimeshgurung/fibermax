@@ -26,7 +26,8 @@ function lineOf(text: string, offset: number): number {
 const TOOL_GENERATED_MARKER = /^\S*\s*@generated\b/;
 
 function isToolGenerated(file: RepoFile): boolean {
-  return TOOL_GENERATED_MARKER.test(file.text.split('\n', 1)[0] ?? '');
+  const firstLine = file.text.split('\n').find((line) => line.trim() !== '') ?? '';
+  return TOOL_GENERATED_MARKER.test(firstLine);
 }
 
 function violationsFor(file: RepoFile): Violation[] {

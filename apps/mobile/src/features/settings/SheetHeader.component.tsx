@@ -101,8 +101,9 @@ function CloseButton({ onClose }: { onClose: () => void }) {
 export function SheetHeader({ lined, onClose }: SheetHeaderProps) {
   const theme = useTheme();
   const paint = settingsPaint(theme);
+  const lineTiming = timingConfig('standard', { easing: 'cssEase' });
   const lineStyle = useAnimatedStyle(() => ({
-    opacity: withTiming(lined.get(), timingConfig('standard', { easing: 'cssEase' })),
+    opacity: withTiming(lined.get(), lineTiming),
   }));
   return (
     <View style={{ paddingTop: 7, paddingHorizontal: 20, paddingBottom: 12, zIndex: 1 }}>
