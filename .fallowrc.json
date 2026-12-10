@@ -1,7 +1,12 @@
 {
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
   "minimumVersion": "3.56.0",
-  "entry": ["**/*.test.ts", "**/*.test.tsx", "apps/marketing/src/index.ts"],
+  "entry": [
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "apps/marketing/src/index.ts",
+    "apps/landing/src/index.tsx"
+  ],
   "ignorePatterns": ["prototype/**"],
   "rules": {
     "unused-dev-dependencies": "error",
@@ -103,6 +108,18 @@
       {
         "name": "api-shared",
         "patterns": ["apps/api/src/shared/**"]
+      },
+      {
+        "name": "landing-root",
+        "patterns": ["apps/landing/src/*.ts", "apps/landing/src/*.tsx"]
+      },
+      {
+        "name": "landing-sections",
+        "patterns": ["apps/landing/src/sections/**"]
+      },
+      {
+        "name": "landing-shared",
+        "patterns": ["apps/landing/src/shared/**"]
       }
     ],
     "rules": [
@@ -230,6 +247,18 @@
       {
         "from": "api-shared",
         "allow": []
+      },
+      {
+        "from": "landing-root",
+        "allow": ["landing-sections", "landing-shared"]
+      },
+      {
+        "from": "landing-sections",
+        "allow": ["landing-shared", "ds-tokens"]
+      },
+      {
+        "from": "landing-shared",
+        "allow": ["ds-tokens"]
       }
     ]
   }

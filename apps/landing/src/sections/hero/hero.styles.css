@@ -1,0 +1,212 @@
+.hero {
+  position: relative;
+  height: 280svh;
+}
+
+.hero__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: linear-gradient(to bottom, var(--sky-top), var(--sky-bottom) 70%);
+}
+
+.hero-world {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-world__sun {
+  position: absolute;
+  top: 31%;
+  right: 12%;
+  width: clamp(64px, 16vw, 132px);
+  aspect-ratio: 1;
+  border-radius: var(--radius-full);
+  background: var(--sun);
+  opacity: calc(0.35 + var(--mood) * 0.65);
+  box-shadow: 0 0 calc(var(--mood) * 90px) calc(var(--mood) * 24px) var(--sun);
+  transform: translateY(calc((1 - var(--mood)) * 60px));
+}
+
+.hero-world__cloud {
+  position: absolute;
+  fill: var(--tint);
+  opacity: 0.9;
+  animation: cloud-drift var(--ambient-drift) var(--ease-travel) infinite alternate;
+}
+
+.hero-world__cloud--one {
+  top: 27%;
+  left: 4%;
+  width: clamp(110px, 30vw, 240px);
+}
+
+.hero-world__cloud--two {
+  top: 38%;
+  right: 30%;
+  width: clamp(70px, 18vw, 160px);
+  animation-delay: calc(var(--ambient-drift) / -2);
+}
+
+@keyframes cloud-drift {
+  to {
+    transform: translateX(var(--space-xxl));
+  }
+}
+
+.hero-world__hills {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 54%;
+}
+
+.hero-world__hill-far {
+  fill: var(--hill-far);
+}
+
+.hero-world__hill-mid {
+  fill: var(--hill-mid);
+}
+
+.hero-world__ground {
+  fill: var(--ground);
+}
+
+.flower {
+  position: absolute;
+  width: calc(clamp(36px, 9vw, 64px) * var(--flower-size));
+  overflow: visible;
+  transform-origin: 50% 100%;
+  transform: translateX(-50%) scale(clamp(0, calc(var(--growth) * 1.7 - var(--i) * 0.09), 1));
+}
+
+.flower__stem {
+  fill: none;
+  stroke: var(--leaf);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.flower__leaf {
+  fill: var(--leaf);
+}
+
+.flower__heart {
+  fill: var(--sun);
+}
+
+.hero__bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--space-lg) var(--space-xl);
+}
+
+.hero__wordmark {
+  font-size: var(--type-title3-size);
+  font-weight: var(--type-large-title-weight);
+  letter-spacing: var(--type-title3-tracking);
+}
+
+.hero__try {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-compact);
+  padding: 0 var(--space-lg);
+  border-radius: var(--radius-full);
+  background: var(--action);
+  color: var(--on-action);
+  font-size: var(--type-subheadline-size);
+  font-weight: var(--type-headline-weight);
+  text-decoration: none;
+}
+
+.hero__captions {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  margin: clamp(var(--space-xl), 7svh, 80px) auto 0;
+  padding: 0 var(--space-xl);
+  max-width: 760px;
+  text-align: center;
+}
+
+.hero__caption {
+  grid-area: 1 / 1;
+  margin: 0;
+  font-size: clamp(var(--type-large-title-size), 9vw, 72px);
+  line-height: 1.04;
+  font-weight: var(--type-hero-weight);
+  letter-spacing: var(--type-hero-tracking);
+  text-wrap: balance;
+  opacity: 0;
+  transform: translateY(var(--space-lg));
+  transition:
+    opacity var(--duration-moderate) var(--ease-standard),
+    transform var(--duration-emphasized) var(--ease-settle);
+}
+
+.hero__caption[data-active='true'] {
+  opacity: 1;
+  transform: none;
+}
+
+.hero__max {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 9%;
+  display: grid;
+  width: clamp(220px, 62vw, 380px);
+  transform: translateX(-50%);
+}
+
+.hero__pose {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: scale(0.94);
+  transition:
+    opacity var(--duration-moderate) var(--ease-standard),
+    transform var(--duration-emphasized) var(--ease-pop);
+}
+
+.hero__pose--active {
+  opacity: 1;
+  transform: none;
+}
+
+.hero__cue {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: var(--space-xl);
+  margin: 0;
+  text-align: center;
+  font-size: var(--type-footnote-size);
+  font-weight: var(--type-headline-weight);
+  color: var(--ink);
+  opacity: clamp(0, calc(1 - var(--mood) * 4), 0.8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__caption,
+  .hero__pose {
+    transform: none;
+    transition: opacity var(--duration-brief) linear;
+  }
+
+  .hero-world__sun {
+    transform: none;
+  }
+
+  .hero-world__cloud {
+    animation: none;
+  }
+}

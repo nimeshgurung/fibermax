@@ -1,0 +1,29 @@
+.mascot {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  filter: hue-rotate(var(--mascot-hue)) brightness(var(--mascot-brightness))
+    saturate(var(--max-saturate, 1));
+}
+
+.mascot--bob {
+  animation: mascot-bob var(--ambient-breathe) var(--ease-travel) infinite;
+  transform-origin: 50% 100%;
+}
+
+@keyframes mascot-bob {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  50% {
+    transform: translateY(-3%) scale(0.98, 1.02);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot--bob {
+    animation: none;
+  }
+}

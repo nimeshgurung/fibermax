@@ -107,6 +107,29 @@ export default tseslint.config(
     },
   },
   {
+    files: ['apps/landing/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@fibermax/design-system',
+              message: 'The landing page is a web page: import @fibermax/design-system/tokens.',
+            },
+            { name: 'react-native', message: 'The landing page renders with React DOM.' },
+          ],
+          patterns: [
+            {
+              group: ['@fibermax/design-system/*', '!@fibermax/design-system/tokens'],
+              message: 'Only the design-system tokens are shared with the landing page.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['packages/design-system/src/tokens/**'],
     rules: { 'no-restricted-syntax': 'off' },
   },

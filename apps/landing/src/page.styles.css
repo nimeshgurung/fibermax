@@ -1,0 +1,44 @@
+:root {
+  color-scheme: light dark;
+  -webkit-text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--page);
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: 'Figtree', system-ui, sans-serif;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-leading);
+  font-weight: var(--type-body-weight);
+  -webkit-font-smoothing: antialiased;
+}
+
+a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.section-title {
+  margin: 0;
+  font-size: clamp(var(--type-large-title-size), 7vw, var(--type-display-size));
+  line-height: 1.08;
+  letter-spacing: var(--type-display-tracking);
+  font-weight: var(--type-display-weight);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.how .section-title {
+  margin-bottom: var(--space-xxxl);
+}

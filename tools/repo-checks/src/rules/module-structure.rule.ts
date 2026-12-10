@@ -2,7 +2,7 @@ import type { RepoFile, Rule, Violation } from '../violation';
 
 const MODULE_PARENTS = [
   /^packages\/design-system\/src\/(tokens|theme|motion|interactions|icons|primitives|components)\/([^/]+)\//,
-  /^apps\/[^/]+\/src\/(features|shared|stories)\/([^/]+)\//,
+  /^apps\/[^/]+\/src\/(features|shared|stories|sections)\/([^/]+)\//,
   /^apps\/api\/src\/([^/]+)\/([^/]+)\//,
 ];
 
@@ -13,7 +13,7 @@ const LAYERS = [
 const NAMED_SOURCE = /^(packages\/[^/]+\/src|apps\/[^/]+\/src)\//;
 const FOLDER = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const FILE_NAME =
-  /^(index\.tsx?|[A-Z][A-Za-z0-9]*\.(component|screen)\.tsx|use[A-Z][A-Za-z0-9]*\.hook\.ts|[a-z0-9]+(-[a-z0-9]+)*\.(tokens|styles|types|utils|constants|motion|store|context|data|schema|routes|client|test)\.tsx?)$/;
+  /^(index\.tsx?|[A-Z][A-Za-z0-9]*\.(component|screen)\.tsx|use[A-Z][A-Za-z0-9]*\.hook\.ts|[a-z0-9]+(-[a-z0-9]+)*\.(tokens|styles|types|utils|constants|motion|store|context|data|schema|routes|client|test)\.tsx?|[a-z0-9]+(-[a-z0-9]+)*\.styles\.css)$/;
 
 function moduleRoot(path: string): string | undefined {
   for (const pattern of MODULE_PARENTS) {
@@ -65,7 +65,7 @@ function badNames(files: readonly RepoFile[]): Violation[] {
           rule: 'module-structure',
           path: file.path,
           detail:
-            'File names follow Name.component.tsx, Name.screen.tsx, useName.hook.ts, name.<role>.ts or index.ts.',
+            'File names follow Name.component.tsx, Name.screen.tsx, useName.hook.ts, name.<role>.ts, name.styles.css or index.ts.',
         });
       }
       return problems;

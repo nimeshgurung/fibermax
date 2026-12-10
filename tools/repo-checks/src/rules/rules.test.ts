@@ -84,4 +84,19 @@ describe('module-structure', () => {
     ]);
     expect(found).toHaveLength(2);
   });
+
+  it('treats landing sections as modules and allows one stylesheet per module', () => {
+    const found = moduleStructure.check([
+      file('apps/landing/src/index.tsx'),
+      file('apps/landing/src/page.styles.css'),
+      file('apps/landing/src/sections/hero/Hero.component.tsx'),
+      file('apps/landing/src/sections/hero/hero.styles.css'),
+      file('apps/landing/src/sections/no-guilt/index.ts'),
+      file('apps/landing/src/sections/no-guilt/NoGuilt.css'),
+    ]);
+    expect(found.map((violation) => violation.path)).toEqual([
+      'apps/landing/src/sections/hero/',
+      'apps/landing/src/sections/no-guilt/NoGuilt.css',
+    ]);
+  });
 });
