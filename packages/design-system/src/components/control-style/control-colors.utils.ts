@@ -14,8 +14,6 @@ const ENABLED: Readonly<Record<ControlVariant, ControlColors>> = {
   plain: { container: null, content: 'textAccent' },
 };
 
-export const controlVariants = Object.keys(ENABLED) as readonly ControlVariant[];
-
 export function controlColors(variant: ControlVariant, disabled: boolean): ControlColors {
   if (!disabled) return ENABLED[variant];
   return {

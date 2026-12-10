@@ -17,7 +17,7 @@ type ScreenPadding = {
   gap: number;
 };
 
-export function estimatedHeaderHeight(safeTop: number): number {
+function estimatedHeaderHeight(safeTop: number): number {
   return safeTop + controlHeight.regular + typeScale.largeTitle.lineHeight + space.sm;
 }
 

@@ -11,14 +11,14 @@ const KEY_LAYER: ElevationName = 'low';
 const DARK_SHADOW_STRENGTH = 2.5;
 const MAX_SHADOW_OPACITY = 0.6;
 
-export function shadowLayers(name: ElevationName): readonly ElevationName[] {
+function shadowLayers(name: ElevationName): readonly ElevationName[] {
   const token = elevation[name];
   if (token.opacity === 0) return [];
   if (token.offsetY <= elevation[KEY_LAYER].offsetY) return [name];
   return [KEY_LAYER, name];
 }
 
-export function shadowColor(token: ElevationToken, theme: ShadowTheme): string {
+function shadowColor(token: ElevationToken, theme: ShadowTheme): string {
   if (theme.scheme === 'dark') {
     const opacity = Math.min(MAX_SHADOW_OPACITY, token.opacity * DARK_SHADOW_STRENGTH);
     return withAlpha(fixedColors.black, opacity);

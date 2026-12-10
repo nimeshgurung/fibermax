@@ -5,7 +5,7 @@ import type { IconProps } from './icon-props.types';
 import { iconGlyphs } from './icon-registry.data';
 import type { IconDatePart, IconGlyph, IconShape } from './icon.types';
 
-export function iconStrokeScale(gridSize: number, renderSize: number, weight: IconWeight): number {
+function iconStrokeScale(gridSize: number, renderSize: number, weight: IconWeight): number {
   return iconWeight[weight] * (gridSize / renderSize) ** OPTICAL_STROKE_EXPONENT;
 }
 

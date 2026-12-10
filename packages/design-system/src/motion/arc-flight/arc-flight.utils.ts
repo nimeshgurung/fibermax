@@ -12,7 +12,7 @@ type FlightFrame = Point & {
   labelOpacity: number;
 };
 
-export const foodFlight = {
+const foodFlight = {
   bow: 30,
   lift: 90,
   endSize: 24,
@@ -27,7 +27,7 @@ function rectCentre(rect: Rect): Point {
   return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
 }
 
-export function arcControlPoint(from: Point, to: Point): Point {
+function arcControlPoint(from: Point, to: Point): Point {
   'worklet';
   const side = from.x < to.x ? -1 : 1;
   return {

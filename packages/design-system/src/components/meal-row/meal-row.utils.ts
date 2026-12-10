@@ -5,16 +5,12 @@ import type { Meal } from './meal-row.types';
 
 export const capitalise = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
 
-export function joinWithAnd(names: readonly string[]): string {
+function joinWithAnd(names: readonly string[]): string {
   if (names.length < 2) return names.join('');
   return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1] ?? ''}`;
 }
 
-export function mealTitle(items: readonly FoodItem[]): string {
-  return capitalise(joinWithAnd(items.map((item) => item.name)));
-}
-
-export function mealGrams(items: readonly FoodItem[]): number {
+function mealGrams(items: readonly FoodItem[]): number {
   return items.reduce((total, item) => total + item.grams, 0);
 }
 
@@ -33,14 +29,16 @@ export function mealRowText(meal: Meal, expanded: boolean) {
 type MealLeadContent =
   { kind: 'sticker'; label: string; family: FoodFamily } | { kind: 'badge'; glyph: string };
 
-export function mealLeadContent(meal: Meal): MealLeadContent {
-  const firstFood = meal.items[0];
-  if (meal.sticker) {
+const NO_FOOD: FoodItem = { name: '', grams: 0, family: null };
+
+export function mealLeadContent({ items, sticker, emoji }: Meal): MealLeadContent {
+  const firstFood = items[0] ?? NO_FOOD;
+  if (sticker) {
     return {
       kind: 'sticker',
-      label: `Your photo of ${joinWithAnd(meal.items.map((item) => item.name))}`,
-      family: firstFood?.family ?? null,
+      label: `Your photo of ${joinWithAnd(items.map((item) => item.name))}`,
+      family: firstFood.family,
     };
   }
-  return { kind: 'badge', glyph: meal.emoji ?? initialOf(firstFood?.name ?? '') };
+  return { kind: 'badge', glyph: emoji ?? initialOf(firstFood.name) };
 }

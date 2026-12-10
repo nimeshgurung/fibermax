@@ -13,7 +13,7 @@ type InlineButtonOptions = ButtonStateOptions & {
   fullWidth?: boolean;
 };
 
-export function actionColors(variant: ControlVariant, disabled: boolean) {
+function actionColors(variant: ControlVariant, disabled: boolean) {
   if (variant === 'plain' && !disabled) {
     return { container: 'surfaceRaised', content: 'textAccent' } as const;
   }

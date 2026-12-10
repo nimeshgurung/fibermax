@@ -11,6 +11,9 @@ import {
 } from './ThirtyPlantsSlides.component';
 import { ThirtyPlantsVideo } from './ThirtyPlantsVideo.component';
 
+export { drops, jarTilt, landedCount, landingHop, stickerPose, worldProgress } from './drops.utils';
+export { stage } from './stage.constants';
+
 export const thirtyPlants: StoryDefinition = {
   id: 'thirty-plants',
   title: 'Thirty plants in one jar',

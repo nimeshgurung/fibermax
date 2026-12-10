@@ -1,40 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { minimumHitSlop } from './press.utils';
+import { minimumHitSlop } from '.';
 
-describe('minimumHitSlop', () => {
-  it('grows a small target to the minimum on every side', () => {
-    expect(minimumHitSlop({ width: 24, height: 30 }, 44)).toEqual({
-      top: 7,
-      bottom: 7,
-      left: 10,
-      right: 10,
-    });
-  });
+const MINIMUM = 44;
 
-  it('adds nothing to a target that is already big enough', () => {
-    expect(minimumHitSlop({ width: 120, height: 54 }, 44)).toEqual({
-      top: 0,
-      bottom: 0,
-      left: 0,
-      right: 0,
-    });
-  });
+const even = (vertical: number, horizontal: number) => ({
+  top: vertical,
+  bottom: vertical,
+  left: horizontal,
+  right: horizontal,
+});
 
-  it('keeps a larger requested slop', () => {
-    expect(minimumHitSlop({ width: 40, height: 40 }, 44, 8)).toEqual({
-      top: 8,
-      bottom: 8,
-      left: 8,
-      right: 8,
-    });
-  });
-
-  it('fills the sides a partial request leaves out', () => {
-    expect(minimumHitSlop({ width: 20, height: 44 }, 44, { left: 4 })).toEqual({
-      top: 0,
-      bottom: 0,
-      left: 12,
-      right: 12,
-    });
+describe('press', () => {
+  it('grows every target to the minimum touch size, keeping any larger slop asked for', () => {
+    expect([
+      minimumHitSlop({ width: 24, height: 30 }, MINIMUM),
+      minimumHitSlop({ width: 120, height: 54 }, MINIMUM),
+      minimumHitSlop({ width: 40, height: 40 }, MINIMUM, 8),
+      minimumHitSlop({ width: 20, height: 44 }, MINIMUM, { left: 4 }),
+    ]).toEqual([even(7, 10), even(0, 0), even(8, 8), even(0, 12)]);
   });
 });

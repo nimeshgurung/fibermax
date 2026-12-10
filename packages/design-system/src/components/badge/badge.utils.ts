@@ -19,7 +19,7 @@ export const badgeTones: Readonly<Record<BadgeTone, ToneRoles>> = {
 
 const DEFAULT_MAX_COUNT = 99;
 
-export function badgeText(
+function badgeText(
   label: string | undefined,
   count: number | undefined,
   maxCount: number = DEFAULT_MAX_COUNT,
@@ -40,6 +40,14 @@ type BadgeOptions = {
 
 const DOT_SIZE = space.sm;
 
+const DOT_FRAME = { minWidth: DOT_SIZE, paddingHorizontal: 0, paddingVertical: 0 };
+
+const LABEL_FRAME = {
+  minWidth: undefined,
+  paddingHorizontal: space.xs,
+  paddingVertical: space.xxxs,
+};
+
 export function badgeAppearance({
   label,
   count,
@@ -49,16 +57,13 @@ export function badgeAppearance({
   accessibilityLabel,
 }: BadgeOptions) {
   const text = badgeText(label, count, maxCount);
-  const dot = text === undefined;
   return {
     text,
     roles: badgeTones[tone],
     spokenLabel: accessibilityLabel ?? text,
     frame: {
-      minWidth: dot ? DOT_SIZE : undefined,
+      ...(text === undefined ? DOT_FRAME : LABEL_FRAME),
       minHeight: DOT_SIZE,
-      paddingHorizontal: dot ? 0 : space.xs,
-      paddingVertical: dot ? 0 : space.xxxs,
       borderWidth: ringed ? space.xxxs : 0,
     },
   };

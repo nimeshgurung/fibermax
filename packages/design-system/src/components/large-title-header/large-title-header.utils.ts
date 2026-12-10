@@ -6,7 +6,7 @@ type LargeTitleCollapse = {
   inlineOpacity: number;
 };
 
-export const largeTitleBehaviour = {
+const largeTitleBehaviour = {
   inlineFadeStart: 0.6,
   maxStretch: 0.08,
   stretchDistance: 240,

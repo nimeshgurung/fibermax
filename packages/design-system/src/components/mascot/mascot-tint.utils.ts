@@ -10,7 +10,7 @@ const IDENTITY_ALPHA_ROW = [0, 0, 0, 1, 0] as const;
 
 const greyscale: Matrix3 = [...LUMINANCE, ...LUMINANCE, ...LUMINANCE];
 
-export function hueRotation(degrees: number): Matrix3 {
+function hueRotation(degrees: number): Matrix3 {
   const radians = (degrees * Math.PI) / 180;
   const cos = Math.cos(radians);
   const sin = Math.sin(radians);
@@ -28,7 +28,7 @@ export function hueRotation(degrees: number): Matrix3 {
   ];
 }
 
-export function multiply(left: Matrix3, right: Matrix3): Matrix3 {
+function multiply(left: Matrix3, right: Matrix3): Matrix3 {
   return Array.from({ length: 9 }, (_, cell) => {
     const row = Math.floor(cell / 3);
     const column = cell % 3;
@@ -40,7 +40,7 @@ export function multiply(left: Matrix3, right: Matrix3): Matrix3 {
   });
 }
 
-export function toColorMatrix(matrix: Matrix3, brightness: number): number[] {
+function toColorMatrix(matrix: Matrix3, brightness: number): number[] {
   const scaled = matrix.map((value) => value * brightness);
   return [
     ...scaled.slice(0, 3),

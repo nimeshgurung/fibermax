@@ -8,7 +8,7 @@ function startOfDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }
 
-export function addDays(date: Date, days: number): Date {
+function addDays(date: Date, days: number): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 }
 
@@ -30,7 +30,7 @@ export function dateKey(date: Date): string {
   return `${date.getFullYear()}-${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())}`;
 }
 
-export function startOfWeek(date: Date, weekStart: WeekStart): Date {
+function startOfWeek(date: Date, weekStart: WeekStart): Date {
   const back = (date.getDay() - weekStart + DAYS_PER_WEEK) % DAYS_PER_WEEK;
   return addDays(date, -back);
 }

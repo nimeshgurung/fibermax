@@ -8,7 +8,7 @@ const DEEP_WASH_AMOUNT = 0.14;
 const channels = (hex: string) =>
   [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16));
 
-export function mixHex(foreground: string, background: string, amount: number): string {
+function mixHex(foreground: string, background: string, amount: number): string {
   const front = channels(foreground);
   const back = channels(background);
   const mixed = front.map((value, index) =>
@@ -24,7 +24,7 @@ export function iconThemeColors(current: string, deep: string, onDeep: string): 
 const isThemePaint = (paint: IconPaint): paint is IconThemePaint =>
   paint === 'current' || paint === 'deep' || paint === 'deepWash' || paint === 'onDeep';
 
-export function resolveIconPaint(paint: IconPaint, colors: IconThemeColors): string {
+function resolveIconPaint(paint: IconPaint, colors: IconThemeColors): string {
   return isThemePaint(paint) ? colors[paint] : iconArtColor[paint];
 }
 

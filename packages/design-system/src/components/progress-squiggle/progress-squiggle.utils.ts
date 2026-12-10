@@ -25,7 +25,7 @@ const HIDDEN_BELOW_RATIO = 0.004;
 
 const round = (value: number) => Number(value.toFixed(3));
 
-export function quadraticLength(control: Offset, end: Offset, steps = LENGTH_STEPS): number {
+function quadraticLength(control: Offset, end: Offset, steps = LENGTH_STEPS): number {
   let length = 0;
   let previous: Offset = { x: 0, y: 0 };
   for (let step = 1; step <= steps; step += 1) {

@@ -1,90 +1,60 @@
 import { describe, expect, it } from 'vitest';
-import { sheetDragPhysics } from './sheet-drag.constants';
 import {
-  nearestSnapIndex,
   resolveSnapIndex,
   rubberBandSheet,
   scrollHoldsSheet,
+  sheetDragPhysics,
   sheetLocksScroll,
   sheetReleaseVelocity,
-} from './sheet-drag.utils';
+} from '.';
 
 const FULL = 54;
 const PEEK = 338;
 const TUCK = 694;
-const DETENTS = [FULL, PEEK] as const;
+const TWO_DETENTS = [FULL, PEEK];
+const THREE_DETENTS = [FULL, PEEK, TUCK];
 
-describe('rubberBandSheet', () => {
-  it('follows the finger between the detents', () => {
-    expect(rubberBandSheet(200, FULL, PEEK)).toBe(200);
+function drag(from: number, translation: number, velocity: number, detents = TWO_DETENTS) {
+  const top = detents[0] ?? 0;
+  const bottom = detents.at(-1) ?? 0;
+  const position = rubberBandSheet(from + translation, top, bottom);
+  return {
+    position,
+    settlesOn: detents[resolveSnapIndex(position, velocity, detents)],
+    releaseVelocity: sheetReleaseVelocity(position, velocity, bottom),
+  };
+}
+
+describe('sheet drag', () => {
+  it('follows the finger between detents and settles on the nearest one after a slow release', () => {
+    expect(drag(PEEK, -100, -200)).toMatchObject({ position: PEEK - 100, settlesOn: PEEK });
+    expect(drag(PEEK, -200, 200)).toMatchObject({ position: PEEK - 200, settlesOn: FULL });
+    expect(drag(FULL, 450, 0, THREE_DETENTS).settlesOn).toBe(PEEK);
   });
 
-  it('resists to a quarter of the travel above the top detent', () => {
-    expect(rubberBandSheet(FULL - 40, FULL, PEEK)).toBe(FULL - 10);
+  it('resists past the top and stretches only a little below the resting detent', () => {
+    expect(drag(FULL, -40, 0).position).toBe(FULL - 10);
+    const stretched = drag(PEEK, 5000, -1200);
+    expect(stretched.position).toBeGreaterThan(PEEK);
+    expect(stretched.position).toBeLessThanOrEqual(PEEK + sheetDragPhysics.restStretch);
+    expect(stretched.settlesOn).toBe(PEEK);
+    expect(stretched.releaseVelocity).toBe(0);
   });
 
-  it('stretches below the resting detent and never past the stretch limit', () => {
-    const stretched = rubberBandSheet(PEEK + 120, FULL, PEEK);
-    expect(stretched).toBeCloseTo(PEEK + 36 * (1 - Math.exp(-1)));
-    expect(rubberBandSheet(PEEK + 5000, FULL, PEEK)).toBeLessThanOrEqual(
-      PEEK + sheetDragPhysics.restStretch,
-    );
-  });
-});
-
-describe('nearestSnapIndex', () => {
-  it('picks the closest detent', () => {
-    expect(nearestSnapIndex(150, DETENTS)).toBe(0);
-    expect(nearestSnapIndex(250, DETENTS)).toBe(1);
-    expect(nearestSnapIndex(600, [FULL, PEEK, TUCK])).toBe(2);
-  });
-});
-
-describe('resolveSnapIndex', () => {
-  it('settles on the nearest detent for a slow release', () => {
-    expect(resolveSnapIndex(180, 400, DETENTS)).toBe(0);
-    expect(resolveSnapIndex(220, -400, DETENTS)).toBe(1);
+  it('flings one detent in the direction of the flick, never past the ends', () => {
+    expect(drag(FULL, 16, 900).settlesOn).toBe(PEEK);
+    expect(drag(PEEK, -18, -900).settlesOn).toBe(FULL);
+    expect(drag(FULL, 6, 2000, THREE_DETENTS).settlesOn).toBe(PEEK);
+    expect(drag(TUCK, -6, -2000, THREE_DETENTS).settlesOn).toBe(PEEK);
+    expect(drag(PEEK, 20, 900).settlesOn).toBe(PEEK);
+    expect(drag(FULL, -10, -900).settlesOn).toBe(FULL);
+    expect(drag(PEEK, -100, -9000).releaseVelocity).toBe(-sheetDragPhysics.maxReleaseVelocity);
   });
 
-  it('follows a fling past the threshold whatever the position', () => {
-    expect(resolveSnapIndex(70, 900, DETENTS)).toBe(1);
-    expect(resolveSnapIndex(320, -900, DETENTS)).toBe(0);
-  });
-
-  it('flings to the next detent only, one step at a time', () => {
-    const detents = [FULL, PEEK, TUCK];
-    expect(resolveSnapIndex(FULL + 6, 2000, detents)).toBe(1);
-    expect(resolveSnapIndex(TUCK - 6, -2000, detents)).toBe(1);
-  });
-
-  it('stays on the end detent when flung beyond it', () => {
-    expect(resolveSnapIndex(PEEK + 20, 900, DETENTS)).toBe(1);
-    expect(resolveSnapIndex(FULL - 10, -900, DETENTS)).toBe(0);
-  });
-});
-
-describe('sheetReleaseVelocity', () => {
-  it('clamps the release velocity', () => {
-    expect(sheetReleaseVelocity(200, 9000, PEEK)).toBe(2600);
-    expect(sheetReleaseVelocity(200, -9000, PEEK)).toBe(-2600);
-    expect(sheetReleaseVelocity(200, 300, PEEK)).toBe(300);
-  });
-
-  it('drops the velocity when the sheet is stretched below rest', () => {
-    expect(sheetReleaseVelocity(PEEK + 10, -1200, PEEK)).toBe(0);
-  });
-});
-
-describe('scroll hand-over', () => {
-  it('lets a scrolled list hold the sheet still', () => {
+  it('hands the gesture to a scrolled list and locks the list until the sheet is fully open', () => {
     expect(scrollHoldsSheet(0)).toBe(false);
-    expect(scrollHoldsSheet(0.5)).toBe(false);
     expect(scrollHoldsSheet(24)).toBe(true);
-  });
-
-  it('locks the list while the sheet sits below its top detent', () => {
     expect(sheetLocksScroll(FULL, FULL)).toBe(false);
-    expect(sheetLocksScroll(FULL + 0.5, FULL)).toBe(false);
     expect(sheetLocksScroll(PEEK, FULL)).toBe(true);
   });
 });

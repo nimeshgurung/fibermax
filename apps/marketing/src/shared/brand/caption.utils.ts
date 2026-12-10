@@ -1,6 +1,6 @@
 import { maxWordsPerFrame } from '../format';
 
-export function wordCount(text: string): number {
+function wordCount(text: string): number {
   return text.trim().split(/\s+/).filter(Boolean).length;
 }
 
