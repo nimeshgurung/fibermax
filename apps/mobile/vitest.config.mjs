@@ -12,7 +12,7 @@ export default defineConfig({
     },
   },
   test: {
-    alias: [{ find: /^react-native$/, replacement: nativeStub }],
+    alias: [{ find: /^(react-native|expo-file-system)$/, replacement: nativeStub }],
     server: { deps: { external: [/native-stub\.cjs$/] } },
   },
 });

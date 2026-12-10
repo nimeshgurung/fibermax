@@ -1,8 +1,9 @@
 import { useSyncExternalStore } from 'react';
+import { readSavedProfile, saveProfile } from './profile-file.client';
 import { sampleProfile } from './profile.data';
 import type { Profile } from './profile.types';
 
-let current: Profile = { ...sampleProfile, onboarded: false };
+let current: Profile = readSavedProfile() ?? { ...sampleProfile, onboarded: false };
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void) {
@@ -14,6 +15,7 @@ function subscribe(listener: () => void) {
 
 export function updateProfile(change: Partial<Profile>) {
   current = { ...current, ...change };
+  saveProfile(current);
   listeners.forEach((listener) => {
     listener();
   });

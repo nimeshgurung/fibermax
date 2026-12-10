@@ -4,7 +4,7 @@ import { createContext, use, useCallback, useMemo, useRef, useState } from 'reac
 import { useWindowDimensions } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 import { wellFedDay, wellFedProgress } from '../onboarding.constants';
-import { sceneFrame, sheetStops } from '../onboarding.motion';
+import { sceneFrame, sceneLayout, sheetStops } from '../onboarding.motion';
 import type { SheetStop } from '../onboarding.motion';
 import type {
   CardHandle,
@@ -14,6 +14,7 @@ import type {
   ScenePoint,
   SceneRect,
 } from './scene.types';
+import { useKeyboardCeiling } from './useKeyboardCeiling.hook';
 import { useSheetFollow } from './useSheetFollow.hook';
 
 const SceneContext = createContext<Scene | null>(null);
@@ -79,7 +80,8 @@ export function useSceneState(): Scene {
   const { height } = useWindowDimensions();
   const still = usePrefersReducedMotion();
   const [look, setLook] = useState(firstLook);
-  const { sheet, target } = useSheetFollow(sheetY('tuck', height), still);
+  const ceiling = useKeyboardCeiling(height, sceneLayout.typingRoom);
+  const { sheet, target } = useSheetFollow(sheetY('tuck', height), still, ceiling);
   const hop = useSharedValue(0);
   const level = useSharedValue(0);
   const refs = useSceneRefs();

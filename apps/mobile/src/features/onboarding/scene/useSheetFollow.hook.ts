@@ -1,14 +1,14 @@
 import { spring } from '@fibermax/design-system';
 import { useCallback } from 'react';
 import { useFrameCallback, useSharedValue } from 'react-native-reanimated';
-import type { FrameInfo } from 'react-native-reanimated';
+import type { FrameInfo, SharedValue } from 'react-native-reanimated';
 
 const LONGEST_STEP = 0.05;
 const REST_GAP = 0.05;
 const REST_SPEED = 0.5;
 const { stiffness, damping } = spring.sheet;
 
-export function useSheetFollow(start: number, still: boolean) {
+export function useSheetFollow(start: number, still: boolean, ceiling: SharedValue<number>) {
   const sheet = useSharedValue(start);
   const target = useSharedValue(start);
   const speed = useSharedValue(0);
@@ -19,7 +19,7 @@ export function useSheetFollow(start: number, still: boolean) {
       'worklet';
       const before = last.get();
       last.set(frame.timestamp);
-      const goal = target.get();
+      const goal = Math.min(target.get(), ceiling.get());
       const at = sheet.get();
       if (at === goal && speed.get() === 0) return;
       if (still) {
@@ -39,7 +39,7 @@ export function useSheetFollow(start: number, still: boolean) {
       sheet.set(next);
       speed.set(pushed);
     },
-    [still, sheet, target, speed, last],
+    [still, sheet, target, speed, last, ceiling],
   );
   useFrameCallback(step);
 

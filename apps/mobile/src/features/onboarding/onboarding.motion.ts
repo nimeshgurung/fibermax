@@ -10,6 +10,7 @@ export const sheetStops = {
 export type SheetStop = keyof typeof sheetStops;
 
 export const sceneLayout = {
+  typingRoom: 200,
   maxFeet: 11,
   bubbleLift: 0.1,
   bubbleHopShare: 0.9,

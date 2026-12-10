@@ -41,9 +41,10 @@ export function plantsInOrder(meals: readonly DatedMeal[], fromDay: string): rea
       meal.foods
         .filter((food) => food.group !== 'not-plant')
         .forEach((food) => {
-          const plant = eatenPlant(food.label);
-          const key = plant.plant ? `kind-${plant.kind}` : food.label;
-          if (!seen.has(key)) seen.set(key, plant);
+          const eaten = eatenPlant(food.label);
+          if (!eaten.plant) return;
+          const key = `kind-${eaten.kind}`;
+          if (!seen.has(key)) seen.set(key, { ...eaten, name: eaten.plant.name });
         });
     });
   return [...seen.values()];
