@@ -18,6 +18,7 @@ export default tseslint.config(
       '**/node_modules/**',
       '**/dist/**',
       '**/.expo/**',
+      '**/.wrangler/**',
       'prototype/**',
       '.fallow/**',
       '.claude/**',

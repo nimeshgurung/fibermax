@@ -91,6 +91,18 @@
       {
         "name": "marketing-shared",
         "patterns": ["apps/marketing/src/shared/**"]
+      },
+      {
+        "name": "api-entry",
+        "patterns": ["apps/api/src/*.ts"]
+      },
+      {
+        "name": "api-routes",
+        "patterns": ["apps/api/src/routes/**"]
+      },
+      {
+        "name": "api-shared",
+        "patterns": ["apps/api/src/shared/**"]
       }
     ],
     "rules": [
@@ -206,6 +218,18 @@
       {
         "from": "marketing-shared",
         "allow": ["ds-tokens"]
+      },
+      {
+        "from": "api-entry",
+        "allow": ["api-routes", "api-shared"]
+      },
+      {
+        "from": "api-routes",
+        "allow": ["api-shared"]
+      },
+      {
+        "from": "api-shared",
+        "allow": []
       }
     ]
   }

@@ -1,0 +1,92 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { completion, mockFetch, postJson, sentBody, silenceErrorLogs } from '../../shared/testing';
+import { tweaksRoute } from './index';
+
+const request = {
+  foods: [
+    { words: 'Porridge', label: 'Porridge', grams: 4, group: 'grains' },
+    { words: 'white toast', label: 'White toast', grams: 1.5, group: 'grains' },
+  ],
+  goalGrams: 30,
+};
+
+const seedsOnPorridge = {
+  id: 'seeds-on-porridge',
+  title: 'Seeds on your porridge',
+  why: 'A spoon of seeds adds crunch and fibre.',
+  grams: 3,
+  group: 'nuts-seeds',
+  replaces: null,
+};
+
+const wholemealToast = {
+  id: 'wholemeal-toast',
+  title: 'Wholemeal toast instead',
+  why: 'Same toast, more of the grain kept in.',
+  grams: 2.5,
+  group: 'grains',
+  replaces: 'White toast',
+};
+
+const post = (body: unknown) => postJson(tweaksRoute, '/onboarding/tweaks', body);
+
+beforeEach(silenceErrorLogs);
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe('POST /onboarding/tweaks', () => {
+  it('returns the model tweaks when they match the contract', async () => {
+    const fetchMock = mockFetch(completion({ tweaks: [seedsOnPorridge, wholemealToast] }));
+    const response = await post(request);
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ tweaks: [seedsOnPorridge, wholemealToast] });
+    const messages = sentBody(fetchMock).messages as { content: string }[];
+    expect(JSON.parse(messages[1]?.content ?? '')).toMatchObject({
+      totalGrams: 5.5,
+      goalGrams: 30,
+    });
+  });
+
+  it('retries once when the first answer breaks the contract', async () => {
+    const fetchMock = mockFetch(
+      completion({ tweaks: [] }),
+      completion({ tweaks: [seedsOnPorridge] }),
+    );
+    const response = await post(request);
+
+    expect(response.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('returns a 502 when OpenRouter fails', async () => {
+    mockFetch(new Response('bad key', { status: 401 }));
+    const response = await post(request);
+
+    expect(response.status).toBe(502);
+    expect(await response.json()).toHaveProperty('error');
+  });
+
+  it('keeps tweak ids unique', async () => {
+    mockFetch(completion({ tweaks: [seedsOnPorridge, seedsOnPorridge] }));
+    const response = await post(request);
+    const body = await response.json<{ tweaks: { id: string }[] }>();
+
+    expect(body.tweaks.map((tweak) => tweak.id)).toEqual([
+      'seeds-on-porridge',
+      'seeds-on-porridge-2',
+    ]);
+  });
+
+  it('rejects a goal outside the contract', async () => {
+    const fetchMock = mockFetch();
+    const response = await post({ ...request, goalGrams: 500 });
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toHaveProperty('error');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});

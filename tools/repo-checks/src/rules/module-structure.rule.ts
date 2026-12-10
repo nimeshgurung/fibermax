@@ -3,6 +3,7 @@ import type { RepoFile, Rule, Violation } from '../violation';
 const MODULE_PARENTS = [
   /^packages\/design-system\/src\/(tokens|theme|motion|interactions|icons|primitives|components)\/([^/]+)\//,
   /^apps\/[^/]+\/src\/(features|shared|stories)\/([^/]+)\//,
+  /^apps\/api\/src\/([^/]+)\/([^/]+)\//,
 ];
 
 const LAYERS = [

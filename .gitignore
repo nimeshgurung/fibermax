@@ -17,3 +17,5 @@ coverage/
 apps/mobile/.expo/
 apps/mobile/expo-env.d.ts
 out/
+.dev.vars
+.wrangler/

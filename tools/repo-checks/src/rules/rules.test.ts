@@ -60,6 +60,22 @@ describe('module-structure', () => {
     ]);
   });
 
+  it('requires an index for every api module in any area', () => {
+    const found = moduleStructure.check([
+      file('apps/api/src/index.ts'),
+      file('apps/api/src/routes/tally/index.ts'),
+      file('apps/api/src/routes/tally/tally.routes.ts'),
+      file('apps/api/src/routes/tweaks/tweaks.routes.ts'),
+      file('apps/api/src/shared/openrouter/openrouter.client.ts'),
+      file('apps/api/src/shared/openrouter/client.ts'),
+    ]);
+    expect(found.map((violation) => violation.path)).toEqual([
+      'apps/api/src/routes/tweaks/',
+      'apps/api/src/shared/openrouter/',
+      'apps/api/src/shared/openrouter/client.ts',
+    ]);
+  });
+
   it('rejects file and folder names outside the convention', () => {
     const found = moduleStructure.check([
       file('apps/mobile/src/features/today/index.ts'),
