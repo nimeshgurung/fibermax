@@ -4,6 +4,7 @@ import { TypePreview } from './sections/type';
 import { NavigationPreview } from './sections/navigation';
 import { IconsPreview } from './sections/icons';
 import { InteractionsPreview } from './sections/interactions';
+import { MotionPreview } from './sections/motion';
 
 export const previewSections: readonly PreviewSection[] = [
   {
@@ -35,5 +36,11 @@ export const previewSections: readonly PreviewSection[] = [
     title: 'Interactions',
     summary: 'Press feedback, haptics, long press and draggable sheets',
     Content: InteractionsPreview,
+  },
+  {
+    key: 'motion',
+    title: 'Motion',
+    summary: 'Durations, easings, springs, reduced motion and the signature moments',
+    Content: MotionPreview,
   },
 ];

@@ -9,18 +9,46 @@ export type SpringToken = {
 export const duration = {
   instant: 100,
   quick: 150,
+  brief: 200,
   standard: 250,
-  emphasized: 400,
-  long: 600,
+  moderate: 350,
+  emphasized: 450,
+  long: 550,
+  travel: 700,
   celebration: 900,
+} as const;
+
+export const ambientDuration = {
+  pulse: 2500,
+  breathe: 3200,
+  breatheTired: 4800,
+  drift: 6500,
+  glow: 48000,
+} as const;
+
+export const stagger = {
+  tight: 50,
+  standard: 80,
+  relaxed: 120,
+  beat: 230,
+} as const;
+
+export const approachRate = {
+  gentle: 2.2,
+  steady: 5,
+  brisk: 8,
+  quick: 13,
 } as const;
 
 export const easing = {
   standard: [0.2, 0, 0, 1],
-  decelerate: [0.05, 0.7, 0.1, 1],
-  accelerate: [0.3, 0, 0.8, 0.15],
+  decelerate: [0.2, 0.85, 0.3, 1],
+  accelerate: [0.5, 0, 0.75, 0.35],
   sheet: [0.32, 0.72, 0, 1],
-  overshoot: [0.3, 1.5, 0.5, 1],
+  travel: [0.45, 0, 0.55, 1],
+  settle: [0.3, 1.25, 0.45, 1],
+  overshoot: [0.3, 1.45, 0.5, 1],
+  pop: [0.3, 1.65, 0.5, 1],
   linear: [0, 0, 1, 1],
 } as const satisfies Record<string, CubicBezier>;
 
@@ -29,8 +57,10 @@ export const spring = {
   sheetOpen: { stiffness: 240, damping: 27, mass: 1 },
   sheetClose: { stiffness: 300, damping: 33, mass: 1 },
   snappy: { stiffness: 400, damping: 30, mass: 1 },
-  bouncy: { stiffness: 300, damping: 15, mass: 1 },
-  gentle: { stiffness: 120, damping: 20, mass: 1 },
+  bouncy: { stiffness: 340, damping: 25, mass: 1 },
+  gentle: { stiffness: 230, damping: 23, mass: 1 },
+  squash: { stiffness: 320, damping: 14, mass: 1 },
+  float: { stiffness: 5, damping: 3.1, mass: 1 },
 } as const satisfies Record<string, SpringToken>;
 
 export const pressScale = {
@@ -40,5 +70,7 @@ export const pressScale = {
 } as const;
 
 export type DurationToken = keyof typeof duration;
+export type AmbientDurationToken = keyof typeof ambientDuration;
+export type ApproachRateToken = keyof typeof approachRate;
 export type EasingToken = keyof typeof easing;
 export type SpringName = keyof typeof spring;
