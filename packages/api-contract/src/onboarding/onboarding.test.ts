@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { tallyRequestSchema, tallyResponseSchema } from './onboarding.schema';
+import {
+  tallyRequestSchema,
+  tallyResponseSchema,
+  voiceTokenResponseSchema,
+} from './onboarding.schema';
 
 describe('onboarding contract', () => {
   it('accepts a spoken day of food', () => {
@@ -17,5 +21,9 @@ describe('onboarding contract', () => {
       reply: 'Crunchy.',
     });
     expect(parsed.success).toBe(false);
+  });
+
+  it('accepts a short-lived voice token', () => {
+    expect(voiceTokenResponseSchema.safeParse({ token: 'abc', expiresIn: 30 }).success).toBe(true);
   });
 });

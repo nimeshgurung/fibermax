@@ -46,6 +46,11 @@ export const tweaksResponseSchema = z.object({
   tweaks: z.array(tweakSchema).min(1).max(8),
 });
 
+export const voiceTokenResponseSchema = z.object({
+  token: z.string().min(1),
+  expiresIn: z.number().positive(),
+});
+
 export const apiErrorSchema = z.object({
   error: z.string(),
 });

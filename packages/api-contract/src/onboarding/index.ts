@@ -3,6 +3,7 @@ export {
   foodGroups,
   tallyRequestSchema,
   tallyResponseSchema,
+  voiceTokenResponseSchema,
   tweaksRequestSchema,
   tweaksResponseSchema,
 } from './onboarding.schema';
@@ -12,6 +13,7 @@ export type {
   TallyFood,
   TallyRequest,
   TallyResponse,
+  VoiceTokenResponse,
   Tweak,
   TweaksRequest,
   TweaksResponse,
