@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { decals, decalView, fedFrom, foodClass, headlineFor } from './feed-pop.data';
+import {
+  decals,
+  decalView,
+  fedFrom,
+  foodClass,
+  foodSpot,
+  headlineFor,
+  plateSpot,
+} from './feed-pop.data';
 
 const decal = (id: string) => {
   const found = decals.find((item) => item.id === id);
@@ -42,5 +50,13 @@ describe('feeding Max with stickers', () => {
     expect(view.className).toContain('held');
     expect(view.vars['--dx']).toBe('30px');
     expect(view.vars['--dy']).toBe('-12px');
+  });
+
+  it('spreads food and plates around the page, reusing spots once they run out', () => {
+    const spots = [0, 1, 2, 3, 4, 5, 6, 7].map((id) => foodSpot({ id, name: 'pear', plant: true }));
+    expect(new Set(spots.map((spot) => spot['--x'] + spot['--y'])).size).toBe(8);
+    expect(foodSpot({ id: 8, name: 'pear', plant: true })).toEqual(spots[0]);
+    expect(plateSpot({ id: 1, src: 'a' })).not.toEqual(plateSpot({ id: 2, src: 'b' }));
+    expect(plateSpot({ id: 3, src: 'c' })).toEqual(plateSpot({ id: 1, src: 'a' }));
   });
 });

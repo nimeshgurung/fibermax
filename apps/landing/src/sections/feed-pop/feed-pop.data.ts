@@ -2,6 +2,10 @@ import type { LoggedFood } from '../../shared/phone';
 
 export type Fed = { id: number; name: string; plant: boolean };
 
+export type Plate = { id: number; src: string };
+
+type Spot = readonly [x: number, y: number, turn: number];
+
 type Decal = {
   id: string;
   x: number;
@@ -10,11 +14,11 @@ type Decal = {
 } & ({ text: string } | { pose: 'open' | 'mood'; size: number });
 
 export const decals: readonly Decal[] = [
-  { id: 'talk', text: 'Talk, don’t type', x: 5, y: 80, turn: -6 },
-  { id: 'fibre', text: 'Fibre, not calories', x: 67, y: 9, turn: 5 },
-  { id: 'thirty', text: '30 plants a week', x: 71, y: 82, turn: -5 },
-  { id: 'mood', pose: 'mood', size: 170, x: 82, y: 17, turn: 8 },
-  { id: 'open', pose: 'open', size: 140, x: 59, y: 73, turn: -8 },
+  { id: 'talk', text: 'Talk, don’t type', x: 68, y: 9, turn: 5 },
+  { id: 'fibre', text: 'Fibre, not calories', x: 19, y: 17, turn: -5 },
+  { id: 'thirty', text: '30 plants a week', x: 75, y: 85, turn: -4 },
+  { id: 'mood', pose: 'mood', size: 160, x: 85, y: 30, turn: 8 },
+  { id: 'open', pose: 'open', size: 130, x: 61, y: 66, turn: -8 },
 ];
 
 export const BURST = [
@@ -29,6 +33,34 @@ export const BURST = [
 ] as const;
 
 const FOOD_COLOURS = 4;
+
+const FOOD_SPOTS: readonly Spot[] = [
+  [68, 30, -4],
+  [4, 74, 5],
+  [74, 44, 6],
+  [66, 57, -3],
+  [9, 84, -4],
+  [70, 70, 4],
+  [80, 54, -7],
+  [77, 17, 3],
+];
+
+const PLATE_SPOTS: readonly Spot[] = [
+  [28, 67, -9],
+  [86, 62, 8],
+];
+
+const spotVars = ([x, y, turn]: Spot) => ({
+  '--x': `${String(x)}vw`,
+  '--y': `${String(y)}vh`,
+  '--turn': `${String(turn)}deg`,
+});
+
+const spotOf = (spots: readonly Spot[], id: number) => spots[id % spots.length] ?? [0, 0, 0];
+
+export const foodSpot = (item: Fed) => spotVars(spotOf(FOOD_SPOTS, item.id));
+
+export const plateSpot = (plate: Plate) => spotVars(spotOf(PLATE_SPOTS, plate.id - 1));
 
 export function headlineFor(meals: number, full: boolean): readonly [string, string] {
   if (full) return ['Max is', 'stuffed.'];
