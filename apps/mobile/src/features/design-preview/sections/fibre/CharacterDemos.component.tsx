@@ -1,4 +1,13 @@
-import { Mascot, SpeechBubble, Sticker, mascotPoses, space } from '@fibermax/design-system';
+import {
+  Mascot,
+  MascotPortrait,
+  SpeechBubble,
+  Sticker,
+  Text,
+  mascotPoses,
+  palettes,
+  space,
+} from '@fibermax/design-system';
 import type { MascotHandle, MascotPose, StickerHandle } from '@fibermax/design-system';
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
@@ -34,6 +43,26 @@ export function MascotDemo() {
               setPose(option);
             }}
           />
+        ))}
+      </View>
+    </DemoCard>
+  );
+}
+
+export function PortraitDemo() {
+  return (
+    <DemoCard
+      title="Max in each palette"
+      caption="A still portrait of Max in a palette's own colours, whatever the current theme. Used in the theme picker."
+    >
+      <View style={row}>
+        {Object.values(palettes).map((palette) => (
+          <View key={palette.name} style={{ alignItems: 'center', gap: space.xxs }}>
+            <MascotPortrait palette={palette} dimension={72} />
+            <Text variant="caption1" color="textMuted">
+              {palette.label}
+            </Text>
+          </View>
         ))}
       </View>
     </DemoCard>

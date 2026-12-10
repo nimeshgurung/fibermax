@@ -7,6 +7,8 @@ import {
   withSpring,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
+import { withFrameSpring } from '../../motion';
+import type { FrameSpringConfig } from '../../motion';
 import { spring } from '../../tokens';
 import { dismissDragPhysics } from './dismiss-drag.constants';
 import {
@@ -17,34 +19,49 @@ import {
   shouldDismiss,
 } from './dismiss-drag.utils';
 
+type SteppedDismiss = {
+  startOffset: number;
+  closeOffset: number;
+  open: FrameSpringConfig;
+  close: FrameSpringConfig;
+};
+
 type DismissDragOptions = {
   sheetHeight: number;
   onDismiss: () => void;
+  stepped?: SteppedDismiss;
 };
 
-export function useDismissDrag({ sheetHeight, onDismiss }: DismissDragOptions) {
-  const offset = useSharedValue(closedOffset(sheetHeight));
+export function useDismissDrag({ sheetHeight, onDismiss, stepped }: DismissDragOptions) {
+  const offset = useSharedValue(stepped?.startOffset ?? closedOffset(sheetHeight));
   const dragStart = useSharedValue(0);
 
   const open = useCallback(
     (velocity: number) => {
       'worklet';
-      offset.set(withSpring(0, { ...spring.sheetOpen, velocity }));
+      offset.set(
+        stepped
+          ? withFrameSpring(0, { ...stepped.open, velocity })
+          : withSpring(0, { ...spring.sheetOpen, velocity }),
+      );
     },
-    [offset],
+    [offset, stepped],
   );
 
   const close = useCallback(
     (velocity: number) => {
       'worklet';
-      const target = closedOffset(sheetHeight);
+      const done = (finished?: boolean) => {
+        'worklet';
+        if (finished) scheduleOnRN(onDismiss);
+      };
       offset.set(
-        withSpring(target, { ...spring.sheetClose, velocity }, (finished) => {
-          if (finished) scheduleOnRN(onDismiss);
-        }),
+        stepped
+          ? withFrameSpring(stepped.closeOffset, { ...stepped.close, velocity }, done)
+          : withSpring(closedOffset(sheetHeight), { ...spring.sheetClose, velocity }, done),
       );
     },
-    [offset, onDismiss, sheetHeight],
+    [offset, onDismiss, sheetHeight, stepped],
   );
 
   const gesture = usePanGesture({

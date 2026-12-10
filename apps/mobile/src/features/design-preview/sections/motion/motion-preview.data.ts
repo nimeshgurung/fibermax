@@ -10,6 +10,19 @@ export const easingDurations: Record<EasingToken, DurationToken> = {
   overshoot: 'emphasized',
   pop: 'emphasized',
   linear: 'travel',
+  springy: 'pop',
+  bounce: 'moderate',
+  snap: 'moderate',
+  reveal: 'reveal',
+  glide: 'standard',
+  slide: 'slide',
+  knob: 'emphasized',
+  turn: 'slide',
+  stretch: 'stretch',
+  cssEase: 'standard',
+  cssEaseIn: 'brief',
+  cssEaseOut: 'standard',
+  cssEaseInOut: 'travel',
 };
 
 export const reduceMotionModes: readonly { label: string; value: boolean | null }[] = [

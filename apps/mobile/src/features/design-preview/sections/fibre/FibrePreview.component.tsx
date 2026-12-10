@@ -3,7 +3,12 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { ColourControls } from '../colour/ColourControls.component';
 import { ReduceMotionToggle } from '../motion/ReduceMotionToggle.component';
-import { MascotDemo, SpeechBubbleDemo, StickerDemo } from './CharacterDemos.component';
+import {
+  MascotDemo,
+  PortraitDemo,
+  SpeechBubbleDemo,
+  StickerDemo,
+} from './CharacterDemos.component';
 import {
   CounterDemo,
   FoodChipDemo,
@@ -24,6 +29,7 @@ export function FibrePreview() {
         <ReduceMotionToggle mode={reduceMotion} onChange={setReduceMotion} />
         <MascotDemo />
         <GutColonyDemo />
+        <PortraitDemo />
         <SpeechBubbleDemo />
         <CounterDemo />
         <WeekStripDemo />

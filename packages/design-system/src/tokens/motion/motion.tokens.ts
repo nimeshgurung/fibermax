@@ -1,5 +1,12 @@
 export type CubicBezier = readonly [number, number, number, number];
 
+export type SpringStepping = {
+  maxStep: number;
+  substep: number;
+  restDisplacement: number;
+  restSpeed: number;
+};
+
 export type SpringToken = {
   stiffness: number;
   damping: number;
@@ -16,6 +23,12 @@ export const duration = {
   long: 550,
   travel: 700,
   celebration: 900,
+  pop: 380,
+  slide: 500,
+  stretch: 220,
+  reveal: 420,
+  flight: 560,
+  hold: 1800,
 } as const;
 
 export const ambientDuration = {
@@ -24,6 +37,9 @@ export const ambientDuration = {
   breatheTired: 4800,
   drift: 6500,
   glow: 48000,
+  dots: 1050,
+  bob: 1100,
+  ring: 1800,
 } as const;
 
 export const stagger = {
@@ -50,6 +66,19 @@ export const easing = {
   overshoot: [0.3, 1.45, 0.5, 1],
   pop: [0.3, 1.65, 0.5, 1],
   linear: [0, 0, 1, 1],
+  springy: [0.3, 1.4, 0.5, 1],
+  bounce: [0.3, 1.5, 0.5, 1],
+  snap: [0.3, 1.6, 0.5, 1],
+  reveal: [0.3, 1.1, 0.4, 1],
+  glide: [0.2, 0.8, 0.3, 1],
+  slide: [0.3, 1.32, 0.45, 1],
+  knob: [0.3, 1.45, 0.45, 1],
+  turn: [0.3, 1.5, 0.45, 1],
+  stretch: [0.3, 1.3, 0.5, 1],
+  cssEase: [0.25, 0.1, 0.25, 1],
+  cssEaseIn: [0.42, 0, 1, 1],
+  cssEaseOut: [0, 0, 0.58, 1],
+  cssEaseInOut: [0.42, 0, 0.58, 1],
 } as const satisfies Record<string, CubicBezier>;
 
 export const spring = {
@@ -61,12 +90,49 @@ export const spring = {
   gentle: { stiffness: 230, damping: 23, mass: 1 },
   squash: { stiffness: 320, damping: 14, mass: 1 },
   float: { stiffness: 5, damping: 3.1, mass: 1 },
+  islandOpen: { stiffness: 300, damping: 25, mass: 1 },
+  islandThink: { stiffness: 430, damping: 30, mass: 1 },
+  islandClose: { stiffness: 440, damping: 36, mass: 1 },
+  islandMorph: { stiffness: 320, damping: 27, mass: 1 },
+  pillListen: { stiffness: 340, damping: 24, mass: 1 },
+  pillRest: { stiffness: 380, damping: 30, mass: 1 },
+  collapse: { stiffness: 320, damping: 36, mass: 1 },
 } as const satisfies Record<string, SpringToken>;
+
+export const springStepping = {
+  frame: { maxStep: 0.034, substep: 0, restDisplacement: 0.4, restSpeed: 4 },
+  sheet: { maxStep: 0.034, substep: 0, restDisplacement: 0.3, restSpeed: 2 },
+  fine: { maxStep: 0.05, substep: 1 / 240, restDisplacement: 0.25, restSpeed: 4 },
+} as const satisfies Record<string, SpringStepping>;
+
+export const choreography = {
+  listenLead: 260,
+  wordGap: 150,
+  wordJitter: 130,
+  afterWords: 480,
+  thinking: 900,
+  thinkReveal: 110,
+  cardReveal: 220,
+  cardRevealAgain: 70,
+  heightLag: 45,
+  contentOff: 120,
+  morphOut: 170,
+  morphIn: 260,
+  morphLead: 80,
+  morphSettle: 360,
+  answerLead: 260,
+  tagFade: 150,
+  mull: 800,
+  focusLead: 200,
+} as const;
 
 export const pressScale = {
   button: 0.96,
   card: 0.98,
   icon: 0.9,
+  tile: 0.95,
+  pill: 0.97,
+  mini: 0.94,
 } as const;
 
 export type DurationToken = keyof typeof duration;
@@ -74,3 +140,5 @@ export type AmbientDurationToken = keyof typeof ambientDuration;
 export type ApproachRateToken = keyof typeof approachRate;
 export type EasingToken = keyof typeof easing;
 export type SpringName = keyof typeof spring;
+export type SpringSteppingName = keyof typeof springStepping;
+export type ChoreographyToken = keyof typeof choreography;

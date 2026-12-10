@@ -67,3 +67,28 @@ export function mascotTint(palette: Palette) {
 export function furSaturation(progress: number): number {
   return Math.min(1, lerp(DULLEST_FUR, BRIGHTEST_FUR, moodFromProgress(progress)));
 }
+
+const PORTRAIT_SATURATION = 1.04;
+
+function saturation(amount: number): Matrix3 {
+  const [r, g, b] = LUMINANCE;
+  return [
+    r + (1 - r) * amount,
+    g - g * amount,
+    b - b * amount,
+    r - r * amount,
+    g + (1 - g) * amount,
+    b - b * amount,
+    r - r * amount,
+    g - g * amount,
+    b + (1 - b) * amount,
+  ];
+}
+
+export function portraitTint(palette: Palette): number[] {
+  const rotation = hueRotation(palette.mascotHueRotation);
+  return toColorMatrix(
+    multiply(saturation(PORTRAIT_SATURATION), rotation),
+    palette.mascotBrightness,
+  );
+}
