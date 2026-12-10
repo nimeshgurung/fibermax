@@ -4,6 +4,8 @@ import {
   nearestSnapIndex,
   resolveSnapIndex,
   rubberBandSheet,
+  scrollHoldsSheet,
+  sheetLocksScroll,
   sheetReleaseVelocity,
 } from './sheet-drag.utils';
 
@@ -70,5 +72,19 @@ describe('sheetReleaseVelocity', () => {
 
   it('drops the velocity when the sheet is stretched below rest', () => {
     expect(sheetReleaseVelocity(PEEK + 10, -1200, PEEK)).toBe(0);
+  });
+});
+
+describe('scroll hand-over', () => {
+  it('lets a scrolled list hold the sheet still', () => {
+    expect(scrollHoldsSheet(0)).toBe(false);
+    expect(scrollHoldsSheet(0.5)).toBe(false);
+    expect(scrollHoldsSheet(24)).toBe(true);
+  });
+
+  it('locks the list while the sheet sits below its top detent', () => {
+    expect(sheetLocksScroll(FULL, FULL)).toBe(false);
+    expect(sheetLocksScroll(FULL + 0.5, FULL)).toBe(false);
+    expect(sheetLocksScroll(PEEK, FULL)).toBe(true);
   });
 });

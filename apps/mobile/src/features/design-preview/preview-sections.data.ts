@@ -7,6 +7,7 @@ import { NavigationPreview } from './sections/navigation';
 import { IconsPreview } from './sections/icons';
 import { InteractionsPreview } from './sections/interactions';
 import { MotionPreview } from './sections/motion';
+import { SurfacesPreview } from './sections/surfaces';
 
 export const previewSections: readonly PreviewSection[] = [
   {
@@ -56,5 +57,11 @@ export const previewSections: readonly PreviewSection[] = [
     title: 'Controls',
     summary: 'Buttons, segmented controls, switches, steppers, chips, badges and swatches',
     Content: ControlsPreview,
+  },
+  {
+    key: 'surfaces',
+    title: 'Surfaces',
+    summary: 'Screen, large title, cards, sheets, settings rows, popover, confirm and notices',
+    Content: SurfacesPreview,
   },
 ];

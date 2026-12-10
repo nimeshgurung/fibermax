@@ -66,3 +66,20 @@ export function sheetReleaseVelocity(
   if (position > bottom) return 0;
   return Math.min(maxVelocity, Math.max(-maxVelocity, velocity));
 }
+
+export function scrollHoldsSheet(
+  scrollOffset: number,
+  physics: SheetDragPhysics = sheetDragPhysics,
+): boolean {
+  'worklet';
+  return scrollOffset > physics.scrollRestTolerance;
+}
+
+export function sheetLocksScroll(
+  position: number,
+  top: number,
+  physics: SheetDragPhysics = sheetDragPhysics,
+): boolean {
+  'worklet';
+  return position > top + physics.scrollRestTolerance;
+}

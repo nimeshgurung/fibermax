@@ -5,6 +5,7 @@ export const sheetDragPhysics = {
   overshootResistance: 0.25,
   restStretch: 36,
   restStretchFalloff: 120,
+  scrollRestTolerance: 1,
 } as const;
 
 export type SheetDragPhysics = typeof sheetDragPhysics;

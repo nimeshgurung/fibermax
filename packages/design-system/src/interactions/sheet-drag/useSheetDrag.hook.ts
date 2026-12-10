@@ -6,6 +6,7 @@ import {
   useSharedValue,
   withSpring,
 } from 'react-native-reanimated';
+import type { SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { spring } from '../../tokens';
 import { sheetDragPhysics } from './sheet-drag.constants';
@@ -13,6 +14,7 @@ import {
   nearestSnapIndex,
   resolveSnapIndex,
   rubberBandSheet,
+  scrollHoldsSheet,
   sheetReleaseVelocity,
 } from './sheet-drag.utils';
 
@@ -20,14 +22,22 @@ type SheetDragOptions = {
   snapPoints: readonly number[];
   initialIndex?: number;
   onSnap?: (index: number) => void;
+  scrollOffset?: SharedValue<number>;
 };
 
 const SNAP_KEY_SEPARATOR = ',';
 
-export function useSheetDrag({ snapPoints, initialIndex = 0, onSnap }: SheetDragOptions) {
+export function useSheetDrag({
+  snapPoints,
+  initialIndex = 0,
+  onSnap,
+  scrollOffset,
+}: SheetDragOptions) {
   const position = useSharedValue(snapPoints[initialIndex] ?? 0);
   const points = useSharedValue<readonly number[]>(snapPoints);
   const dragStart = useSharedValue(0);
+  const restingScroll = useSharedValue(0);
+  const scroll = scrollOffset ?? restingScroll;
   const snapKey = snapPoints.join(SNAP_KEY_SEPARATOR);
 
   const settle = useCallback(
@@ -53,6 +63,10 @@ export function useSheetDrag({ snapPoints, initialIndex = 0, onSnap }: SheetDrag
       dragStart.set(position.get() - event.translationY);
     },
     onUpdate: (event) => {
+      if (scrollHoldsSheet(scroll.get())) {
+        dragStart.set(position.get() - event.translationY);
+        return;
+      }
       const current = points.get();
       const top = current[0] ?? 0;
       const bottom = current[current.length - 1] ?? top;
@@ -61,8 +75,9 @@ export function useSheetDrag({ snapPoints, initialIndex = 0, onSnap }: SheetDrag
     onDeactivate: (event) => {
       const current = points.get();
       const bottom = current[current.length - 1] ?? 0;
-      const index = resolveSnapIndex(position.get(), event.velocityY, current);
-      settle(index, sheetReleaseVelocity(position.get(), event.velocityY, bottom));
+      const velocity = scrollHoldsSheet(scroll.get()) ? 0 : event.velocityY;
+      const index = resolveSnapIndex(position.get(), velocity, current);
+      settle(index, sheetReleaseVelocity(position.get(), velocity, bottom));
       if (onSnap) scheduleOnRN(onSnap, index);
     },
   });

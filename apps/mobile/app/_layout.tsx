@@ -5,7 +5,7 @@ import {
   Figtree_900Black,
   useFonts,
 } from '@expo-google-fonts/figtree';
-import { ThemeProvider, fontFamily, useTheme } from '@fibermax/design-system';
+import { NoticeProvider, ThemeProvider, fontFamily, useTheme } from '@fibermax/design-system';
 import type { FontWeightToken } from '@fibermax/design-system';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -48,7 +48,9 @@ export default function RootLayout() {
     <GestureHandlerRootView style={fullHeight}>
       <SafeAreaProvider>
         <ThemeProvider>
-          <ThemedNavigation />
+          <NoticeProvider>
+            <ThemedNavigation />
+          </NoticeProvider>
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
