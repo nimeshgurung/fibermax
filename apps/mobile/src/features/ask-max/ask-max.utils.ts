@@ -1,73 +1,226 @@
-import type { Food } from '@/shared/meals';
+import type { PlantColour } from '@fibermax/design-system';
+import {
+  askFallback,
+  askOrder,
+  colourOrder,
+  foodColours,
+  numberWords,
+  swaps,
+} from './ask-max.data';
+import type { AskKind, Swap } from './ask-max.data';
 
-export type QuestionId = 'suggest' | 'variety' | 'why' | 'bloating' | 'week';
+export type AskWeek = { colours: ReadonlySet<PlantColour>; plants: ReadonlySet<string> };
 
-type AskContext = {
-  weekPlants: readonly Food[];
-  todayGrams: number;
-  goal: number;
-  newFood: Food | undefined;
+export type AskPlan = {
+  taken: ReadonlySet<string>;
+  active: readonly Swap[];
+  days: Readonly<Record<string, number>>;
+  pace: number;
+  goalMet: boolean;
 };
 
-type Answer = {
-  headline: string;
-  detail: string;
-};
+export type AskCard =
+  | {
+      type: 'suggest';
+      list: readonly Swap[];
+      index: number;
+      tag: string;
+      head?: string;
+      note?: string;
+    }
+  | { type: 'limit'; tag: string }
+  | { type: 'swap'; old: Swap; next: Swap; head: string }
+  | { type: 'variety' }
+  | { type: 'gut' }
+  | { type: 'hold' };
 
-export const questions: readonly { id: QuestionId; text: string }[] = [
-  { id: 'suggest', text: 'Can you suggest a new one?' },
-  { id: 'week', text: 'How am I doing this week?' },
-  { id: 'variety', text: 'How do I get more variety?' },
-  { id: 'why', text: 'Why does fibre matter?' },
-  { id: 'bloating', text: 'What if I feel bloated?' },
-];
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+const countWord = (count: number) => numberWords[count] ?? String(count);
 
-function suggestion(context: AskContext): Answer {
-  if (!context.newFood) {
-    return {
-      headline: 'Every plant on my list, this week. Show-off.',
-      detail: 'Try a herb or a spice you never use. They count too.',
-    };
+export function weekOf(labels: readonly string[]): AskWeek {
+  const colours = new Set<PlantColour>();
+  labels.forEach((label) => {
+    const colour = foodColours[label];
+    if (colour) colours.add(colour);
+  });
+  return { colours, plants: new Set(labels) };
+}
+
+export const colourName = (colour: PlantColour) =>
+  colour === 'brown' ? 'grains, seeds or beans' : colour;
+
+const ateThisWeek = (swap: Swap, week: AskWeek) =>
+  swap.match.some((label) => week.plants.has(label));
+
+const saysColour = (swap: Swap) =>
+  /colou?r/i.test(swap.why) || new RegExp(`\\b${swap.colour}\\b`, 'i').test(swap.why);
+
+const isFull = (plan: AskPlan) => plan.active.length >= plan.pace;
+const latest = (plan: AskPlan) => plan.active.at(-1);
+const open = (plan: AskPlan) =>
+  swaps.filter((swap) => !plan.taken.has(swap.id) && !plan.active.includes(swap));
+
+export function ranked(plan: AskPlan, week: AskWeek, gentle = false): Swap[] {
+  const rows = open(plan).map((swap) => ({
+    swap,
+    fresh: Number(!week.colours.has(swap.colour)),
+    unseen: Number(!ateThisWeek(swap, week)),
+  }));
+  rows.sort(
+    (first, second) =>
+      (plan.goalMet ? second.unseen - first.unseen : 0) ||
+      second.fresh - first.fresh ||
+      (gentle ? first.swap.grams - second.swap.grams : second.swap.grams - first.swap.grams),
+  );
+  return rows.map((row) => row.swap);
+}
+
+export function fitText(swap: Swap, week: AskWeek): string {
+  if (!week.colours.has(swap.colour) && !saysColour(swap)) {
+    return swap.colour === 'brown'
+      ? 'You haven’t had any grains, seeds or beans this week.'
+      : `You haven’t had anything ${swap.colour} this week.`;
   }
-  const { label, grams } = context.newFood;
-  return {
-    headline: `How about ${label.toLowerCase()}?`,
-    detail: `About ${grams} g of fibre, and new for your week. Add it next to something you already eat.`,
-  };
+  if (!ateThisWeek(swap, week))
+    return 'A plant you haven’t had this week, so a new crowd for your gut.';
+  return `An easy add to the ${swap.usual} you already have.`;
 }
 
-function weekSoFar(context: AskContext): Answer {
-  const plants = context.weekPlants.length;
-  const left = Math.max(0, context.goal - context.todayGrams);
-  return {
-    headline: `${plants} different plants so far this week. Nice.`,
-    detail:
-      left === 0
-        ? 'And today is already at your goal. I feel amazing.'
-        : `Today is at ${context.todayGrams} g. Any amount counts, and ${left} g more gets you to ${context.goal} g.`,
-  };
+export function swapFit(next: Swap, old: Swap, week: AskWeek): string {
+  const grams =
+    next.grams === old.grams
+      ? `The same ${next.grams} g.`
+      : `${next.grams < old.grams ? 'A bit less' : 'A bit more'}: ${next.grams} g instead of ${old.grams} g.`;
+  const fresh = week.colours.has(next.colour) || saysColour(next);
+  return fresh
+    ? grams
+    : `${grams} And it’s ${colourName(next.colour)}, which you haven’t had this week.`;
 }
 
-const fixedAnswers: Readonly<Record<'variety' | 'why' | 'bloating', Answer>> = {
-  variety: {
-    headline: 'One new plant per shop.',
-    detail:
-      'Frozen berries, a tin of mixed beans, a bag of seeds. Different colours feed different microbes.',
-  },
-  why: {
-    headline: 'It feeds the microbes in your gut.',
-    detail:
-      'Fed microbes make things that help look after your gut lining. And it keeps you full for longer.',
-  },
-  bloating: {
-    headline: 'Go slower. That’s fine.',
-    detail:
-      'Add one thing at a time and drink some water. If it doesn’t settle, it’s worth mentioning to your GP.',
-  },
-};
+export function daysSoFar(days: number): string {
+  if (!days) return 'Starts today';
+  return `${capital(countWord(days))} day${days > 1 ? 's' : ''} so far`;
+}
 
-export function answerFor(id: QuestionId, context: AskContext): Answer {
-  if (id === 'suggest') return suggestion(context);
-  if (id === 'week') return weekSoFar(context);
-  return fixedAnswers[id];
+export function limitHead(pace: number): string {
+  return pace === 1
+    ? 'You’ve got your tweak for this week.'
+    : `You’ve got your ${countWord(pace)} for this week.`;
+}
+
+function suggestCard(
+  plan: AskPlan,
+  list: readonly Swap[],
+  extra: Partial<Extract<AskCard, { type: 'suggest' }>> = {},
+): AskCard {
+  const tag = extra.tag ?? 'Suggestion';
+  if (isFull(plan)) return { type: 'limit', tag: extra.tag ?? 'This week' };
+  return { type: 'suggest', list, index: 0, ...extra, tag };
+}
+
+export function swapCard(plan: AskPlan, week: AskWeek, head?: string): AskCard {
+  const old = latest(plan);
+  if (!old)
+    return suggestCard(plan, ranked(plan, week), {
+      tag: 'Swap',
+      head: 'Nothing to swap yet. Try this one?',
+    });
+  const pool = open(plan).sort(
+    (first, second) =>
+      Math.abs(first.grams - old.grams) - Math.abs(second.grams - old.grams) ||
+      Number(!week.colours.has(second.colour)) - Number(!week.colours.has(first.colour)),
+  );
+  const next = pool[0];
+  if (!next) return { type: 'suggest', list: [], index: 0, tag: 'Swap' };
+  return { type: 'swap', old, next, head: head ?? 'Fair enough. Try this instead?' };
+}
+
+export function varietyPicks(plan: AskPlan, week: AskWeek) {
+  const missing = colourOrder.filter((colour) => !week.colours.has(colour.id));
+  const pool = open(plan).sort((first, second) => second.grams - first.grams);
+  const picks: Swap[] = [];
+  const take = (test: (swap: Swap) => boolean) => {
+    const found = pool.find((swap) => !picks.includes(swap) && test(swap));
+    if (found && picks.length < 2) picks.push(found);
+  };
+  missing.forEach((colour) => {
+    take((swap) => swap.colour === colour.id);
+  });
+  pool.forEach(() => {
+    take((swap) => !week.colours.has(swap.colour) || !ateThisWeek(swap, week));
+  });
+  pool.forEach(() => {
+    take(() => true);
+  });
+  return { missing, picks, swapping: isFull(plan) ? latest(plan) : undefined };
+}
+
+export function varietyHead(missing: number): string {
+  if (!missing) return 'Every colour this week. Show-off.';
+  return `${capital(countWord(missing))} colour${missing > 1 ? 's' : ''} to go this week`;
+}
+
+export function varietySub(names: readonly string[]): string {
+  if (!names.length)
+    return 'Different colours feed different microbes. Here are two new plants anyway.';
+  const list =
+    names.length > 1 ? `${names.slice(0, -1).join(', ')} or ${names.at(-1) ?? ''}` : names[0];
+  return `No ${list ?? ''} yet. Different colours feed different microbes.`;
+}
+
+export function rowMeta(swap: Swap, week: AskWeek): string {
+  const fresh = !week.colours.has(swap.colour);
+  return `+${swap.grams} g${fresh ? `, ${colourName(swap.colour)}` : ', new this week'}`;
+}
+
+export function swapNote(pace: number, old: Swap): string {
+  return `You’ve got your ${pace === 1 ? 'tweak' : countWord(pace)} for this week, so these swap with the ${old.nick} one.`;
+}
+
+export function questionFor(kind: AskKind, plan: AskPlan): string {
+  if (kind === 'swap') {
+    const old = latest(plan);
+    return old ? `I don’t fancy the ${old.nick} one. Swap it?` : 'Can I swap one of my tweaks?';
+  }
+  return {
+    suggest: 'Can you suggest a new one?',
+    variety: 'How do I get more variety?',
+    ready: 'Am I ready for another tweak?',
+  }[kind];
+}
+
+export function answerFor(kind: AskKind, plan: AskPlan, week: AskWeek): AskCard {
+  if (kind === 'suggest') return suggestCard(plan, ranked(plan, week));
+  if (kind === 'swap') return swapCard(plan, week);
+  if (kind === 'variety') return { type: 'variety' };
+  return isFull(plan) ? { type: 'limit', tag: 'This week' } : { type: 'gut' };
+}
+
+export function gutAnswer(bloat: 'none' | 'a bit' | 'lots', plan: AskPlan, week: AskWeek): AskCard {
+  if (bloat === 'lots') return { type: 'hold' };
+  const gentle = bloat === 'a bit';
+  return suggestCard(plan, ranked(plan, week, gentle), {
+    tag: 'Gut check',
+    head: gentle ? 'Let’s keep it gentle, then.' : 'Your gut’s coping. Ready when you are.',
+    note: gentle ? 'A small one, so your gut can keep up.' : undefined,
+  });
+}
+
+type SuggestCard = Extract<AskCard, { type: 'suggest' }>;
+
+export function suggestionAt(card: SuggestCard): Swap | undefined {
+  return card.list[card.index % Math.max(1, card.list.length)];
+}
+
+export function suggestHead(card: SuggestCard): string {
+  return card.head ?? (card.index ? 'Or how about this?' : 'Here’s one for you');
+}
+
+export function coloursLabel(had: readonly string[], missing: readonly string[]): string {
+  return `Colours this week: ${had.join(', ') || 'none'}. Missing: ${missing.join(', ') || 'none'}.`;
+}
+
+export function kindFor(tab: string, asked: number): AskKind {
+  const order = askOrder[tab] ?? askFallback;
+  return order[asked % order.length] ?? 'suggest';
 }

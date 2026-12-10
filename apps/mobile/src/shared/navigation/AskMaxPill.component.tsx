@@ -1,56 +1,47 @@
-import {
-  Icon,
-  Pressable,
-  Text,
-  controlHeight,
-  radius,
-  size,
-  space,
-  useTheme,
-  withAlpha,
-} from '@fibermax/design-system';
-import { router } from 'expo-router';
+import { Pressable, Text, useTheme } from '@fibermax/design-system';
+import { router, usePathname } from 'expo-router';
 import { View } from 'react-native';
-
-const PILL_TRANSLUCENCY = 0.94;
-const MIC_DISC = controlHeight.regular - space.sm;
+import { askMicDisc, askPillGeometry, askPillGlass } from './ask-pill.styles';
+import { MicGlyph } from './MicGlyph.component';
 
 export function AskMaxPill() {
-  const { color } = useTheme();
+  const theme = useTheme();
+  const asking = usePathname() === '/ask-max';
   return (
-    <Pressable
-      accessibilityLabel="Ask Max"
-      accessibilityHint="Ask a question about fibre"
-      onPress={() => {
-        router.push('/ask-max');
-      }}
+    <View
+      pointerEvents="box-none"
       style={{
-        alignSelf: 'center',
-        flexDirection: 'row',
+        opacity: asking ? 0 : 1,
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        bottom: askPillGeometry.bottom,
         alignItems: 'center',
-        gap: space.sm,
-        height: controlHeight.regular + space.xs,
-        paddingLeft: space.xxs,
-        paddingRight: space.lg,
-        borderRadius: radius.full,
-        borderWidth: size.hairline,
-        borderColor: color.outline,
-        backgroundColor: withAlpha(color.surface, PILL_TRANSLUCENCY),
       }}
     >
-      <View
+      <Pressable
+        feedback="pill"
+        accessibilityLabel="Ask Max"
+        accessibilityHint="Ask a question about fibre"
+        onPress={() => {
+          router.push('/ask-max');
+        }}
         style={{
-          width: MIC_DISC,
-          height: MIC_DISC,
-          alignItems: 'center',
+          height: askPillGeometry.height,
+          paddingLeft: askPillGeometry.textLeft,
+          paddingRight: askPillGeometry.restPad,
           justifyContent: 'center',
-          borderRadius: radius.full,
-          backgroundColor: color.primary,
+          borderRadius: askPillGeometry.height / 2,
+          ...askPillGlass(theme),
         }}
       >
-        <Icon name="mic" size="md" color="onPrimary" />
-      </View>
-      <Text variant="headline">Ask Max</Text>
-    </Pressable>
+        <View style={askMicDisc(theme)}>
+          <MicGlyph />
+        </View>
+        <Text variant="pillLabel" ink={theme.color.ink}>
+          Ask Max
+        </Text>
+      </Pressable>
+    </View>
   );
 }

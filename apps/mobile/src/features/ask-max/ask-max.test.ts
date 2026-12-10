@@ -1,0 +1,94 @@
+import { describe, expect, it } from 'vitest';
+import { swaps } from './ask-max.data';
+import {
+  answerFor,
+  daysSoFar,
+  fitText,
+  gutAnswer,
+  kindFor,
+  questionFor,
+  ranked,
+  swapFit,
+  varietyHead,
+  varietyPicks,
+  varietySub,
+  weekOf,
+} from './ask-max.utils';
+import type { AskPlan } from './ask-max.utils';
+
+const byId = (id: string) => {
+  const found = swaps.find((swap) => swap.id === id);
+  if (!found) throw new Error(id);
+  return found;
+};
+
+const plan = (change: Partial<AskPlan> = {}): AskPlan => ({
+  taken: new Set(['flax', 'beans']),
+  active: [],
+  days: {},
+  pace: 2,
+  goalMet: false,
+  ...change,
+});
+
+const week = weekOf(['Oats', 'Wholemeal toast', 'Pear', 'Banana']);
+
+describe('ask max', () => {
+  it('suggests the biggest swap in a colour missing this week', () => {
+    const list = ranked(plan(), week);
+    expect(list[0]?.id).toBe('lentils');
+    expect(list.some((swap) => swap.id === 'flax')).toBe(false);
+    expect(fitText(byId('lentils'), week)).toBe('You haven’t had anything orange this week.');
+    expect(ranked(plan(), week, true).at(-1)?.grams).toBeGreaterThanOrEqual(
+      ranked(plan(), week, true)[0]?.grams ?? 0,
+    );
+  });
+
+  it('turns to a full week once the pace is met', () => {
+    const full = plan({ active: [byId('pear'), byId('kiwi')] });
+    expect(answerFor('suggest', full, week)).toEqual({ type: 'limit', tag: 'This week' });
+    expect(answerFor('ready', full, week).type).toBe('limit');
+    expect(answerFor('ready', plan(), week).type).toBe('gut');
+    expect(questionFor('swap', full)).toBe('I don’t fancy the kiwi one. Swap it?');
+    expect(questionFor('swap', plan())).toBe('Can I swap one of my tweaks?');
+    expect([0, 1, 2].map(daysSoFar)).toEqual(['Starts today', 'One day so far', 'Two days so far']);
+  });
+
+  it('swaps for the closest amount and says how it differs', () => {
+    const card = answerFor('swap', plan({ active: [byId('pear')] }), week);
+    expect(card.type).toBe('swap');
+    if (card.type !== 'swap') return;
+    expect(card.next.id).toBe('chia');
+    expect(swapFit(byId('lentils'), byId('pear'), week)).toBe(
+      'A bit more: 8 g instead of 5 g. And it’s orange, which you haven’t had this week.',
+    );
+    expect(swapFit(byId('cabbage'), byId('pear'), week)).toBe('A bit less: 2 g instead of 5 g.');
+  });
+
+  it('counts the colours still to go and picks two plants for them', () => {
+    const { missing, picks } = varietyPicks(plan(), week);
+    expect(missing.map((colour) => colour.id)).toEqual(['red', 'orange', 'purple']);
+    expect(picks.map((swap) => swap.id)).toEqual(['lentils', 'berries']);
+    expect(varietyHead(3)).toBe('Three colours to go this week');
+    expect(varietyHead(0)).toBe('Every colour this week. Show-off.');
+    expect(varietySub(['red', 'orange', 'purple'])).toBe(
+      'No red, orange or purple yet. Different colours feed different microbes.',
+    );
+  });
+
+  it('paces the next tweak by how the gut is coping', () => {
+    expect(gutAnswer('lots', plan(), week)).toEqual({ type: 'hold' });
+    const gentle = gutAnswer('a bit', plan(), week);
+    expect(gentle.type === 'suggest' && gentle.head).toBe('Let’s keep it gentle, then.');
+  });
+
+  it('cycles the question asked on each tab', () => {
+    expect([0, 1, 2].map((count) => kindFor('today', count))).toEqual([
+      'suggest',
+      'variety',
+      'suggest',
+    ]);
+    expect(kindFor('plan', 0)).toBe('ready');
+    expect(kindFor('elsewhere', 1)).toBe('swap');
+  });
+});
