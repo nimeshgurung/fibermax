@@ -1,1 +1,8 @@
-export { completion, mockFetch, postJson, sentBody, silenceErrorLogs } from './testing.utils';
+export {
+  mockFetch,
+  modelError,
+  modelReply,
+  postJson,
+  sentBody,
+  silenceErrorLogs,
+} from './testing.utils';

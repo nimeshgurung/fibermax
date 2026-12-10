@@ -6,13 +6,26 @@ type Bindings = ApiEnv['Bindings'];
 type RequestableApp = Pick<Hono<ApiEnv>, 'request'>;
 
 const testEnv: Bindings = {
-  OPENROUTER_API_KEY: 'test-only-openrouter-key',
+  ANTHROPIC_API_KEY: 'test-only-anthropic-key',
   DEEPGRAM_API_KEY: 'test-only-deepgram-key',
 };
 
-export function completion(content: unknown): Response {
+export function modelReply(content: unknown, stopReason = 'end_turn'): Response {
   const text = typeof content === 'string' ? content : JSON.stringify(content);
-  return Response.json({ choices: [{ message: { content: text } }] });
+  return Response.json({
+    id: 'msg_test',
+    type: 'message',
+    role: 'assistant',
+    model: 'claude-haiku-5-5',
+    content: [{ type: 'text', text }],
+    stop_reason: stopReason,
+    stop_sequence: null,
+    usage: { input_tokens: 10, output_tokens: 10 },
+  });
+}
+
+export function modelError(status: number, type: string): Response {
+  return Response.json({ type: 'error', error: { type, message: `test ${type}` } }, { status });
 }
 
 export function mockFetch(...responses: Response[]) {

@@ -9,6 +9,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.19.0",
     "@fibermax/api-contract": "workspace:*",
     "hono": "5.0.1",
     "zod": "4.1.12"

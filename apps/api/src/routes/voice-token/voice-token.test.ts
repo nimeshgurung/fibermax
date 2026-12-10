@@ -60,7 +60,7 @@ describe('POST /voice/token', () => {
   it('fails clearly when the voice key is missing', async () => {
     const fetchMock = mockFetch();
     const response = await postJson(voiceTokenRoute, '/voice/token', undefined, {
-      OPENROUTER_API_KEY: 'test-only-openrouter-key',
+      ANTHROPIC_API_KEY: 'test-only-anthropic-key',
     });
 
     expect(response.status).toBe(500);

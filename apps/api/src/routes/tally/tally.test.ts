@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { completion, mockFetch, postJson, sentBody, silenceErrorLogs } from '../../shared/testing';
+import {
+  mockFetch,
+  modelError,
+  modelReply,
+  postJson,
+  sentBody,
+  silenceErrorLogs,
+} from '../../shared/testing';
 import { tallyRoute } from './index';
 
 const said = 'Porridge for breakfast, a ham sandwich and crisps for lunch, then pasta.';
@@ -26,7 +33,7 @@ afterEach(() => {
 
 describe('POST /onboarding/tally', () => {
   it('returns the tally for what was said', async () => {
-    const fetchMock = mockFetch(completion(goodTally));
+    const fetchMock = mockFetch(modelReply(goodTally));
     const response = await post({ said });
 
     expect(response.status).toBe(200);
@@ -36,7 +43,7 @@ describe('POST /onboarding/tally', () => {
 
   it('keeps only foods found in what was said and adds up the total itself', async () => {
     mockFetch(
-      completion({
+      modelReply({
         ...goodTally,
         foods: [
           { words: 'porridge', label: 'Porridge', grams: 4.04, group: 'grains' },
@@ -55,8 +62,8 @@ describe('POST /onboarding/tally', () => {
 
   it('retries once when the first answer breaks the contract', async () => {
     const fetchMock = mockFetch(
-      completion({ foods: [{ words: 'Porridge', grams: 4 }], reply: 'Hi' }),
-      completion(goodTally),
+      modelReply({ foods: [{ words: 'Porridge', grams: 4 }], reply: 'Hi' }),
+      modelReply(goodTally),
     );
     const response = await post({ said });
 
@@ -66,15 +73,15 @@ describe('POST /onboarding/tally', () => {
   });
 
   it('returns a 502 when the model keeps breaking the contract', async () => {
-    mockFetch(completion('not json'), completion({ foods: 'none' }));
+    mockFetch(modelReply('not json'), modelReply({ foods: 'none' }));
     const response = await post({ said });
 
     expect(response.status).toBe(502);
     expect(await response.json()).toHaveProperty('error');
   });
 
-  it('returns a 502 when OpenRouter fails', async () => {
-    mockFetch(new Response('overloaded', { status: 503 }));
+  it('returns a 502 when the model service fails', async () => {
+    mockFetch(modelError(529, 'overloaded_error'));
     const response = await post({ said });
 
     expect(response.status).toBe(502);

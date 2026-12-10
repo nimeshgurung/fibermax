@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import type { Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { z } from 'zod';
-import { completeStructured } from '../openrouter';
+import { completeStructured } from '../anthropic';
 import type { ApiEnv } from '../worker-env';
 import { maxBodyBytes, routeErrors } from './model-route.constants';
 import type { ModelRouteOptions } from './model-route.types';
@@ -29,12 +29,11 @@ export function createModelRoute<Body, Output>(options: ModelRouteOptions<Body, 
   return new Hono<ApiEnv>().post(options.path, limit, async (c) => {
     const read = await readBody(c, options.request);
     if (!read.ok) return c.json({ error: read.error }, 400);
-    const apiKey = c.env.OPENROUTER_API_KEY;
+    const apiKey = c.env.ANTHROPIC_API_KEY;
     if (!apiKey) return c.json({ error: routeErrors.missingKey }, 500);
 
     const result = await completeStructured({
       apiKey,
-      referer: new URL(c.req.url).origin,
       name: options.prompt.name,
       schema: options.response,
       system: options.prompt.system,

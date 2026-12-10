@@ -66,13 +66,13 @@ describe('module-structure', () => {
       file('apps/api/src/routes/tally/index.ts'),
       file('apps/api/src/routes/tally/tally.routes.ts'),
       file('apps/api/src/routes/tweaks/tweaks.routes.ts'),
-      file('apps/api/src/shared/openrouter/openrouter.client.ts'),
-      file('apps/api/src/shared/openrouter/client.ts'),
+      file('apps/api/src/shared/anthropic/anthropic.client.ts'),
+      file('apps/api/src/shared/anthropic/client.ts'),
     ]);
     expect(found.map((violation) => violation.path)).toEqual([
       'apps/api/src/routes/tweaks/',
-      'apps/api/src/shared/openrouter/',
-      'apps/api/src/shared/openrouter/client.ts',
+      'apps/api/src/shared/anthropic/',
+      'apps/api/src/shared/anthropic/client.ts',
     ]);
   });
 

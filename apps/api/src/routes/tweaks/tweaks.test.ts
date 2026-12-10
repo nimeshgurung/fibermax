@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { completion, mockFetch, postJson, sentBody, silenceErrorLogs } from '../../shared/testing';
+import {
+  mockFetch,
+  modelError,
+  modelReply,
+  postJson,
+  sentBody,
+  silenceErrorLogs,
+} from '../../shared/testing';
 import { tweaksRoute } from './index';
 
 const request = {
@@ -39,13 +46,13 @@ afterEach(() => {
 
 describe('POST /onboarding/tweaks', () => {
   it('returns the model tweaks when they match the contract', async () => {
-    const fetchMock = mockFetch(completion({ tweaks: [seedsOnPorridge, wholemealToast] }));
+    const fetchMock = mockFetch(modelReply({ tweaks: [seedsOnPorridge, wholemealToast] }));
     const response = await post(request);
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ tweaks: [seedsOnPorridge, wholemealToast] });
     const messages = sentBody(fetchMock).messages as { content: string }[];
-    expect(JSON.parse(messages[1]?.content ?? '')).toMatchObject({
+    expect(JSON.parse(messages[0]?.content ?? '')).toMatchObject({
       totalGrams: 5.5,
       goalGrams: 30,
     });
@@ -53,8 +60,8 @@ describe('POST /onboarding/tweaks', () => {
 
   it('retries once when the first answer breaks the contract', async () => {
     const fetchMock = mockFetch(
-      completion({ tweaks: [] }),
-      completion({ tweaks: [seedsOnPorridge] }),
+      modelReply({ tweaks: [] }),
+      modelReply({ tweaks: [seedsOnPorridge] }),
     );
     const response = await post(request);
 
@@ -62,8 +69,8 @@ describe('POST /onboarding/tweaks', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it('returns a 502 when OpenRouter fails', async () => {
-    mockFetch(new Response('bad key', { status: 401 }));
+  it('returns a 502 when the model service fails', async () => {
+    mockFetch(modelError(401, 'authentication_error'));
     const response = await post(request);
 
     expect(response.status).toBe(502);
@@ -71,7 +78,7 @@ describe('POST /onboarding/tweaks', () => {
   });
 
   it('keeps tweak ids unique', async () => {
-    mockFetch(completion({ tweaks: [seedsOnPorridge, seedsOnPorridge] }));
+    mockFetch(modelReply({ tweaks: [seedsOnPorridge, seedsOnPorridge] }));
     const response = await post(request);
     const body = await response.json<{ tweaks: { id: string }[] }>();
 
