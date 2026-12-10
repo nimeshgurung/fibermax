@@ -70,7 +70,7 @@ export const stillScenes: readonly StillScene[] = [
     progress: 0.62,
     maxX: 3350,
     cam: 2900,
-    lift: 400,
+    lift: 290,
     pose: 'joy',
     bloomed: 3,
     filled: 2,

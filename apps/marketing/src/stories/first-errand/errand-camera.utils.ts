@@ -4,7 +4,6 @@ import { clamp, ease, maxX } from './max-motion.utils';
 
 const fps = 30;
 const followLag = 10;
-const findWeights = [0.12, 0.2, 0.3, 0.38] as const;
 
 function follow(frame: number): number {
   let sum = 0;
@@ -43,14 +42,6 @@ export function cameraFocus(frame: number): number {
 
 export function pop(frame: number, at: number, damping = 13): number {
   return spring({ frame: frame - at, fps, config: { damping, mass: 0.9 } });
-}
-
-export function worldProgress(frame: number): number {
-  const found = finds.reduce(
-    (sum, find, index) => sum + (findWeights[index] ?? 0) * pop(frame, find.at + 2, 18),
-    0,
-  );
-  return Math.min(1, found);
 }
 
 export function bloomFrame(x: number, stage: number): number {

@@ -1,5 +1,6 @@
 import { interpolate } from 'remotion';
 import { berryHeight } from './Bramble.component';
+import { cameraX } from './errand-camera.utils';
 import type { ErrandLayout, Find } from './errand.constants';
 import { beats } from './errand.constants';
 import { clamp, ease, wobble } from './max-motion.utils';
@@ -65,4 +66,9 @@ export function flyingFood({ find, frame, layout, start, index }: Flight): FoodP
     size: start.size * pop,
     rotate: start.rotate + t * 360,
   };
+}
+
+export function pickupPoint(find: Find, layout: ErrandLayout): FoodPose {
+  const rest = restingFood(find, find.at, layout);
+  return { ...rest, x: rest.x - cameraX(find.at) };
 }

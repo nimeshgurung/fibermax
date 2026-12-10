@@ -1,10 +1,10 @@
 import { interpolate } from 'remotion';
 import { Caption } from '../../shared/brand';
 import { Burst } from './Burst.component';
-import { cameraX, pop } from './errand-camera.utils';
+import { pop } from './errand-camera.utils';
 import type { ErrandLayout } from './errand.constants';
 import { beats, finds } from './errand.constants';
-import { flyingFood, restingFood } from './food-path.utils';
+import { flyingFood, pickupPoint } from './food-path.utils';
 import { foodGlow } from './FoodArt.component';
 import { FoodSpot } from './FoodSpot.component';
 import { clamp } from './max-motion.utils';
@@ -21,8 +21,7 @@ function Flights({ layout, frame }: Omit<OverlayProps, 'progress'>) {
     <>
       {finds.map((find, index) => {
         if (frame < find.at - 1 || frame > find.at + beats.flight + 2) return null;
-        const rest = restingFood(find, find.at, layout);
-        const start = { ...rest, x: rest.x - cameraX(find.at) };
+        const start = pickupPoint(find, layout);
         const food = flyingFood({ find, frame, layout, start, index });
         return (
           <div key={find.kind}>

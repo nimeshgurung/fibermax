@@ -91,15 +91,17 @@ function Burrow({ layout, cam, progress, homeLight }: LandscapeProps) {
 
 function Props({ layout, cam, progress }: Omit<LandscapeProps, 'homeLight'>) {
   const g = layout.groundY;
+  const reach = g / 1500;
   return (
     <>
-      {bladeSpots.map(([wx, h, tip]) => {
+      {bladeSpots.map(([wx, tall, tip]) => {
         const x = wx - cam;
+        const h = tall * reach;
         return (
           <path
             key={wx}
             d={`M ${x - 40} ${g + 20} C ${x - 34} ${g - h * 0.5} ${x + tip * 0.3} ${g - h * 0.82} ${x + tip} ${g - h} C ${x + tip * 0.5} ${g - h * 0.74} ${x + 30} ${g - h * 0.45} ${x + 40} ${g + 20} Z`}
-            fill={tone(h > 800 ? 'green' : 'sea', h > 800 ? 46 : 54, progress)}
+            fill={tone(tall > 800 ? 'green' : 'sea', tall > 800 ? 46 : 54, progress)}
           />
         );
       })}
