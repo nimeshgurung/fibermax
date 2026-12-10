@@ -3,6 +3,7 @@ import { FoundationsPreview } from './sections/foundations';
 import { TypePreview } from './sections/type';
 import { NavigationPreview } from './sections/navigation';
 import { IconsPreview } from './sections/icons';
+import { InteractionsPreview } from './sections/interactions';
 
 export const previewSections: readonly PreviewSection[] = [
   {
@@ -28,5 +29,11 @@ export const previewSections: readonly PreviewSection[] = [
     title: 'Icons',
     summary: 'Every icon at each size, weight, colour and state',
     Content: IconsPreview,
+  },
+  {
+    key: 'interactions',
+    title: 'Interactions',
+    summary: 'Press feedback, haptics, long press and draggable sheets',
+    Content: InteractionsPreview,
   },
 ];
