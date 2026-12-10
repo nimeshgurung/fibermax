@@ -1,0 +1,173 @@
+.sheet {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 790px;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-radius: 32px 32px 0 0;
+  box-shadow: 0 -12px 40px var(--shade-sheet);
+  transform: translateY(338px);
+}
+
+.grab {
+  flex: none;
+  padding: 10px 22px 16px;
+}
+
+.handle {
+  display: block;
+  width: 40px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--soft);
+  margin: 0 auto 12px;
+}
+
+.head .meta {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font: 800 15px/1.2 var(--font);
+}
+
+.head .meta span {
+  font-weight: 600;
+  color: var(--mute);
+}
+
+.num {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-weight: 600;
+  color: var(--mute);
+  margin-top: 5px;
+  white-space: nowrap;
+}
+
+.num output {
+  font: 900 46px/0.9 var(--display);
+  letter-spacing: -0.03em;
+  color: var(--deep);
+  font-variant-numeric: tabular-nums;
+  display: inline-block;
+}
+
+.num output.bump {
+  animation: bump 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes bump {
+  35% {
+    transform: scale(1.22);
+  }
+}
+
+.prog {
+  margin-top: 13px;
+}
+
+.squiggle {
+  display: block;
+  width: 100%;
+  height: 22px;
+  overflow: visible;
+}
+
+.squiggle path {
+  fill: none;
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.squiggle .track {
+  stroke: var(--soft);
+}
+
+.squiggle .fill {
+  stroke: url(#squiggle-fill);
+  stroke-dasharray: 0 200;
+}
+
+.squiggle .from {
+  stop-color: var(--brand);
+}
+
+.squiggle .to {
+  stop-color: var(--deep);
+}
+
+.feed-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 6px 22px 0;
+}
+
+.feed,
+.try {
+  flex: 1 1 140px;
+  height: 60px;
+  border-radius: 30px;
+  display: grid;
+  place-items: center;
+  font: 800 18px/1 var(--display);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  transition:
+    opacity 0.25s,
+    filter 0.15s;
+}
+
+.feed {
+  color: var(--white);
+  background: linear-gradient(135deg, var(--brand), var(--deep));
+  box-shadow: 0 10px 22px color-mix(in srgb, var(--deep) 35%, transparent);
+}
+
+.feed:active,
+.try:active {
+  filter: brightness(0.94);
+}
+
+.try {
+  color: var(--deep);
+  background: var(--surface);
+  box-shadow:
+    0 8px 20px var(--shade-bubble),
+    inset 0 0 0 2px var(--soft);
+  animation: try-in 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes try-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.fine {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--mute);
+  margin: 18px 22px 0;
+  padding: 18px 0 0;
+  border-top: 1.5px solid var(--tint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .num output.bump,
+  .try {
+    animation: none;
+  }
+
+  .feed,
+  .try {
+    transition: none;
+  }
+}

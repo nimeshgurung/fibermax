@@ -1,22 +1,22 @@
 import { appUrl } from '../../shared/links';
-import { Mascot } from '../../shared/mascot';
-import { useReveal } from '../../shared/reveal';
 import './call-to-action.styles.css';
 
 export function CallToAction() {
-  const ref = useReveal<HTMLElement>();
   return (
-    <section ref={ref} className="cta" aria-labelledby="cta-title" data-reveal>
-      <div className="cta__card">
-        <Mascot pose="idle" className="cta__max mascot--bob" label="Max, waiting for you" />
-        <h2 id="cta-title" className="section-title">
-          Snap it. Feed Max.
-        </h2>
-        <a className="cta__button" href={appUrl}>
-          Try FiberMax
-        </a>
+    <section className="story cta" aria-labelledby="cta-title">
+      <div className="mark">
+        <img src="/mascot/idle.webp" alt="" />
+        <p>
+          Fiber<em>Max</em>
+        </p>
       </div>
-      <footer className="cta__footer">FiberMax</footer>
+      <h2 id="cta-title" className="lead">
+        Your microbes are hungry. Feed them at every meal.
+      </h2>
+      <a className="cta__button" href={appUrl}>
+        Try FiberMax
+      </a>
+      <p className="note">Fibre figures are estimates. Not medical advice.</p>
     </section>
   );
 }

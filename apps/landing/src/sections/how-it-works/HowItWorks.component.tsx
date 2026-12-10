@@ -1,26 +1,34 @@
-import { Beat } from './Beat.component';
-import { BrightenVisual } from './BrightenVisual.component';
-import { PlantsVisual } from './PlantsVisual.component';
-import { TellVisual } from './TellVisual.component';
-import './how-it-works.styles.css';
+import { useEffect, useRef } from 'react';
+import { drawGlyph } from '../../shared/colony';
+
+const steps = [
+  { kind: 0, title: 'Tell Max what you ate.', line: 'Say it, or snap a photo of your plate.' },
+  { kind: 7, title: 'He works out the fibre.', line: 'Every plant counts toward 30 g a day.' },
+  { kind: 13, title: 'Your gut fills with life.', line: 'More fibre feeds more microbes.' },
+] as const;
+
+function Glyph({ kind }: { kind: number }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    if (canvasRef.current) drawGlyph(canvasRef.current, kind);
+  }, [kind]);
+  return <canvas ref={canvasRef} aria-hidden="true" />;
+}
 
 export function HowItWorks() {
   return (
-    <section className="how" aria-labelledby="how-title">
-      <h2 id="how-title" className="section-title">
-        How it works
-      </h2>
-      <div className="how__beats">
-        <Beat step={1} title="Tell Max what you ate." line="Say it or snap it.">
-          <TellVisual />
-        </Beat>
-        <Beat step={2} title="Watch your world brighten." line="Aim for 30 g of fibre a day.">
-          <BrightenVisual />
-        </Beat>
-        <Beat step={3} title="Collect 30 plants a week." line="Oats, beans, berries: all count.">
-          <PlantsVisual />
-        </Beat>
-      </div>
+    <section className="story" aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+      <ul>
+        {steps.map((step) => (
+          <li key={step.kind}>
+            <Glyph kind={step.kind} />
+            <span>
+              <b>{step.title}</b> {step.line}
+            </span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
