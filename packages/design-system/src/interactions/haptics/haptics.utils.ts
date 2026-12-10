@@ -5,7 +5,6 @@ import {
   notificationAsync,
   selectionAsync,
 } from 'expo-haptics';
-import { Platform } from 'react-native';
 import type { HapticName } from './haptics.types';
 
 const players: Record<HapticName, () => Promise<void>> = {
@@ -21,6 +20,5 @@ const players: Record<HapticName, () => Promise<void>> = {
 const ignoreUnavailableHaptics = () => undefined;
 
 export function playHaptic(name: HapticName): void {
-  if (Platform.OS === 'web') return;
   players[name]().catch(ignoreUnavailableHaptics);
 }

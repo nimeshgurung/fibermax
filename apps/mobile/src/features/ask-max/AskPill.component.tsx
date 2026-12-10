@@ -6,7 +6,7 @@ import {
   withAlpha,
 } from '@fibermax/design-system';
 import { useEffect } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useFrameCallback,
@@ -18,7 +18,6 @@ import { MicGlyph, askMicDisc, askPillGlass } from '@/shared/navigation';
 import type { Pill } from './usePill.hook';
 import { pillGeometry } from './usePill.hook';
 
-const WEB = Platform.OS === 'web';
 const BARS = [0, 1, 2, 3, 4];
 const WORD_GAP = 3.875;
 
@@ -31,10 +30,10 @@ function Word({ text }: { text: string }) {
     fade.set(withTiming(1, timingConfig(200, { easing: 'cssEase', reduceMotion })));
     rise.set(withTiming(1, timingConfig(320, { easing: 'bounce', reduceMotion })));
   }, [fade, reduceMotion, rise]);
-  const style = useAnimatedStyle(() => {
-    const base = { opacity: fade.get(), transform: [{ translateY: 6 * (1 - rise.get()) }] };
-    return WEB ? { ...base, filter: `blur(${3 * (1 - fade.get())}px)` } : base;
-  });
+  const style = useAnimatedStyle(() => ({
+    opacity: fade.get(),
+    transform: [{ translateY: 6 * (1 - rise.get()) }],
+  }));
   return (
     <Animated.View style={[{ marginRight: WORD_GAP }, style]}>
       <Text variant="spokenQuestion" ink={color.ink}>

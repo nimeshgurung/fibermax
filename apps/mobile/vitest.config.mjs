@@ -1,11 +1,18 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
+const nativeStub = fileURLToPath(
+  new URL('../../packages/design-system/native-stub.cjs', import.meta.url),
+);
+
 export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
-      'react-native': 'react-native-web',
     },
+  },
+  test: {
+    alias: [{ find: /^react-native$/, replacement: nativeStub }],
+    server: { deps: { external: [/native-stub\.cjs$/] } },
   },
 });

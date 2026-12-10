@@ -5,7 +5,7 @@ import {
   withAlpha,
 } from '@fibermax/design-system';
 import type { EasingToken, springConfig } from '@fibermax/design-system';
-import { Platform, useWindowDimensions } from 'react-native';
+import { useWindowDimensions } from 'react-native';
 import { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
 import { springAll } from './ask-max.motion';
@@ -19,12 +19,10 @@ export const islandGeometry = {
   think: { w: 180, h: 35, r: 20 },
   cardWidth: 370,
   cardCorner: 42,
-  openBlur: 7,
 } as const;
 
 const SHADOW_LENGTH = 350;
 const SHOW_LENGTH = 200;
-const WEB = Platform.OS === 'web';
 
 export const islandShadow = [
   { offsetX: 0, offsetY: 22, blurRadius: 60, color: withAlpha(islandColors.shadow, 0.34) },
@@ -33,15 +31,13 @@ export const islandShadow = [
 
 type RevealStep = { to: number; length: number; easing: EasingToken };
 
-const revealSteps: Record<'on' | 'off', Record<'fade' | 'blur' | 'grow', RevealStep>> = {
+const revealSteps: Record<'on' | 'off', Record<'fade' | 'grow', RevealStep>> = {
   on: {
     fade: { to: 1, length: 280, easing: 'cssEaseOut' },
-    blur: { to: 0, length: 300, easing: 'cssEaseOut' },
     grow: { to: 1, length: 500, easing: 'overshoot' },
   },
   off: {
     fade: { to: 0, length: 120, easing: 'cssEase' },
-    blur: { to: 7, length: 120, easing: 'cssEase' },
     grow: { to: 0.95, length: 120, easing: 'cssEase' },
   },
 };
@@ -66,7 +62,6 @@ export function useIslandShape() {
   const shown = useSharedValue(0);
   const raised = useSharedValue(0);
   const fade = useSharedValue(0);
-  const blur = useSharedValue<number>(islandGeometry.openBlur);
   const grow = useSharedValue(0.95);
 
   const go = (to: Partial<IslandShape>, name: SpringName) =>
@@ -80,7 +75,6 @@ export function useIslandShape() {
       );
     };
     run(fade, steps.fade);
-    run(blur, steps.blur);
     run(grow, steps.grow);
   };
 
@@ -103,10 +97,10 @@ export function useIslandShape() {
     islandFrame(screen, { w: w.get(), h: h.get(), r: r.get() }, shown.get() * raised.get()),
   );
 
-  const contentStyle = useAnimatedStyle(() => {
-    const base = { opacity: fade.get(), transform: [{ scale: grow.get() }] };
-    return WEB ? { ...base, filter: `blur(${blur.get()}px)` } : base;
-  });
+  const contentStyle = useAnimatedStyle(() => ({
+    opacity: fade.get(),
+    transform: [{ scale: grow.get() }],
+  }));
 
   return { go, reveal, show, lift, shapeStyle, shadowStyle, contentStyle };
 }

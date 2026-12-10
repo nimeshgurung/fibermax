@@ -98,21 +98,18 @@
         "expo-splash-screen": "58.0.15",
         "expo-system-ui": "58.0.7",
         "react": "19.3.0",
-        "react-dom": "19.3.0",
         "react-native": "0.88.2",
         "react-native-gesture-handler": "3.3.0",
         "react-native-reanimated": "4.7.1",
         "react-native-safe-area-context": "5.11.1",
         "react-native-screens": "4.31.0",
         "react-native-svg": "15.16.0",
-        "react-native-web": "0.21.4",
         "react-native-worklets": "0.13.0",
       },
       "devDependencies": {
         "@types/react": "19.3.3",
         "typescript": "6.0.3",
         "vitest": "4.0.15",
-        "wrangler": "4.173.0",
       },
     },
     "packages/api-contract": {
@@ -151,14 +148,6 @@
         "react-native-safe-area-context": "*",
         "react-native-svg": "*",
         "react-native-worklets": "*",
-      },
-    },
-    "tests/e2e": {
-      "name": "@fibermax/e2e",
-      "devDependencies": {
-        "@playwright/test": "1.65.0",
-        "@types/bun": "1.3.4",
-        "typescript": "6.0.3",
       },
     },
     "tools/repo-checks": {
@@ -532,8 +521,6 @@
 
     "@fibermax/design-system": ["@fibermax/design-system@workspace:packages/design-system"],
 
-    "@fibermax/e2e": ["@fibermax/e2e@workspace:tests/e2e"],
-
     "@fibermax/landing": ["@fibermax/landing@workspace:apps/landing"],
 
     "@fibermax/marketing": ["@fibermax/marketing@workspace:apps/marketing"],
@@ -659,8 +646,6 @@
     "@opentelemetry/api": ["@opentelemetry/api@1.10.0", "", {}, "sha512-lMkyes8iHrG+mk6WH7X70MdCLI2RS0FwNBY1PyQ8UemaijE2m5mv5A0Niy3HtbYTFrgkUEQjFMXmSAk2hQDuPQ=="],
 
     "@oxc-project/types": ["@oxc-project/types@0.154.0", "", {}, "sha512-KYOUGQFlLWR+s4QMV2Q9ko38TZm7EdO87Qm7rvZLqk/webse/cDjtyxKhg/47l0byCbs/k46LT8qc4PKjAikzA=="],
-
-    "@playwright/test": ["@playwright/test@1.65.0", "", { "dependencies": { "playwright": "1.65.0" }, "bin": { "playwright": "cli.js" } }, "sha512-iGURLGuKDLakSEl7Pgfv8h7f+XLT+V861Wfhz0zlEl5nyFuKUopdkFBPKqTllTUp06aOwPuH8iuUEb3yp3MpbQ=="],
 
     "@poppinss/colors": ["@poppinss/colors@4.1.6", "", { "dependencies": { "kleur": "^4.1.5" } }, "sha512-H9xkIdFswbS8n1d6vmRd8+c10t2Qe+rZITbbDHHkQixH5+2x1FDGmi/0K+WgWiqQFKPSlIYB7jlH6Kpfn6Fleg=="],
 
@@ -1731,10 +1716,6 @@
     "picocolors": ["picocolors@1.1.1", "", {}, "sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA=="],
 
     "picomatch": ["picomatch@4.0.7", "", {}, "sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA=="],
-
-    "playwright": ["playwright@1.65.0", "", { "dependencies": { "playwright-core": "1.65.0" }, "bin": { "playwright": "cli.js" } }, "sha512-F3AMWcR44qMBt4kq+6Kb6mX7bjGXshktKFOPULd7reED6ZJWevjbNRqysP7q+AATE9kdPEZBibex1BYsvpVoeA=="],
-
-    "playwright-core": ["playwright-core@1.65.0", "", { "bin": { "playwright-core": "cli.js" } }, "sha512-vNSKgH6YqtN7cdT/L334zo0a+YwkrpicyrHJlWWPIm/Q+Nn2SWInil01oT0mbu96U4GgoRtCYQD9CzJQgju+lA=="],
 
     "plist": ["plist@3.1.1", "", { "dependencies": { "@xmldom/xmldom": "^0.9.10", "base64-js": "^1.5.1", "xmlbuilder": "^15.1.1" } }, "sha512-ZIfcLJC+7E7FBFnDxm9MPmt7D+DidyQ26lewieO75AdhA2ayMtsJSES0iWzqJQbcVRSrTufQoy0DR94xHue0oA=="],
 

@@ -1,6 +1,5 @@
-import { Pressable, Text, fixedColors, useTheme, withAlpha } from '@fibermax/design-system';
-import { Platform, StyleSheet, View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import { Pressable, Text, useTheme } from '@fibermax/design-system';
+import { StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
@@ -17,16 +16,10 @@ const SHEET_OVERHANG = 60;
 const LINED_AFTER = 2;
 const GLASS_STOP = 240;
 
-function sheetFill(paint: SettingsPaint, glass: { top: string; mid: string; bottom: string }) {
-  const gradient = `linear-gradient(180deg, ${glass.top}, ${glass.mid} ${GLASS_STOP}px, ${glass.bottom})`;
-  const frosted = { backdropFilter: 'blur(28px) saturate(2.1)' } as unknown as ViewStyle;
-  return Platform.OS === 'web'
-    ? [{ backgroundImage: gradient }, frosted]
-    : [
-        {
-          backgroundImage: `linear-gradient(180deg, ${paint.sheetTop}, ${paint.sheetMid} ${GLASS_STOP}px, ${paint.sheetBottom})`,
-        },
-      ];
+function sheetFill(paint: SettingsPaint) {
+  return {
+    backgroundImage: `linear-gradient(180deg, ${paint.sheetTop}, ${paint.sheetMid} ${GLASS_STOP}px, ${paint.sheetBottom})`,
+  };
 }
 
 function Footer() {
@@ -70,11 +63,6 @@ export function SettingsScreen() {
   const paint = settingsPaint(theme);
   const sheet = useSettingsSheet();
   const lined = useSharedValue(0);
-  const glass = {
-    top: withAlpha(fixedColors.white, 0.36),
-    mid: withAlpha(theme.color.tint, 0.46),
-    bottom: withAlpha(theme.color.tint, 0.58),
-  };
   return (
     <View testID="settings-screen" style={StyleSheet.absoluteFill}>
       <Animated.View
@@ -113,7 +101,7 @@ export function SettingsScreen() {
               { offsetX: 0, offsetY: -10, blurRadius: 44, color: paint.sheetShadow },
             ],
           },
-          ...sheetFill(paint, glass),
+          sheetFill(paint),
           sheet.sheetStyle,
         ]}
       >

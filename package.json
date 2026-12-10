@@ -5,8 +5,7 @@
   "workspaces": [
     "apps/*",
     "packages/*",
-    "tools/*",
-    "tests/*"
+    "tools/*"
   ],
   "trustedDependencies": [
     "@shopify/react-native-skia"
@@ -16,7 +15,6 @@
     "mobile": "bun run --cwd apps/mobile start",
     "mobile:ios": "bun run --cwd apps/mobile ios",
     "prototype": "python3 prototype/build.py",
-    "e2e": "bun run --cwd tests/e2e e2e",
     "check:repo": "bun tools/repo-checks/src/main.ts",
     "check:format": "prettier --check .",
     "check:lint": "eslint . --max-warnings 0",

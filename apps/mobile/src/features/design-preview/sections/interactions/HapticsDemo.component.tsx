@@ -25,10 +25,7 @@ const HAPTIC_LABELS: Record<HapticName, string> = {
 export function HapticsDemo() {
   const { color } = useTheme();
   return (
-    <DemoBlock
-      title="Haptics"
-      caption="Tap each one on a phone to feel it. The web build stays silent."
-    >
+    <DemoBlock title="Haptics" caption="Tap each one to feel it.">
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
         {hapticNames.map((name) => (
           <Pressable

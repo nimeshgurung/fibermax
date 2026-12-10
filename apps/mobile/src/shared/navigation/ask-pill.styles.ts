@@ -1,9 +1,7 @@
 import { fixedColors, withAlpha } from '@fibermax/design-system';
 import type { Theme } from '@fibermax/design-system';
-import { Platform } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-const WEB = Platform.OS === 'web';
 const MIC = 40;
 
 export const askPillGeometry = {
@@ -19,7 +17,7 @@ const white = (alpha: number) => withAlpha(fixedColors.white, alpha);
 
 export function askPillGlass({ color }: Theme): ViewStyle {
   return {
-    backgroundColor: white(WEB ? 0.52 : 0.86),
+    backgroundColor: white(0.86),
     boxShadow: [
       { offsetX: 0, offsetY: 1, blurRadius: 0, color: white(0.9), inset: true },
       { offsetX: 0, offsetY: -1, blurRadius: 0, color: white(0.25), inset: true },
@@ -34,7 +32,6 @@ export function askPillGlass({ color }: Theme): ViewStyle {
       { offsetX: 0, offsetY: 12, blurRadius: 32, color: withAlpha(color.ink, 0.14) },
       { offsetX: 0, offsetY: 1, blurRadius: 3, color: withAlpha(color.ink, 0.08) },
     ],
-    ...(WEB ? { backdropFilter: 'blur(24px) saturate(1.9)' } : {}),
   };
 }
 

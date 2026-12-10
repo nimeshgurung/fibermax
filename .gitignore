@@ -3,7 +3,6 @@ node_modules/
 .expo/
 .fallow/
 dist/
-web-build/
 ios/
 android/
 *.tsbuildinfo
@@ -19,4 +18,3 @@ apps/mobile/expo-env.d.ts
 out/
 .dev.vars
 .wrangler/
-apps/mobile/public/canvaskit.wasm

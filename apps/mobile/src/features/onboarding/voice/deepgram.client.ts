@@ -1,5 +1,4 @@
 import type { RecordingConfig } from '@siteed/audio-studio';
-import { Platform } from 'react-native';
 
 const DEEPGRAM_LISTEN_URL =
   'wss://api.deepgram.com/v1/listen?' +
@@ -43,9 +42,6 @@ type NativeWebSocket = new (
 ) => WebSocket;
 
 export function openDeepgramSocket(token: string): WebSocket {
-  if (Platform.OS === 'web') {
-    return new WebSocket(`${DEEPGRAM_LISTEN_URL}&token=${encodeURIComponent(token)}`);
-  }
   const WithHeaders = WebSocket as unknown as NativeWebSocket;
   return new WithHeaders(DEEPGRAM_LISTEN_URL, null, {
     headers: { Authorization: `Bearer ${token}` },

@@ -6,7 +6,7 @@ import {
   usePrefersReducedMotion,
 } from '@fibermax/design-system';
 import { useEffect } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -18,9 +18,6 @@ import type { CardActions } from './ask-max.types';
 import { MaxAvatar, ThinkingDots } from './IslandParts.component';
 import type { Island, IslandLayer } from './useIsland.hook';
 import { islandGeometry, islandShadow } from './useIslandShape.hook';
-
-const WEB = Platform.OS === 'web';
-const MORPH_BLUR = 5;
 
 function useLayerMotion(entering: boolean, leaving: boolean) {
   const reduceMotion = usePrefersReducedMotion();
@@ -44,8 +41,7 @@ function useLayerMotion(entering: boolean, leaving: boolean) {
     const motion = leaving
       ? {}
       : { transform: [{ translateY: 8 * (1 - value) }, { scale: 0.985 + 0.015 * value }] };
-    const base = { opacity: value, ...motion };
-    return WEB ? { ...base, filter: `blur(${MORPH_BLUR * (1 - value)}px)` } : base;
+    return { opacity: value, ...motion };
   });
 }
 

@@ -8,7 +8,7 @@ import {
 } from '@fibermax/design-system';
 import { useCameraPermissions } from 'expo-camera';
 import { useState } from 'react';
-import { Platform, View, useWindowDimensions } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMeals } from '@/shared/meals';
@@ -35,7 +35,7 @@ export function CameraScreen() {
   const window = useWindowDimensions();
   const { nextPlate } = useMeals();
   const [plate] = useState(nextPlate);
-  const [permission] = useCameraPermissions({ request: Platform.OS !== 'web' });
+  const [permission] = useCameraPermissions({ request: true });
   const width = window.width - space.lg * 2;
   const height = Math.min(
     width * FRAME_ASPECT,
@@ -81,7 +81,7 @@ export function CameraScreen() {
           shot={shot}
           width={width}
           height={height}
-          live={permission?.granted === true && Platform.OS !== 'web'}
+          live={permission?.granted === true}
         />
         <Animated.View style={[{ position: 'absolute', pointerEvents: 'none' }, shot.stickerStyle]}>
           <Sticker size="large" source={plate.source} accessibilityLabel={plate.label} />
