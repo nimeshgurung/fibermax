@@ -1,2 +1,9 @@
-export { fontFamily, typeScale } from './typography.tokens';
+export {
+  accessibilityFontScale,
+  contentSizeCategories,
+  fontFamily,
+  typeScale,
+} from './typography.tokens';
 export type { FontWeightToken, TypeScaleToken, TypeStyle } from './typography.tokens';
+export { maxFontSizeMultiplier, scaledTypeSize } from './type-scale.utils';
+export type { ScaledTypeSize } from './type-scale.utils';

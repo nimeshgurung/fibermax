@@ -1,0 +1,22 @@
+import type { TypeStyle } from './typography.tokens';
+
+export type ScaledTypeSize = {
+  fontSize: number;
+  lineHeight: number;
+  letterSpacing: number;
+};
+
+const roundToHundredths = (value: number) => Math.round(value * 100) / 100;
+
+export function maxFontSizeMultiplier(style: TypeStyle): number {
+  return Math.floor((style.maxFontSize / style.fontSize) * 100) / 100;
+}
+
+export function scaledTypeSize(style: TypeStyle, fontScale: number): ScaledTypeSize {
+  const scale = Math.min(fontScale, style.maxFontSize / style.fontSize);
+  return {
+    fontSize: roundToHundredths(style.fontSize * scale),
+    lineHeight: roundToHundredths(style.lineHeight * scale),
+    letterSpacing: roundToHundredths(style.letterSpacing * scale),
+  };
+}
