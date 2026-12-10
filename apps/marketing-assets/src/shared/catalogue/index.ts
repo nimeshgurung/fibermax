@@ -1,3 +1,11 @@
-export type { Story } from './catalogue.types';
+export type { SlideShape, Story } from './catalogue.types';
 export { catalogue } from './catalogue.data';
-export { mediaFiles, mediaRoot, mediaUrl, posterFile, slideFile, videoFile } from './media.utils';
+export {
+  mediaFiles,
+  mediaRoot,
+  mediaUrl,
+  posterFile,
+  slideFile,
+  slideShapes,
+  videoFile,
+} from './media.utils';

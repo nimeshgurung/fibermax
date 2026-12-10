@@ -1,6 +1,11 @@
 import { Composition, Still } from 'remotion';
-import { slideFormat, videoFormat } from './shared/format';
+import { slideFrames, videoFormat } from './shared/format';
 import { carousels, stories } from './stories';
+
+const frames = [
+  { suffix: 'slide', frame: slideFrames.feed },
+  { suffix: 'tall', frame: slideFrames.tall },
+] as const;
 
 export function MarketingRoot() {
   return (
@@ -17,15 +22,17 @@ export function MarketingRoot() {
         />
       ))}
       {[...stories, ...carousels].flatMap((story) =>
-        story.slides.map((Slide, index) => (
-          <Still
-            key={`${story.id}-slide-${index + 1}`}
-            id={`${story.id}-slide-${index + 1}`}
-            component={Slide}
-            width={slideFormat.width}
-            height={slideFormat.height}
-          />
-        )),
+        frames.flatMap(({ suffix, frame }) =>
+          story.slides.map((Slide, index) => (
+            <Still
+              key={`${story.id}-${suffix}-${index + 1}`}
+              id={`${story.id}-${suffix}-${index + 1}`}
+              component={Slide}
+              width={frame.width}
+              height={frame.height}
+            />
+          )),
+        ),
       )}
     </>
   );

@@ -11,7 +11,7 @@ export function GramMeter({ grams, palette, mood }: GramMeterProps) {
   const fill = Math.min(1, grams / GOAL);
   return (
     <div style={{ width: 920, display: 'flex', flexDirection: 'column', gap: 28 }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 18 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 18 }}>
         <Grams grams={grams} size={200} />
         <span style={{ fontSize: 60, fontWeight: 800, color: withAlpha(color.ink, 0.55) }}>
           of {GOAL} g a day

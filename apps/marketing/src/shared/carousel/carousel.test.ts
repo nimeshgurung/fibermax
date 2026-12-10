@@ -4,9 +4,12 @@ import type * as Remotion from 'remotion';
 import { describe, expect, it, vi } from 'vitest';
 import { buildCarousel, type CarouselSpec } from '.';
 
+const screen = vi.hoisted(() => ({ height: 1350 }));
+
 vi.mock('remotion', async (load) => ({
   ...(await load<typeof Remotion>()),
   Img: (props: { src: string }) => createElement('img', { src: props.src }),
+  useVideoConfig: () => ({ width: 1080, height: screen.height }),
 }));
 
 const spec: CarouselSpec = {
@@ -42,7 +45,10 @@ const spec: CarouselSpec = {
   ],
 };
 
-const render = () => buildCarousel(spec).map((Slide) => renderToStaticMarkup(createElement(Slide)));
+const render = (height = 1350) => {
+  screen.height = height;
+  return buildCarousel(spec).map((Slide) => renderToStaticMarkup(createElement(Slide)));
+};
 const microbes = (markup: string) => markup.match(/<g transform="translate/g)?.length ?? 0;
 
 describe('carousel slides', () => {
@@ -58,6 +64,16 @@ describe('carousel slides', () => {
   it('grows the microbe colony from the problem to the outcome', () => {
     const slides = render();
     expect(microbes(slides.at(-2) ?? '')).toBeGreaterThan(microbes(slides[0] ?? ''));
+  });
+
+  it('lays each slide out for both the 4:5 feed and the 9:16 screen', () => {
+    const feed = render(1350);
+    const tall = render(1920);
+    tall.forEach((slide, index) => {
+      expect(slide).not.toEqual(feed[index]);
+    });
+    expect(tall[0]).toContain(`top:${1920 - 290 - 540}px`);
+    expect(feed[0]).toContain(`top:${1350 - 20 - 330}px`);
   });
 
   it('refuses copy longer than a glance', () => {

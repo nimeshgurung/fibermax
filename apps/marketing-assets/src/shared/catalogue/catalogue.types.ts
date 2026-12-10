@@ -4,3 +4,5 @@ export type Story = {
   video?: string;
   slides: readonly string[];
 };
+
+export type SlideShape = 'tall' | 'slide';

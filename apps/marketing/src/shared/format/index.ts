@@ -1,1 +1,7 @@
-export { maxWordsPerFrame, slideFormat, videoFormat } from './format.constants';
+export {
+  maxWordsPerFrame,
+  slideFrameFor,
+  slideFrames,
+  videoFormat,
+  type SlideFrame,
+} from './format.constants';

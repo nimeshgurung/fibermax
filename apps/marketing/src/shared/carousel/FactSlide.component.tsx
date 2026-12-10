@@ -1,6 +1,7 @@
 import { fixedColors, withAlpha, type PaletteName } from '@fibermax/design-system/tokens';
-import { AbsoluteFill } from 'remotion';
+import { AbsoluteFill, useVideoConfig } from 'remotion';
 import { assertShortCopy, brandColors, brandFont, Scene } from '../brand';
+import { slideFrameFor } from '../format';
 import { colonyAt, moodAt, stepLabel, stepPose } from './carousel-look.utils';
 import type { SlideSpec } from './carousel.types';
 import { ColonyFooter } from './ColonyFooter.component';
@@ -16,39 +17,56 @@ type FactSlideProps = {
   seed: string;
 };
 
+function StepLabel({ text, colour }: { text: string; colour: string }) {
+  return (
+    <span
+      style={{
+        padding: '12px 28px',
+        borderRadius: 999,
+        background: fixedColors.white,
+        color: colour,
+        fontSize: 30,
+        fontWeight: 800,
+        letterSpacing: 2,
+        textTransform: 'uppercase',
+      }}
+    >
+      {text}
+    </span>
+  );
+}
+
 export function FactSlide({ spec, index, total, palette, seed }: FactSlideProps) {
   const mood = moodAt(index, total, spec.step);
   const color = brandColors(mood, palette);
+  const frame = slideFrameFor(useVideoConfig().height);
   return (
     <Scene progress={mood} palette={palette}>
       <ColonyFooter
+        frame={frame}
         palette={palette}
         mood={mood}
-        count={colonyAt(mood)}
-        seed={seed}
-        pose={stepPose(spec.step)}
-        hero={spec.visual === undefined}
+        look={{
+          count: colonyAt(mood),
+          seed,
+          pose: stepPose(spec.step),
+          hero: spec.visual === undefined,
+        }}
       />
-      <AbsoluteFill style={{ fontFamily: brandFont, padding: '84px 80px 360px', gap: 28 }}>
-        <span
-          style={{
-            alignSelf: 'flex-start',
-            padding: '12px 28px',
-            borderRadius: 999,
-            background: fixedColors.white,
-            color: color.deep,
-            fontSize: 30,
-            fontWeight: 800,
-            letterSpacing: 2,
-            textTransform: 'uppercase',
-          }}
-        >
-          {stepLabel[spec.step]}
-        </span>
+      <AbsoluteFill
+        style={{
+          fontFamily: brandFont,
+          alignItems: 'center',
+          textAlign: 'center',
+          padding: `${frame.top}px 80px ${frame.height - frame.contentBottom}px`,
+          gap: 28,
+        }}
+      >
+        <StepLabel text={stepLabel[spec.step]} colour={color.deep} />
         <h1
           style={{
             margin: 0,
-            fontSize: 88,
+            fontSize: frame.headline,
             fontWeight: 900,
             lineHeight: 1.02,
             letterSpacing: -2.5,
@@ -73,7 +91,16 @@ export function FactSlide({ spec, index, total, palette, seed }: FactSlideProps)
           </p>
         ) : null}
         {spec.visual ? (
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div
+            style={{
+              flex: 1,
+              alignSelf: 'stretch',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              textAlign: 'left',
+            }}
+          >
             <SlideVisual visual={spec.visual} palette={palette} mood={mood} />
           </div>
         ) : null}
