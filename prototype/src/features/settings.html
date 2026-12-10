@@ -1,0 +1,343 @@
+<style>
+
+.st-dim{position:absolute;inset:0;background:color-mix(in srgb,var(--ink) 26%,transparent);opacity:0}
+.st-sheet{position:absolute;left:0;right:0;top:70px;height:834px;display:flex;flex-direction:column;border-radius:38px 38px 0 0;will-change:transform;
+  background:linear-gradient(180deg,color-mix(in srgb,#fff 36%,transparent),color-mix(in srgb,var(--tint) 46%,transparent) 240px,color-mix(in srgb,var(--tint) 58%,transparent));
+  -webkit-backdrop-filter:blur(28px) saturate(2.1);backdrop-filter:blur(28px) saturate(2.1);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 .5px rgba(255,255,255,.6),inset 0 18px 30px -20px rgba(255,255,255,.9),0 -10px 44px color-mix(in srgb,var(--ink) 16%,transparent)}
+.st-sheet:focus{outline:none}
+.st-top{flex:none;position:relative;z-index:1;padding:7px 20px 12px;touch-action:none;cursor:grab;transition:box-shadow .25s}
+.st-top.lined{box-shadow:0 .5px 0 color-mix(in srgb,var(--ink) 12%,transparent)}
+.st-handle{display:block;width:38px;height:5px;margin:0 auto 9px;border-radius:3px;background:color-mix(in srgb,var(--ink) 20%,transparent)}
+.st-hrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.st-hrow h2{font:800 34px/1.05 var(--display);letter-spacing:-.02em;color:var(--ink)}
+.st-x{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--ink);background:color-mix(in srgb,#fff 62%,transparent);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 .5px rgba(255,255,255,.7),0 3px 10px color-mix(in srgb,var(--ink) 10%,transparent);transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+.st-x:active{transform:scale(.9)}
+.st-x svg{width:15px;height:15px}
+.st-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:2px 16px 120px;scrollbar-width:none}
+.st-body::-webkit-scrollbar{display:none}
+
+.st-h{margin:0;padding:22px 16px 7px;font:800 13px/1.2 var(--font);color:var(--mute)}
+.st-h:first-child{padding-top:6px}
+.st-h small{display:block;margin-top:3px;font-weight:600;font-size:12.5px}
+.st-g{border-radius:24px;background:color-mix(in srgb,#fff 64%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 0 .5px rgba(255,255,255,.7),0 1px 3px color-mix(in srgb,var(--ink) 5%,transparent);overflow:hidden}
+.st-row{position:relative;display:flex;align-items:center;gap:12px;min-height:58px;padding:11px 14px 11px 14px;width:100%;text-align:left}
+.st-row+.st-row::before,.st-row+.st-stack::before,.st-stack+.st-row::before,.st-stack+.st-stack::before{content:"";position:absolute;left:56px;right:0;top:0;height:.5px;background:color-mix(in srgb,var(--ink) 13%,transparent)}
+.st-g.plain .st-stack+.st-stack::before{left:16px}
+.st-stack{position:relative;padding:13px 14px 14px}
+.st-stack .st-lab{margin-bottom:11px}
+.st-ico{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;background:linear-gradient(150deg,var(--brand),var(--deep));box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.st-ico svg{width:18px;height:18px}
+.st-lab{flex:1;min-width:0;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.st-lab b{display:block;font:700 16.5px/1.2 var(--font);color:var(--ink)}
+.st-lab small{display:block;margin-top:2px;font:600 13px/1.3 var(--font);color:var(--mute)}
+.st-lab em{flex:none;font:700 15px/1.2 var(--font);font-style:normal;color:var(--mute)}
+.st-txt{flex:1;min-width:0}
+.st-txt b{display:block;font:700 16.5px/1.2 var(--font);color:var(--ink)}
+.st-txt small{display:block;margin-top:2px;font:600 13px/1.3 var(--font);color:var(--mute)}
+.st-chev{flex:none;width:8px;height:8px;margin-right:4px;border-right:2.2px solid color-mix(in srgb,var(--ink) 30%,transparent);border-bottom:2.2px solid color-mix(in srgb,var(--ink) 30%,transparent);transform:rotate(-45deg)}
+.st-row.tap{transition:background .15s}
+.st-row.tap:active{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+
+.st-val{font:800 22px/1 var(--display);color:var(--deep);font-variant-numeric:tabular-nums;min-width:52px;text-align:right;display:inline-block}
+.st-step{flex:none;display:flex;align-items:center;height:34px;border-radius:17px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.st-step button{width:46px;height:34px;display:grid;place-items:center;color:var(--ink);border-radius:17px;transition:opacity .2s,background .15s}
+.st-step button:active{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.st-step button:disabled{opacity:.28;cursor:default}
+.st-step svg{width:15px;height:15px}
+.st-step i{width:1px;height:18px;background:color-mix(in srgb,var(--ink) 16%,transparent)}
+
+.st-switch{flex:none;position:relative;width:51px;height:31px;border-radius:16px;background:color-mix(in srgb,var(--ink) 14%,transparent);transition:background .25s}
+.st-switch[aria-checked="true"]{background:var(--deep)}
+.st-switch i{position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.14);transition:transform .45s cubic-bezier(.3,1.45,.45,1),width .22s cubic-bezier(.3,1.3,.5,1)}
+.st-switch[aria-checked="true"] i{transform:translateX(20px)}
+.st-switch:active i{width:33px}
+.st-switch[aria-checked="true"]:active i{transform:translateX(14px)}
+
+.st-seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:2px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7.5%,transparent)}
+.st-seg .st-thumb{position:absolute;left:2px;top:2px;bottom:2px;width:calc((100% - 4px) / var(--n,3));border-radius:999px;background:#fff;box-shadow:0 3px 8px color-mix(in srgb,var(--ink) 12%,transparent),0 0 0 .5px color-mix(in srgb,var(--ink) 6%,transparent);transform:translateX(calc(100% * var(--i,0)));transition:transform .5s cubic-bezier(.3,1.32,.45,1),scale .2s}
+.st-seg:active .st-thumb{scale:.96}
+.st-seg button{position:relative;z-index:1;min-height:38px;padding:5px 4px;border-radius:999px;font:700 14px/1.1 var(--font);color:color-mix(in srgb,var(--ink) 72%,transparent);transition:color .25s;display:grid;place-items:center;align-content:center}
+.st-seg button small{display:block;margin-top:2px;font:600 11.5px/1 var(--font);color:var(--mute)}
+.st-seg button[aria-checked="true"]{color:var(--deep);font-weight:800}
+.st-seg.tall button{min-height:48px}
+.st-hint{margin-top:9px;font:600 13px/1.35 var(--font);color:var(--mute)}
+.st-hint b{color:var(--ink);font-weight:800}
+
+.st-pal{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.st-pc{display:grid;justify-items:center;gap:7px;padding:0;border-radius:22px;font:700 13px/1.15 var(--font);color:var(--ink);text-align:center}
+.st-pc .st-tile{position:relative;width:100%;height:92px;border-radius:22px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--c) 14%,#fff),color-mix(in srgb,var(--c) 38%,#fff));box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--c) 40%,transparent),0 0 0 0 var(--c);transition:box-shadow .3s cubic-bezier(.3,1.4,.5,1),transform .3s cubic-bezier(.3,1.5,.5,1)}
+.st-pc .st-tile::before{content:"";position:absolute;left:14%;right:14%;bottom:-16px;height:34px;border-radius:50%;background:color-mix(in srgb,var(--c) 55%,#fff)}
+.st-pc img{position:absolute;left:50%;bottom:-6px;width:96px;height:96px;margin-left:-48px;-webkit-user-drag:none;pointer-events:none}
+.st-pc:active .st-tile{transform:scale(.95)}
+.st-pc[aria-checked="true"] .st-tile{box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--c) 40%,transparent),0 0 0 2.5px #fff,0 0 0 5px var(--c)}
+.st-pc .st-ok{position:absolute;right:7px;top:7px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18);transform:scale(0);transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.st-pc .st-ok svg{width:12px;height:12px}
+.st-pc[aria-checked="true"] .st-ok{transform:scale(1)}
+.st-pc[aria-checked="true"] span{font-weight:800}
+.st-pc:focus-visible{outline:none}
+.st-pc:focus-visible .st-tile{outline:2px solid var(--ink);outline-offset:6px}
+
+.st-ic{display:grid;justify-items:center;gap:6px;padding:11px 4px 9px;border-radius:16px;font:700 12.5px/1 var(--font);color:var(--ink);background:color-mix(in srgb,var(--soft) 60%,transparent);transition:background .25s,box-shadow .3s cubic-bezier(.3,1.4,.5,1),transform .25s cubic-bezier(.3,1.5,.5,1)}
+.st-ic:active{transform:scale(.95)}
+.st-ic span{display:flex;gap:7px;color:var(--deep)}
+.st-ic span svg{width:22px;height:22px}
+.st-ic[aria-checked="true"]{background:#fff;box-shadow:0 0 0 2px var(--deep),0 4px 12px color-mix(in srgb,var(--ink) 10%,transparent);font-weight:800}
+
+.st-more{position:relative;display:grid;grid-template-rows:0fr;transition:grid-template-rows .42s cubic-bezier(.3,1.1,.4,1)}
+.st-more.on{grid-template-rows:1fr}
+.st-more>div{overflow:hidden}
+.st-more p{padding:0 16px 0 56px;font:600 13.5px/1.35 var(--font);color:var(--mute)}
+.st-more .st-btns{display:flex;gap:8px;padding:11px 14px 14px 56px}
+.st-btns button{height:36px;padding:0 16px;border-radius:18px;font:800 14.5px/1 var(--font)}
+.st-btns .go{background:var(--deep);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--deep) 35%,transparent)}
+.st-btns .no{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
+.st-done{display:flex;align-items:center;gap:8px;padding:2px 16px 14px 56px;font:800 14px/1.2 var(--font);color:var(--deep)}
+.st-done svg{width:18px;height:18px}
+.st-foot{padding:22px 30px 0;text-align:center;font:600 12.5px/1.4 var(--font);color:var(--mute)}
+
+.st-fibermax{margin-top:26px;background:color-mix(in srgb,#fff 42%,transparent)}
+.st-fibermax .st-ico{background:linear-gradient(150deg,color-mix(in srgb,var(--mute) 62%,#fff),var(--mute))}
+.st-fibermax>.st-row b{font-size:15.5px}
+.st-fibermax>.st-row small{font-size:12.5px}
+.st-fibermax>.st-row .st-chev{transform:rotate(45deg);margin:-5px 6px 0 0;transition:transform .5s cubic-bezier(.3,1.5,.45,1),margin .3s}
+.st-fibermax>.st-row[aria-expanded="true"] .st-chev{transform:rotate(225deg);margin-top:5px}
+.st-opts{height:0;overflow:hidden}
+.st-opts>div>.st-stack:first-child::before{content:"";position:absolute;left:16px;right:0;top:0;height:.5px;background:color-mix(in srgb,var(--ink) 13%,transparent)}
+
+.st-aa{display:block;font-weight:700;font-size:20px;line-height:1;letter-spacing:0;font-synthesis:none;text-box:trim-both cap alphabetic}
+
+@media (prefers-reduced-motion:reduce){.st-sheet *{transition:none!important}}
+</style>
+
+<div class="st-dim" id="st-dim" aria-hidden="true"></div>
+<div class="st-sheet" id="st-sheet" role="dialog" aria-modal="true" aria-labelledby="st-title" tabindex="-1">
+  <div class="st-top" id="st-top">
+    <i class="st-handle" aria-hidden="true"></i>
+    <div class="st-hrow"><h2 id="st-title">Settings</h2>
+      <button type="button" class="st-x" id="st-x" aria-label="Close settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+  </div>
+  <div class="st-body" id="st-body">
+    <h3 class="st-h" id="st-h-plan">Your plan</h3>
+    <div class="st-g" role="group" aria-labelledby="st-h-plan">
+      <div class="st-row">
+        <span class="st-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".9" fill="currentColor"/></svg></span>
+        <div class="st-txt"><b id="st-goal-l">Daily goal</b><small>Usual advice: 30 g</small></div>
+        <output class="st-val" id="st-goal" aria-live="polite" for="st-goal-l">30 g</output>
+        <div class="st-step" role="group" aria-labelledby="st-goal-l">
+          <button type="button" id="st-down" aria-label="Lower daily goal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><i aria-hidden="true"></i><button type="button" id="st-up" aria-label="Raise daily goal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+        </div>
+      </div>
+      <div class="st-stack">
+        <div class="st-lab" style="justify-content:flex-start;gap:12px;align-items:center"><span class="st-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9M12 12c0-4.2 3-6.6 7.2-6.6 0 4.2-3 6.6-7.2 6.6zM12 14.5c0-3.4-2.4-5.4-5.8-5.4 0 3.4 2.4 5.4 5.8 5.4z"/></svg></span><b id="st-pace-l">New tweaks a week</b></div>
+        <div class="st-seg tall" id="st-pace"></div>
+        <p class="st-hint" id="st-pace-hint" aria-live="polite"></p>
+      </div>
+      <div class="st-row">
+        <span class="st-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 5.5h13a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-7l-4.5 3.5v-3.5H5.5A1.5 1.5 0 0 1 4 15V7a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M9 11h.01M12 11h.01M15 11h.01" stroke-width="2.8"/></svg></span>
+        <div class="st-txt"><b id="st-voice-l">Max talks back</b><small id="st-voice-s">Spoken replies when you ask</small></div>
+        <button type="button" class="st-switch" id="st-voice" role="switch" aria-checked="true" aria-labelledby="st-voice-l" aria-describedby="st-voice-s"><i aria-hidden="true"></i></button>
+      </div>
+    </div>
+
+    <h3 class="st-h" id="st-h-look">Look</h3>
+    <div class="st-g plain" role="group" aria-labelledby="st-h-look">
+      <div class="st-stack">
+        <div class="st-lab"><b id="st-pal-l">Theme</b><em id="st-pal-name"></em></div>
+        <div class="st-pal" id="st-pal"></div>
+      </div>
+    </div>
+
+    <h3 class="st-h" id="st-h-demo">Demo</h3>
+    <div class="st-g" role="group" aria-labelledby="st-h-demo">
+      <button type="button" class="st-row tap" id="st-replay">
+        <span class="st-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 3.8v3.6h3.6"/><path d="M10.4 9.4v5.2l4.2-2.6z" fill="currentColor"/></svg></span>
+        <span class="st-txt"><b>Replay onboarding</b><small>Meet Max again</small></span><i class="st-chev" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="st-row tap" id="st-jump">
+        <span class="st-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18l5-5 3.5 3.5L20 9"/><path d="M15 9h5v5"/></svg></span>
+        <span class="st-txt"><b>Jump to goal reached</b><small>Skip ahead to when your usual day hits your goal</small></span><i class="st-chev" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="st-row tap" id="st-reset" aria-expanded="false" aria-controls="st-confirm">
+        <span class="st-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 18.5h17M7 18.5a5 5 0 0 1 10 0M12 6v3M5.7 9.7l1.9 1.9M18.3 9.7l-1.9 1.9"/></svg></span>
+        <span class="st-txt"><b>Reset today’s demo data</b><small>Start today from just the toast</small></span>
+      </button>
+      <div class="st-more" id="st-confirm"><div>
+        <div id="st-ask"><p>This clears what you logged today. Your plan stays as it is.</p>
+          <div class="st-btns"><button type="button" class="go" id="st-go">Reset today</button><button type="button" class="no" id="st-no">Keep it</button></div></div>
+        <p class="st-done" id="st-done" hidden aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Done. Today is fresh.</p>
+      </div></div>
+    </div>
+
+    <p class="st-foot">Fibre figures are estimates. Not medical advice.</p>
+
+    <div class="st-g plain st-fibermax" id="st-fibermax">
+      <button type="button" class="st-row tap" id="st-opt" aria-expanded="false" aria-controls="st-opts">
+        <span class="st-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></span>
+        <span class="st-txt"><b id="st-opt-l">Prototype options</b><small id="st-opt-s">Design alternatives for this prototype, not part of the app</small></span><i class="st-chev" aria-hidden="true"></i>
+      </button>
+      <div class="st-opts" id="st-opts" role="group" aria-labelledby="st-opt-l"><div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const sec = $('settings'), sheetE = $('st-sheet'), dimE = $('st-dim'), top = $('st-top'), bodyE = $('st-body');
+  const H = 774, OUT = H + 30;
+  const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+  const pop = (node, k = 1.08) => { if (!still) node.animate([{ transform: 'scale(1)' }, { transform: `scale(${k})`, offset: .35 }, { transform: 'scale(1)' }], { duration: 380, easing: 'cubic-bezier(.3,1.4,.5,1)' }); };
+  const profile = key => bus.emit('profile', { key, value: PLAN.profile[key], profile: PLAN.profile });
+
+  const groups = [];
+  function radios(box, labelId, items, cur, pick, seg) {
+    box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-labelledby', labelId);
+    let thumb = null;
+    if (seg) { thumb = el('i', 'st-thumb'); thumb.setAttribute('aria-hidden', 'true'); box.style.setProperty('--n', items.length); box.append(thumb); }
+    const btns = items.map((it, i) => { const b = it.node || el('button', '', it.label); b.type = 'button'; b.setAttribute('role', 'radio');
+      if (it.aria) b.setAttribute('aria-label', it.aria); if (it.style) b.style.cssText = it.style;
+      b.addEventListener('click', () => { if (cur() !== i) { pick(i); g.sync(); } }); box.append(b); return b; });
+    box.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key] ?? (e.key === 'Home' ? -99 : e.key === 'End' ? 99 : 0); if (!d) return;
+      e.preventDefault(); const i = clamp(Math.abs(d) > 1 ? (d < 0 ? 0 : btns.length - 1) : (cur() + d + btns.length) % btns.length, 0, btns.length - 1); if (i !== cur()) pick(i); g.sync(); btns[i].focus(); });
+    const g = { sync() { const c = cur(); btns.forEach((b, i) => { b.setAttribute('aria-checked', i === c); b.tabIndex = i === c ? 0 : -1; }); if (thumb) box.style.setProperty('--i', Math.max(0, c)); }, btns };
+    groups.push(g); g.sync(); return g;
+  }
+
+  const goalO = $('st-goal'), up = $('st-up'), down = $('st-down');
+  function goalUI() { const g = PLAN.profile.goal; goalO.textContent = g + ' g'; up.disabled = g >= 40; down.disabled = g <= 25; paceHint(); }
+  function step(d) { const g = clamp(PLAN.profile.goal + d, 25, 40); if (g === PLAN.profile.goal) return; PLAN.profile.goal = g; goalUI(); pop(goalO, 1.18); profile('goal'); }
+  up.addEventListener('click', () => step(1)); down.addEventListener('click', () => step(-1));
+
+  function paceHint() { const p = PLAN.profile, gap = p.goal - usualG(), w = Math.max(1, Math.ceil(gap / (p.pace * 5)));
+    $('st-pace-hint').innerHTML = gap <= 0 ? `Your usual day already reaches ${p.goal} g. New tweaks are for variety now.` : `Your usual day is about ${usualG()} g. At this pace, roughly <b>${w} week${w > 1 ? 's' : ''}</b> to ${p.goal} g, if each tweak sticks.`; }
+  const PACE = [['Gentle', 1], ['Steady', 2], ['Keen', 3]];
+  radios($('st-pace'), 'st-pace-l', PACE.map(([n, k]) => { const b = el('button'); b.append(n, el('small', '', k + ' a week')); return { node: b, aria: `${n}, ${k} a week` }; }),
+    () => PLAN.profile.pace - 1, i => { PLAN.profile.pace = i + 1; paceHint(); profile('pace'); }, true);
+  const voice = $('st-voice');
+  voice.addEventListener('click', () => { PLAN.profile.voice = !PLAN.profile.voice; voiceUI(); profile('voice'); });
+  function voiceUI() { voice.setAttribute('aria-checked', !!PLAN.profile.voice); $('st-voice-s').textContent = PLAN.profile.voice ? 'Spoken replies when you ask' : 'Replies in text only'; }
+
+  const palG = radios($('st-pal'), 'st-pal-l', PALETTES.map(P => {
+    const b = el('button', 'st-pc'), tile = el('span', 'st-tile'), im = el('img'), ok = el('span', 'st-ok');
+    b.style.setProperty('--c', P.fur); im.src = ART.frames.idle || ''; im.alt = ''; im.draggable = false;
+    im.style.filter = `hue-rotate(${P.rot}deg) saturate(1.04) brightness(${P.bri})`; ok.innerHTML = CHECK;
+    tile.append(im, ok); b.append(tile, el('span', '', P.name)); return { node: b, aria: P.name };
+  }), () => theme, i => { setPalette(i); const b = palG.btns[i]; pop(b.querySelector('.st-tile'), 1.05);
+    if (!still) b.querySelector('img').animate([{ transform: 'translateY(0) scale(1,1)' }, { transform: 'translateY(2px) scale(1.08,.9)', offset: .15 }, { transform: 'translateY(-14px) scale(.96,1.05)', offset: .45 }, { transform: 'translateY(0) scale(1.06,.93)', offset: .8 }, { transform: 'translateY(0) scale(1,1)' }], { duration: 560, easing: 'ease-out' });
+    kick(-1.2); });
+  const palName = () => { $('st-pal-name').textContent = (PALETTES[theme] || {}).name || ''; };
+
+  function refresh() { goalUI(); voiceUI(); palName(); groups.forEach(g => g.sync()); }
+  bus.on('theme', () => { palName(); palG.sync(); });
+  document.addEventListener('click', e => { if (e.target.closest('.brief .vary')) refresh(); });
+  addEventListener('hashchange', () => setTimeout(refresh, 0));
+
+  const optB = $('st-opt'), optBox = $('st-opts'), optIn = optBox.firstElementChild;
+  let optRaf = 0;
+  function optUI(on, anim) {
+    cancelAnimationFrame(optRaf); optRaf = 0;
+    optB.setAttribute('aria-expanded', on); optBox.inert = !on;
+    const T = on ? optIn.offsetHeight : 0;
+    if (!anim || still) { optBox.style.height = on ? 'auto' : '0px'; if (on && anim) optB.scrollIntoView({ block: 'start' }); return; }
+    let h = optBox.offsetHeight, v = 0, lt = performance.now();
+    const s0 = bodyE.scrollTop, bt = bodyE.getBoundingClientRect().top, k = scale();
+    const rowTop = s0 + (optB.getBoundingClientRect().top - bt) / k, rowH = optB.offsetHeight;
+
+    const seen = Math.min(bodyE.clientHeight, 844 - local(bodyE).y);
+    const s1 = on ? Math.max(s0, Math.min(rowTop - 14, rowTop + rowH + T + 24 - seen)) : s0;
+    const K = on ? 230 : 320, C = on ? 23 : 36;
+    (function step(now) {
+      const dt = Math.min(.034, (now - lt) / 1000 || .016); lt = now;
+      v += (-(h - T) * K - v * C) * dt; h = Math.max(0, h + v * dt);
+      optBox.style.height = h.toFixed(1) + 'px';
+      if (on) bodyE.scrollTop = s0 + (s1 - s0) * clamp(T ? h / T : 1);
+      if (Math.abs(h - T) < .4 && Math.abs(v) < 4) { optBox.style.height = on ? 'auto' : '0px'; optRaf = 0; return; }
+      optRaf = requestAnimationFrame(step);
+    })(lt);
+  }
+  optUI(false);
+  optB.addEventListener('click', () => optUI(optB.getAttribute('aria-expanded') !== 'true', true));
+
+  const conf = $('st-confirm'), rb = $('st-reset');
+  function confirmUI(on) { conf.classList.toggle('on', on); rb.setAttribute('aria-expanded', on); conf.inert = !on; if (on) { $('st-ask').hidden = false; $('st-done').hidden = true; } }
+  confirmUI(false);
+  rb.addEventListener('click', () => { confirmUI(!conf.classList.contains('on')); if (conf.classList.contains('on')) setTimeout(() => $('st-go').focus({ preventScroll: true }), still ? 0 : 200); });
+  $('st-no').addEventListener('click', () => { confirmUI(false); rb.focus(); });
+  $('st-go').addEventListener('click', () => { reset(); $('st-ask').hidden = true; $('st-done').hidden = false; kick(-1.6);
+    setTimeout(() => { if (!$('st-done').hidden) { const f = conf.contains(document.activeElement); confirmUI(false); if (f) rb.focus(); } }, 1800); });
+
+  let jumpSnap = null; const jb = $('st-jump');
+  function jumpUI() { jb.querySelector('b').textContent = jumpSnap ? 'Back to week 3' : 'Jump to goal reached'; jb.querySelector('small').textContent = jumpSnap ? 'Undo the jump' : 'Skip ahead to when your usual day hits your goal'; }
+  jb.addEventListener('click', async () => {
+    if (!jumpSnap) {
+      jumpSnap = { habits: PLAN.habits.slice(), tweaks: PLAN.tweaks.map(t => Object.assign({}, t, { days: (t.days || []).slice() })), week: PLAN.profile.week };
+      let wk = PLAN.profile.week; const have = new Set(PLAN.habits.map(h => h.id));
+      for (const id of ['pear', 'rye', 'kiwi', 'chia', 'berries', 'hummus', 'lentils']) { if (goalMet()) break; if (have.has(id)) continue; PLAN.habits.push(mkTweak(id, 'habit', [1, 1, 1, 1, 1, 0, 0], { since: wk++ })); }
+      PLAN.tweaks.splice(0, PLAN.tweaks.length); PLAN.profile.week = wk; jumpUI(); await close();
+      if (tab !== 'plan') { setTab('plan'); await wait(still ? 0 : 420); } window.planUI && (planUI.setSeg('progress', { instant: true }), planUI.render(), planUI.tellGoal());
+    } else {
+      PLAN.habits.splice(0, PLAN.habits.length, ...jumpSnap.habits); PLAN.tweaks.splice(0, PLAN.tweaks.length, ...jumpSnap.tweaks); PLAN.profile.week = jumpSnap.week; jumpSnap = null; jumpUI(); await close(); window.planUI && planUI.render();
+    }
+    goalUI();
+  });
+  $('st-replay').addEventListener('click', async () => { await close(); if (tab !== 'today') { setTab('today'); await wait(still ? 0 : 360); } window.onboarding && window.onboarding.start(); });
+
+  let Y = OUT, Yt = OUT, Yv = 0, raf = 0, lt = 0, isOpen = false, done = null, drag = null, behind = [], back = null;
+  const apply = () => { sheetE.style.transform = `translateY(${Y.toFixed(1)}px)`; dimE.style.opacity = clamp(1 - Y / H).toFixed(3); };
+  function run(now) {
+    const dt = Math.min(.034, (now - lt) / 1000 || .016); lt = now;
+    if (!drag || !drag.on) { const k = isOpen ? 240 : 300, c = isOpen ? 27 : 33; Yv += (-(Y - Yt) * k - Yv * c) * dt; Y += Yv * dt; }
+    if (!isOpen && Y >= H - 4) return finish();
+    if (!drag && Math.abs(Y - Yt) < .3 && Math.abs(Yv) < 2) { Y = Yt; Yv = 0; apply(); raf = 0; return; }
+    apply(); raf = requestAnimationFrame(run);
+  }
+  const go = () => { if (still) { Y = Yt; Yv = 0; if (!isOpen) return finish(); apply(); return; } if (!raf) { lt = performance.now(); raf = requestAnimationFrame(run); } };
+  function finish() { cancelAnimationFrame(raf); raf = 0; Y = OUT; apply(); sec.hidden = true; behind.forEach(([n, v]) => { n.inert = v; }); behind = [];
+    if (back && back.isConnected && !back.closest('[inert]')) back.focus({ preventScroll: true }); const d = done; done = null; d && d(); }
+  function open() {
+    if (isOpen) return; isOpen = true; back = document.activeElement; refresh(); confirmUI(false); optUI(false);
+    if (!behind.length) behind = ['todayv', 'plan', 'tabbar', 'gear'].map(id => [$(id), $(id).inert]); behind.forEach(([n]) => { n.inert = true; });
+    sec.hidden = false; bodyE.scrollTop = 0; top.classList.remove('lined');
+    if (raf === 0 && Y >= H - 4) { Y = OUT; Yv = 0; } Yt = 0; apply(); go();
+    requestAnimationFrame(() => $('st-x').focus({ preventScroll: true }));
+  }
+  function close(v = 0) {
+    if (!isOpen) return Promise.resolve(); isOpen = false; Yt = OUT + 40; Yv = Math.max(Yv, v);
+    const p = new Promise(r => { done = r; }); go(); return p;
+  }
+  $('st-x').addEventListener('click', () => close());
+  dimE.addEventListener('click', () => close());
+  sec.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+    if (e.key !== 'Tab') return;
+    const f = [...sheetE.querySelectorAll('button:not(:disabled)')].filter(b => b.tabIndex >= 0 && !b.closest('[inert],[hidden]') && b.offsetParent);
+    if (!f.length) return; const a = f[0], z = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === a || document.activeElement === sheetE)) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+  });
+  bodyE.addEventListener('scroll', () => top.classList.toggle('lined', bodyE.scrollTop > 2), { passive: true });
+
+  sheetE.addEventListener('pointerdown', e => {
+    if (!isOpen || e.button || drag) return; const inBody = !!e.target.closest('.st-body'); if (inBody && bodyE.scrollTop > 0) return;
+    drag = { id: e.pointerId, y: e.clientY, Y0: Y, on: 0, inBody, last: e.clientY, lt: e.timeStamp, v: 0 };
+  });
+  sheetE.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return; if (e.pointerType === 'mouse' && !e.buttons) return drop(e);
+    const k = scale(), dy = (e.clientY - drag.y) / k, dtm = Math.max(1, e.timeStamp - drag.lt);
+    drag.v = lerp(drag.v, (e.clientY - drag.last) / k / dtm * 1000, .5); drag.last = e.clientY; drag.lt = e.timeStamp;
+    if (!drag.on) { if (Math.abs(dy) < 6) return; if (drag.inBody && dy < 0) { drag = null; return; } drag.on = 1; drag.y = e.clientY; drag.Y0 = Y; try { sheetE.setPointerCapture(e.pointerId); } catch (_) {} if (!raf) go(); return; }
+    let y = drag.Y0 + (e.clientY - drag.y) / k; if (y < 0) y = -18 * (1 - Math.exp(y / 60)); Y = y; Yv = 0; apply();
+  });
+  function drop(e) {
+    if (!drag || (e && e.pointerId !== undefined && e.pointerId !== drag.id)) return; const d = drag; drag = null; if (!d.on) return;
+    const eat = ev => { ev.stopPropagation(); ev.preventDefault(); }; sheetE.addEventListener('click', eat, true); setTimeout(() => sheetE.removeEventListener('click', eat, true), 0);
+    if (d.v > 650 || (Y > 180 && d.v > -300)) close(clamp(d.v, 0, 3200)); else { Yt = 0; Yv = clamp(d.v, -2000, 2000); go(); }
+  }
+  sheetE.addEventListener('pointerup', drop); sheetE.addEventListener('pointercancel', drop); sheetE.addEventListener('lostpointercapture', e => { if (drag && drag.on) drop(e); });
+  bodyE.addEventListener('touchmove', e => { if (drag && e.cancelable && (drag.on || (bodyE.scrollTop <= 0 && e.touches[0].clientY > drag.y))) e.preventDefault(); }, { passive: false });
+
+  window.settings = { open, close: () => close(), isOpen: () => isOpen };
+  Object.assign(window.fibermax, { settings: window.settings });
+})();
+</script>

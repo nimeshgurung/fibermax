@@ -1,0 +1,590 @@
+<style>
+
+.plan .phead{height:152px;padding:0}
+.plan .pscroll{padding-top:142px}
+.pn-bar.glass{position:absolute;left:0;right:0;top:0;height:152px;border-radius:0;opacity:0;box-shadow:0 .5px 0 color-mix(in srgb,var(--ink) 12%,transparent)}
+.pn-large{position:absolute;left:22px;right:80px;top:58px;transform-origin:0 50%;will-change:transform,opacity}
+.plan .pn-large h1{font:800 36px/1 var(--display);letter-spacing:-.02em}
+.plan .pn-large p{display:none}
+.pn-mini{position:absolute;left:0;right:0;top:64px;text-align:center;font:700 17px/24px var(--display);opacity:0}
+
+.pn{--num:color-mix(in srgb,var(--deep) 62%,var(--ink));padding:14px 16px 24px}
+
+.pn-seg{position:absolute;left:16px;right:16px;top:104px;height:36px;display:grid;grid-template-columns:repeat(2,1fr);padding:3px;border-radius:18px;background:color-mix(in srgb,var(--ink) 7%,transparent);pointer-events:auto}
+.pn-seg i{position:absolute;left:3px;top:3px;width:calc((100% - 6px)/2);height:30px;border-radius:15px;background:#fff;box-shadow:0 2px 8px color-mix(in srgb,var(--ink) 12%,transparent),0 .5px 1px color-mix(in srgb,var(--ink) 10%,transparent);transform:translateX(calc(var(--i,0)*100%));transition:transform .42s cubic-bezier(.32,.72,0,1)}
+.pn-seg button{position:relative;font:700 14px/1 var(--font);color:var(--mute);transition:color .25s}
+.pn-seg button[aria-selected="true"]{color:var(--ink)}
+.pn-seg button:focus-visible{outline:2px solid var(--deep);outline-offset:-2px;border-radius:15px}
+
+.pn-trk{position:relative;margin:18px 0 26px}
+.pn-trk:not(.on) .gf{--sqf:color-mix(in srgb,var(--deep) 38%,#fff)!important}
+.pn-trk span{position:absolute;top:30px;transform:translateX(-50%);font:700 11px/1 var(--font);color:var(--mute)}
+.pn-trk span:last-of-type{transform:translateX(-100%)}
+.pn-next{display:inline-flex;align-items:center;gap:4px;margin-top:9px;padding:8px 12px 8px 14px;border-radius:999px;background:var(--deep);color:#fff;font:800 13px/1 var(--font);pointer-events:auto;box-shadow:0 4px 12px color-mix(in srgb,var(--deep) 30%,transparent)}
+.pn-next svg{width:13px;height:13px}
+.pn-next:active{scale:.96}
+.pn-var{margin-top:18px}
+.pn-wk{margin:0 0 10px;font:700 13px/1 var(--font);color:var(--mute)}
+.pn-proj{margin:0 0 16px;font:700 15px/1.3 var(--font);color:var(--ink)}
+.pn-proj em{font:800 17px/1 var(--display);font-style:normal;color:var(--num);display:inline-block;font-variant-numeric:tabular-nums}
+.pn-proj output{font:inherit}
+
+.pn-fw{position:relative;display:grid;place-items:center}
+.pn-fc{position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:50%;background:var(--fc);box-shadow:0 0 0 2.5px #fff,0 2px 5px color-mix(in srgb,var(--ink) 22%,transparent)}
+.pn-fc::after{content:"";position:absolute;left:3.5px;top:3px;width:5px;height:4px;border-radius:50%;background:rgba(255,255,255,.45)}
+.pn-tile .pn-fc{right:-5px;bottom:-5px;width:15px;height:15px}
+.pn-t-habit .pn-fc{right:-8px;bottom:-8px}
+
+.pn-yay,.pn-lab .pn-yay{display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:5px 9px 5px 6px;border-radius:999px;background:color-mix(in srgb,var(--brand) 20%,#fff);color:var(--num);font:800 11.5px/1 var(--font);white-space:nowrap;vertical-align:1px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brand) 30%,transparent)}
+.pn-yay svg{width:13px;height:13px;flex:none;color:#EDB82E;filter:drop-shadow(0 1px 1px rgba(150,100,0,.25))}
+.pn-proj .pn-yay{margin:0 0 0 4px}
+.pn-tot{position:absolute;z-index:2;right:14px;padding:7px 12px;border-radius:999px;background:#fff;font:700 13px/1 var(--font);color:var(--ink);white-space:nowrap;pointer-events:none;box-shadow:0 6px 18px color-mix(in srgb,var(--ink) 16%,transparent),0 0 0 .5px color-mix(in srgb,var(--ink) 8%,transparent)}
+.pn-tot em{font:800 15px/1 var(--display);font-style:normal;color:var(--num)}
+.pn-card{position:relative;background:#fff;border-radius:32px;box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 5%,transparent),0 16px 36px color-mix(in srgb,var(--deep) 11%,transparent)}
+
+.pn-usual{padding:24px 20px 14px}
+.pn-board{position:relative;width:318px}
+.pn-road{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.pn-road path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.pn-bed{stroke:var(--soft);stroke-width:18}
+.pn-done{stroke:url(#pnroadg);stroke-width:18}
+.pn-mark{stroke:#fff;stroke-width:3;stroke-dasharray:.1 10;opacity:.95}
+.pn-rg0{stop-color:var(--brand)}.pn-rg1{stop-color:var(--deep)}
+.pn-tile{position:absolute;left:0;top:0;display:grid;place-items:center;border-radius:50%;translate:-50% -50%}
+.pn-tile canvas{width:34px;height:34px;display:block}
+.pn-t-start{width:46px;height:46px;background:#fff;box-shadow:inset 0 0 0 3px var(--soft);font:800 15px/1 var(--display);color:var(--mute)}
+.pn-t-habit{width:56px;height:56px;background:color-mix(in srgb,var(--c) 12%,#fff);box-shadow:0 0 0 3.5px var(--c),0 0 0 7px #fff,0 8px 18px color-mix(in srgb,var(--c) 32%,transparent)}
+.pn-t-ghost{width:52px;height:52px;background:#fff;border:2.5px dashed color-mix(in srgb,var(--deep) 45%,transparent)}
+.pn-t-ghost canvas{opacity:.5;filter:saturate(.6)}
+.pn-t-goal{width:70px;height:70px;background:linear-gradient(140deg,var(--brand),var(--deep));color:#fff;font:800 24px/1 var(--display);letter-spacing:-.02em;box-shadow:0 12px 26px color-mix(in srgb,var(--deep) 38%,transparent),0 0 0 7px color-mix(in srgb,var(--brand) 22%,#fff)}
+.pn-gn{display:flex;align-items:baseline}
+.pn-t-goal small{font-size:13px;margin-left:1px}
+.pn-t-goal svg{position:absolute;left:44px;top:-22px;width:30px;height:34px;overflow:visible}
+.pn-t-goal::after{content:"";position:absolute;inset:-7px;border-radius:50%;box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 50%,transparent);animation:pnhalo 2.6s ease-out infinite}
+@keyframes pnhalo{0%{transform:scale(1);opacity:.9}70%,100%{transform:scale(1.32);opacity:0}}
+.pn-lab{position:absolute;left:146px;right:0;top:0;translate:0 -50%}
+.pn-lab b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:800 15px/1.2 var(--font)}
+.pn-lab span{display:block;margin-top:3px;font:600 13px/1.3 var(--font);color:var(--mute)}
+.pn-lab em{font-style:normal;font-weight:800;color:var(--num)}
+.pn-lab .pn-yay{display:flex;width:max-content}
+.pn-lab.ghost b{color:color-mix(in srgb,var(--ink) 55%,transparent)}
+.pn-lab.goal b{font:700 19px/1.1 var(--display)}
+.pn-ped{position:absolute;left:0;top:0;width:88px;height:26px;translate:-50% -50%;border-radius:50%;background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 70%,#fff),var(--brand));box-shadow:0 7px 0 var(--deep),0 14px 18px color-mix(in srgb,var(--deep) 35%,transparent)}
+.pn-fib{position:absolute;left:0;top:0;width:112px;height:112px;translate:-50% -93%;pointer-events:none}
+.pn-fib i{position:absolute;inset:0;transform-origin:50% 94%;animation:pnbob 2.4s ease-in-out infinite}
+.pn-fib img{width:100%;height:100%;display:block;filter:hue-rotate(var(--fur,0deg)) saturate(var(--fs)) brightness(var(--furb,1));-webkit-user-drag:none}
+@keyframes pnbob{0%,100%{transform:scale(1,1)}50%{transform:scale(.985,1.025)}}
+.pn-you{position:absolute;left:146px;right:0;top:0;translate:0 -50%}
+.pn-num{display:flex;align-items:baseline;gap:3px;color:var(--num)}
+.pn-num output{font:900 66px/.86 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.pn-num span{font:800 24px/1 var(--display)}
+.pn-you b{display:block;margin-top:8px;font:800 15px/1.2 var(--font)}
+.pn-you p{margin-top:3px;font:600 13px/1.3 var(--font);color:var(--mute)}
+.pn-foot{margin:6px 0 0;padding-top:14px;border-top:1.5px solid var(--tint);font:600 12.5px/1.35 var(--font);color:var(--mute)}
+
+.pn-tws{display:grid;gap:14px}
+.pn-tw{padding:18px 18px 18px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 10%,#fff),#fff 62%);transform-origin:50% 50%}
+.pn-twh{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:13px;align-items:center}
+.pn-gt{width:52px;height:52px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,#fff)}
+.pn-gt canvas{width:38px;height:38px;display:block}
+.pn-twt{font:700 19px/1.15 var(--display);letter-spacing:-.01em}
+.pn-g{align-self:start;margin-top:3px;padding:7px 11px;border-radius:999px;background:var(--c);color:#fff;font:800 15px/1 var(--display);white-space:nowrap}
+.pn-why{margin-top:12px;font:600 14px/1.4 var(--font);color:var(--mute)}
+.pn-days{position:relative;display:flex;justify-content:space-between;margin-top:18px;padding:0 2px}
+.pn-day{position:relative;width:36px;display:grid;justify-items:center;gap:5px;font:800 10.5px/1 var(--font);color:var(--ink)}
+.pn-day b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:800 12.5px/1 var(--font);color:var(--mute);background:var(--tint);transition:background .2s,color .2s}
+.pn-day.done b{background:var(--c);color:#fff}
+.pn-day.later b{background:none;box-shadow:inset 0 0 0 1.5px var(--soft);opacity:.6}
+.pn-day.today b{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 45%,transparent),0 0 0 2.5px #fff,0 0 0 5px var(--ink)}
+.pn-day.today.done b{background:var(--c);color:#fff;box-shadow:0 0 0 2.5px #fff,0 0 0 5px var(--ink)}
+.pn-day small{font:inherit;height:10px}
+button.pn-day{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.pn-day:active b{transform:scale(.9)}
+.pn-left{margin-top:16px;font:700 14px/1.3 var(--font)}
+.pn-left em{font-style:normal;color:var(--num);font-weight:800}
+.pn-spark{position:absolute;left:0;top:0;width:7px;height:7px;margin:-3.5px;border-radius:50%;pointer-events:none}
+.pn-plus{position:absolute;left:0;top:0;translate:-50% 0;font:900 15px/1 var(--display);color:var(--c);white-space:nowrap;pointer-events:none;text-shadow:0 1px 0 #fff,0 0 8px #fff}
+.pn-tw.locked{background:linear-gradient(150deg,var(--c),color-mix(in srgb,var(--c) 72%,#000));color:#fff}
+.pn-tw.locked .pn-gt{background:rgba(255,255,255,.92)}
+.pn-tw.locked .pn-why{color:rgba(255,255,255,.88)}
+.pn-tw.locked .pn-g{background:#fff;color:var(--c)}
+.pn-tw.locked .pn-day b{background:rgba(255,255,255,.22);color:#fff;box-shadow:none;opacity:1}
+.pn-tw.locked .pn-day.done b{background:#fff;color:var(--c)}
+.pn-tw.locked .pn-day{color:#fff}
+.pn-badge{display:inline-flex;align-items:center;gap:5px;margin-bottom:6px;padding:5px 9px 5px 7px;border-radius:999px;background:rgba(255,255,255,.22);font:800 11.5px/1 var(--font);letter-spacing:.01em}
+.pn-badge svg{width:12px;height:12px}
+.pn-none{padding:22px;border:2px dashed color-mix(in srgb,var(--deep) 28%,transparent);border-radius:32px;font:600 14px/1.4 var(--font);color:var(--mute);text-align:center}
+.pn-none b{display:block;font:700 18px/1.2 var(--display);color:var(--ink);margin-bottom:4px}
+
+.pn-fly{position:absolute;z-index:45;left:0;top:0;overflow:hidden;border-radius:32px;background:#fff;pointer-events:none;will-change:transform,width,height;box-shadow:0 22px 50px color-mix(in srgb,var(--ink) 22%,transparent)}
+.pn-fly .pn-tw{position:absolute;left:0;top:0;width:358px;background:none;box-shadow:none;border-radius:0}
+
+.pn-var{padding:22px 20px 20px}
+.pn-vhead{display:flex;align-items:center;gap:14px}
+.pn-vhead output{font:900 54px/.9 var(--display);letter-spacing:-.04em;color:var(--num);font-variant-numeric:tabular-nums;flex:none;padding-right:.06em}
+.pn-vhead b{display:block;font:800 16px/1.2 var(--font)}
+.pn-vhead span{display:block;margin-top:2px;font:600 13px/1.35 var(--font);color:var(--mute)}
+.pn-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 6px;margin:20px -4px 0}
+.pn-sp{position:relative;min-width:0;display:grid;justify-items:center;gap:8px;text-align:center;font:700 12px/1.2 var(--font);color:var(--ink)}
+.pn-sp i{width:62px;height:62px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,#fff)}
+.pn-sp canvas{width:42px;height:42px;display:block}
+.pn-sp.new i{background:color-mix(in srgb,var(--c) 30%,#fff)}
+.pn-sp.new::before{content:"New";position:absolute;z-index:1;right:2px;top:-6px;padding:4px 7px;border-radius:999px;background:var(--deep);color:#fff;font:800 10px/1 var(--font);box-shadow:0 0 0 2px #fff}
+.pn-spb{display:grid;justify-items:center;gap:8px;width:100%;min-width:0;border-radius:18px;text-align:center}
+.pn-spb>span:last-child{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;transition:color .2s}
+.pn-spb i{transition:transform .25s cubic-bezier(.3,1.5,.5,1),background .25s}
+.pn-spb:active i{transform:scale(.92)}
+.pn-spb[aria-expanded="true"] i{background:color-mix(in srgb,var(--c) 34%,#fff)}
+.pn-spb[aria-expanded="true"]>span:last-child{color:var(--num)}
+.pn-vtip{margin-top:14px;text-align:center;font:600 12.5px/1.3 var(--font);color:var(--mute)}
+
+.pn-pop{--pb:color-mix(in srgb,var(--c) 11%,#fff);position:absolute;z-index:6;left:12px;right:12px;padding:15px 18px 14px;border-radius:24px;background:var(--pb);box-shadow:0 20px 44px color-mix(in srgb,var(--ink) 20%,transparent),0 2px 6px color-mix(in srgb,var(--ink) 8%,transparent),0 0 0 .5px color-mix(in srgb,var(--ink) 7%,transparent);transform-origin:var(--ax) calc(100% + 8px)}
+.pn-pop.below{transform-origin:var(--ax) -8px}
+.pn-pop::after{content:"";position:absolute;left:var(--ax);bottom:-6px;width:16px;height:16px;margin-left:-8px;border-radius:0 0 4px 0;background:var(--pb);transform:rotate(45deg);box-shadow:3px 3px 6px color-mix(in srgb,var(--ink) 6%,transparent)}
+.pn-pop.below::after{bottom:auto;top:-6px;border-radius:4px 0 0 0;box-shadow:-1px -1px 0 color-mix(in srgb,var(--ink) 5%,transparent)}
+.pn-pop:focus{outline:none}
+.pn-pop:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.pn-poph{display:flex;align-items:center;gap:7px;font:800 13px/1 var(--font);color:var(--num)}
+.pn-poph .pn-dot{width:9px;height:9px;border-radius:50%;background:var(--fc);flex:none}
+.pn-poph small{margin-left:auto;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.75);font:800 10.5px/1 var(--font);color:color-mix(in srgb,var(--ink) 66%,#fff);white-space:nowrap}
+.pn-popf{margin-top:9px;font:800 15.5px/1.3 var(--font);color:var(--ink);text-wrap:pretty}
+.pn-pope{margin-top:5px;font:600 14px/1.4 var(--font);color:color-mix(in srgb,var(--ink) 78%,transparent);text-wrap:pretty}
+.pn-pop em{font-style:italic;font-weight:700}
+.pn-popb{margin-top:11px;padding-top:10px;border-top:1.5px solid color-mix(in srgb,var(--c) 16%,transparent);font:600 12.5px/1.4 var(--font);color:color-mix(in srgb,var(--ink) 66%,var(--pb));text-wrap:pretty}
+.pn-popb em{font-weight:600}
+.pn-cols{display:flex;justify-content:space-between;margin-top:24px;padding-top:20px;border-top:1.5px solid var(--tint)}
+.pn-col{display:grid;justify-items:center;gap:7px;font:700 11px/1 var(--font);color:var(--mute);width:46px}
+.pn-col i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:2px dashed color-mix(in srgb,var(--h) 60%,transparent)}
+.pn-col.on i{border:0;background:var(--h);box-shadow:0 5px 12px color-mix(in srgb,var(--h) 35%,transparent)}
+.pn-col.on{color:var(--ink)}
+.pn-col svg{width:18px;height:18px;color:#fff}
+.pn-miss{margin-top:18px;font:700 14.5px/1.35 var(--font)}
+.pn-miss span{display:block;margin-top:2px;font-weight:600;font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){.pn-fib i,.pn-t-goal::after{animation:none}}
+</style>
+
+<div class="pn" id="pn">
+  <div class="pn-pane" id="pnp-progress" role="tabpanel" aria-labelledby="pns-progress">
+    <section class="pn-card pn-usual" aria-label="Your usual day"><div class="pn-board" id="pnBoard"></div><p class="pn-foot">Each tweak you keep for five days becomes a habit and adds a rung. Figures are estimates.</p></section>
+  </div>
+  <div class="pn-pane" id="pnp-week" role="tabpanel" aria-labelledby="pns-week" hidden>
+    <div id="pnTwH"><p class="pn-wk" id="pnWk"></p><p class="pn-proj" id="pnProj" aria-live="polite" hidden></p></div>
+    <div class="pn-tws" id="pnTws"></div>
+    <section class="pn-card pn-var" id="pnVar" aria-label="Variety this week"></section>
+  </div>
+</div>
+
+<script>
+(() => {
+  const PV = $('plan'), SC = $('pscroll'), HD = PV.querySelector('.phead'), NS_ = 'http://www.w3.org/2000/svg';
+  const W = 318, LAB = 146, SQ52 = `path("${squircle(52, 52, 16)}")`, SQ62 = `path("${squircle(62, 62, 19)}")`;
+  const DN = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const eio = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2, eout = t => 1 - (1 - t) ** 3;
+  const vis = () => tab === 'plan' && !PV.hidden;
+  const orList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' or ' + a[a.length - 1];
+  const doneN = t => (t.days || []).filter(Boolean).length;
+  const anim = (node, kf, o) => node && !still ? node.animate(kf, o) : null;
+  const svg = (s) => { const t = document.createElement('template'); t.innerHTML = s.trim(); return t.content.firstElementChild; };
+
+  const fx = { dot: new Set(), card: new Set(), rung: new Set() }, landing = new Set();
+  let cardOf = new Map(), rungOf = new Map(), seenKinds = null, seenCols = null, quiet = false;
+
+  const CU = { usual: { v: null, el: null }, proj: { v: null, el: null } };
+
+  const foodHex = k => { const c = COLOURS.find(C => C.id === (KMETA[k] || [])[1]); return c ? c.hex : null; };
+  function swatch(k) { const h = foodHex(k), s = el('span', 'pn-fc'); if (!h) return null; s.style.setProperty('--fc', h); s.setAttribute('aria-hidden', 'true'); return s; }
+  function withSwatch(node, k) { const w = el('span', 'pn-fw'), s = swatch(k); w.append(node); if (s) w.append(s); return w; }
+  const starSvg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
+  function yay(text) { const p = el('span', 'pn-yay'); p.append(svg(starSvg), text); return p; }
+
+  const bar = el('div', 'pn-bar glass'), large = el('div', 'pn-large'), mini = el('div', 'pn-mini', 'Plan');
+  large.append(...HD.children); HD.append(bar, large, mini);
+  function onScroll() {
+    const s = Math.max(0, SC.scrollTop);
+    large.style.transform = `translateY(${-s}px)`; large.style.opacity = (1 - ss(8, 44, s)).toFixed(3);
+    bar.style.opacity = ss(26, 58, s).toFixed(3); mini.style.opacity = ss(40, 64, s).toFixed(3);
+    mini.style.transform = `translateY(${((1 - ss(40, 64, s)) * 6).toFixed(1)}px)`;
+  }
+  SC.addEventListener('scroll', onScroll, { passive: true });
+
+  const SEGS = [['progress', 'Progress'], ['week', 'Week']], segBox = el('div', 'pn-seg'), segTop = {};
+  let seg = 'progress';
+  segBox.setAttribute('role', 'tablist'); segBox.setAttribute('aria-label', 'Plan'); segBox.append(el('i'));
+  const segBtn = SEGS.map(([k, label], i) => { const b = el('button', '', label); b.type = 'button'; b.id = 'pns-' + k; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'pnp-' + k);
+    b.addEventListener('click', () => setSeg(k)); segBox.append(b); return b; });
+  segBox.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault();
+    const i = (SEGS.findIndex(s => s[0] === seg) + d + SEGS.length) % SEGS.length; setSeg(SEGS[i][0]); segBtn[i].focus(); });
+  HD.append(segBox);
+  function segUI() { const i = SEGS.findIndex(s => s[0] === seg); segBox.style.setProperty('--i', i);
+    segBtn.forEach((b, j) => { b.setAttribute('aria-selected', i === j); b.tabIndex = i === j ? 0 : -1; }); }
+
+  function setSeg(k, o = {}) {
+
+    if (k === 'variety') return setSeg('week', o).then(() => showNode($('pnVar')));
+    if (!SEGS.some(s => s[0] === k)) return Promise.resolve(); if (k === seg) return Promise.resolve();
+    const from = seg, a = $('pnp-' + from), b = $('pnp-' + k), dir = SEGS.findIndex(s => s[0] === k) > SEGS.findIndex(s => s[0] === from) ? 1 : -1;
+    segTop[from] = SC.scrollTop; seg = k; segUI(); bus.emit('plan-seg', k);
+    const show = () => { a.hidden = true; b.hidden = false; SC.scrollTop = segTop[k] || 0; onScroll(); };
+    if (still || o.instant || !vis()) { show(); return Promise.resolve(); }
+    a.getAnimations().forEach(x => x.cancel());
+    return a.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-18 * dir}px)` }], { duration: 120, easing: 'ease-in' }).finished.then(() => {
+      show(); return b.animate([{ opacity: 0, transform: `translateX(${22 * dir}px)` }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.3,1)' }).finished; }).catch(() => {});
+  }
+  segUI();
+
+  function showNode(n) { if (!n) return; const r = local(n), TOP = 158, BOT = 684, dy = r.y < TOP ? r.y - TOP : r.y + r.h > BOT ? Math.min(r.y + r.h - BOT, r.y - TOP) : 0;
+    if (Math.abs(dy) > 1) SC.scrollTo({ top: SC.scrollTop + dy, behavior: still ? 'auto' : 'smooth' }); }
+
+  const fibImg = new Image(); fibImg.alt = ''; fibImg.draggable = false; fibImg.src = (ART.frames && (ART.frames.joy || ART.frames.idle)) || '';
+  const fib = el('div', 'pn-fib'); { const i = el('i'); i.append(fibImg); fib.append(i); }
+  const RH = { start: 66, habit: 76, you: 150, ghost: 76, goal: 104 }, YAY = 22;
+
+  const RANK = { start: 0, habit: 1, you: 2, ghost: 3, goal: 4 };
+  function trail() {
+    const base = PLAN.profile.base, goal = PLAN.profile.goal, out = [{ t: 'start', g: base }]; let g = base;
+    for (const h of PLAN.habits) { g += h.g; out.push({ t: 'habit', tw: h, g }); }
+    out.push({ t: 'you', g });
+    for (const tw of PLAN.tweaks) if (tw.state === 'active') { g += tw.g; out.push({ t: 'ghost', tw, g }); }
+    out.push({ t: 'goal', g: goal, reach: g });
+    out.forEach((n, i) => { n.i = i; n.yay = (n.t === 'habit' || n.t === 'ghost') && n.g >= goal; });
+    return out.sort((a, b) => a.g - b.g || RANK[a.t] - RANK[b.t] || a.i - b.i);
+  }
+  function smooth(p) {
+    if (p.length < 2) return ''; let d = `M${p[0][0]},${p[0][1]}`;
+    for (let i = 0; i < p.length - 1; i++) { const a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c;
+      d += `C${(b[0] + (c[0] - a[0]) / 6).toFixed(1)},${(b[1] + (c[1] - a[1]) / 6).toFixed(1)} ${(c[0] - (e[0] - b[0]) / 6).toFixed(1)},${(c[1] - (e[1] - b[1]) / 6).toFixed(1)} ${c[0]},${c[1]}`; }
+    return d;
+  }
+  function board() {
+    const ns = trail(), rh = n => RH[n.t] + (n.yay ? YAY : 0), H = ns.reduce((s, n) => s + rh(n), 0), B = $('pnBoard'), kids = [], pts = [], goal = PLAN.profile.goal; rungOf = new Map();
+    let y = H, k = 0;
+    for (const n of ns) {
+      const h = rh(n), mid = y - h / 2, cx = n.t === 'you' ? 74 : n.t === 'goal' ? 76 : n.t === 'start' ? 62 : (k++ % 2 ? 58 : 98);
+      const cy = n.t === 'you' ? y - 34 : n.t === 'goal' ? mid + 10 : mid; y -= h; pts.push([cx, cy]);
+      const at = (node, x, yy) => { node.style.left = x + 'px'; node.style.top = yy + 'px'; return node; };
+      if (n.t === 'start') {
+        kids.push(at(el('div', 'pn-tile pn-t-start', n.g), cx, cy));
+        const l = at(el('div', 'pn-lab'), LAB, cy); l.append(el('b', '', 'Where you started'), el('span', '', `${n.g} g on a usual day`)); kids.push(l);
+      } else if (n.t === 'habit' || n.t === 'ghost') {
+        const c = chipCol(n.tw.kind), t = at(el('div', 'pn-tile pn-t-' + n.t), cx, cy), sw = swatch(n.tw.kind); t.style.setProperty('--c', c); t.append(glyph(n.tw.kind)); if (sw) t.append(sw);
+        const l = at(el('div', 'pn-lab ' + n.t), LAB, cy), s = el('span');
+        if (n.t === 'habit') s.append(el('em', '', `+${n.tw.g} g`), n.yay ? ` · a habit: ${n.g} g` : ` · a habit since week ${n.tw.since || PLAN.profile.week}`);
+        else s.append(el('em', '', `+${n.tw.g} g`), ` if it sticks: ${n.g} g`);
+        l.append(el('b', '', n.tw.title), s); if (n.yay) l.append(yay(n.g === goal ? 'That’s your goal' : 'Past your goal'));
+        kids.push(t, l); rungOf.set(n.tw, [t, l]);
+        if (landing.has(n.tw)) { t.style.visibility = l.style.visibility = 'hidden'; }
+      } else if (n.t === 'you') {
+        kids.push(at(el('div', 'pn-ped'), cx, cy), at(fib, cx, cy - 4));
+        const l = at(el('div', 'pn-you'), LAB, mid + 6), num = el('div', 'pn-num'); CU.usual.el = el('output', '', CU.usual.v ?? n.g); num.append(CU.usual.el, el('span', '', 'g'));
+        l.append(num, el('b', '', 'Your usual day'), el('p', '', n.g > PLAN.profile.base ? `Up from ${PLAN.profile.base} g when you started` : 'Your first tweak adds a rung')); kids.push(l);
+      } else {
+        const t = at(el('div', 'pn-tile pn-t-goal'), cx, cy); const gn = el('span', 'pn-gn'); gn.append(String(n.g), el('small', '', 'g')); t.append(gn, svg('<svg viewBox="0 0 30 34" aria-hidden="true"><path d="M3 33V3" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round"/><path d="M4 3.5h21l-5 6.5 5 6.5H4z" fill="var(--deep)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>'));
+        const usual = usualG(), l = at(el('div', 'pn-lab goal'), LAB, cy), s = el('span');
+        l.append(el('b', '', `${n.g} g a day`));
+        if (usual >= n.g) { s.textContent = 'You’re there.'; const nx = el('button', 'pn-next'); nx.type = 'button';
+          nx.append(`Next: ${PLANT_GOAL} plants`, svg('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>'));
+          nx.addEventListener('click', () => setSeg('variety')); l.append(s, nx); kids.push(t, l); continue; }
+        else { s.append(el('em', '', `${n.g - usual} g to go.`), n.reach >= n.g ? ' This week’s tweaks get you there.' : ' One rung at a time.'); }
+        l.append(s); kids.push(t, l);
+      }
+    }
+
+    const road = document.createElementNS(NS_, 'svg'), iy = ns.findIndex(n => n.t === 'you');
+    road.setAttribute('class', 'pn-road'); road.setAttribute('width', W); road.setAttribute('height', H); road.setAttribute('viewBox', `0 0 ${W} ${H}`); road.setAttribute('aria-hidden', 'true');
+    road.innerHTML = `<defs><linearGradient id="pnroadg" gradientUnits="userSpaceOnUse" x1="0" y1="${H}" x2="0" y2="${pts[iy][1]}"><stop offset="0" class="pn-rg0"/><stop offset="1" class="pn-rg1"/></linearGradient></defs>`;
+    for (const [cls, d] of [['pn-bed', smooth(pts)], ['pn-done', smooth(pts.slice(0, iy + 1))], ['pn-mark', smooth(pts)]]) { const p = document.createElementNS(NS_, 'path'); p.setAttribute('class', cls); p.setAttribute('d', d); road.append(p); }
+    B.style.height = H + 'px'; B.replaceChildren(road, ...kids);
+    B.setAttribute('aria-label', `Your usual day is about ${usualG()} grams, up from ${PLAN.profile.base}. The goal is ${PLAN.profile.goal}.`);
+  }
+
+  function countTo(c, u, delay) {
+    if (c.v == null || still || !vis()) { if (c.v == null || vis()) c.v = u; if (c.el) c.el.textContent = c.v; return; }
+    if (c.v === u) return; const a = c.v; c.v = u;
+    setTimeout(() => tween(800, k => { if (c.el) c.el.textContent = Math.round(lerp(a, u, k)); }, eio).then(() => anim(c.el && c.el.parentNode, [{ transform: 'scale(1)' }, { transform: 'scale(1.14)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(.3,1.6,.5,1)' })), delay || 0);
+  }
+
+  const NW = ['three', 'four', 'five', 'six', 'seven'];
+  function proj(delay) {
+    const P = $('pnProj'), act = PLAN.tweaks.filter(t => t.state === 'active' && !landing.has(t)), u = usualG(), goal = PLAN.profile.goal;
+    if (!act.length) { P.hidden = true; CU.proj.el = null; CU.proj.v = u; return; }
+    const v = u + act.reduce((s, t) => s + t.g, 0), n = act.length, em = el('em');
+    CU.proj.el = el('output', '', CU.proj.v ?? v); em.append(CU.proj.el, ' g');
+    P.hidden = false; P.replaceChildren(n === 1 ? 'If it sticks: ' : n === 2 ? 'If both stick: ' : `If all ${NW[n - 3] || n} stick: `, em, ' a day');
+    const was = CU.proj.v, up = vis() && was != null && was !== v;
+    if (v >= goal) { const y = yay(v === goal ? 'That’s your goal' : 'Past your goal'); P.append(y); if (up && was < goal) pop(y, (delay || 0) + 760); }
+    countTo(CU.proj, v, delay);
+  }
+
+  const tickSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2 8.8-9.4"/></svg>';
+  function head(tw) {
+    const h = el('div', 'pn-twh'), gt = el('i', 'pn-gt'), mid = el('div'); gt.style.clipPath = SQ52; gt.append(glyph(tw.kind));
+    if (tw.state === 'habit') { const bd = el('span', 'pn-badge'); bd.append(svg(tickSvg), 'Now a habit'); mid.append(bd); }
+    mid.append(el('p', 'pn-twt', tw.title)); h.append(withSwatch(gt, tw.kind), mid, el('span', 'pn-g', `+${tw.g} g`)); return h;
+  }
+  function leftLine(tw) {
+    const p = el('p', 'pn-left'), n = doneN(tw), need = 5 - n, open = (tw.days || []).filter((d, i) => i >= NOW && !d).length;
+    if (n >= 5) p.textContent = 'Five days. It’s a habit now.';
+    else if (need > open) p.append('Every day you do it counts. ', el('em', '', 'It carries on next week.'));
+    else p.append(el('em', '', need === 1 ? '1 more day' : `${need} more days`), ' this week to make it a habit');
+    return p;
+  }
+  function card(tw, copy) {
+    const c = el('article', 'pn-card pn-tw' + (tw.state === 'habit' ? ' locked' : '')), days = el('div', 'pn-days'), col = chipCol(tw.kind);
+    c.style.setProperty('--c', col); c.append(head(tw));
+    c.append(el('p', 'pn-why', tw.state === 'habit' ? `+${tw.g} g on every usual day from now on. Nice work.` : tw.why));
+    (tw.days || []).forEach((d, i) => {
+      const today = i === NOW, live = today && tw.state === 'active', b = el(live ? 'button' : 'span', 'pn-day' + (d ? ' done' : '') + (today ? ' today' : '') + (i > NOW ? ' later' : ''));
+      b.append(el('b', '', DAYS[i].d), el('small', '', today ? 'Today' : ''));
+      if (live) { b.type = 'button'; b.setAttribute('aria-pressed', !!d); b.setAttribute('aria-label', `${tw.title}: done today`); b.addEventListener('click', () => toggle(tw)); }
+      else b.setAttribute('aria-label', `${DN[i]}: ${d ? 'done' : i > NOW ? 'still to come' : 'not done'}`);
+      days.append(b);
+    });
+    c.append(days); if (tw.state === 'active') c.append(leftLine(tw));
+    if (copy) return c; if (landing.has(tw)) c.style.visibility = 'hidden';
+    cardOf.set(tw, c); return c;
+  }
+  function tweaks() {
+    cardOf = new Map(); const box = $('pnTws'), list = PLAN.tweaks;
+    if (!list.length) { const n = el('div', 'pn-none'); n.append(el('b', '', 'No tweaks this week yet'), goalMet() ? 'Your fibre goal is done. Ask Max for a new plant to try.' : 'Ask Max for one. Small additions to food you already eat.'); box.replaceChildren(n); return; }
+    box.replaceChildren(...list.map(t => card(t)));
+  }
+
+  const tick = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2 8.8-9.4"/></svg>';
+  const short = { brown: 'Grains', green: 'Green', red: 'Red', orange: 'Orange', yellow: 'Yellow', purple: 'Purple' }, lower = { brown: 'grains, seeds or beans' };
+
+  const PLANT_FIBRE = 'bacteria that break down plant fibre, like _Bacteroides_', STARCH = 'starch-eating bacteria like _Ruminococcus_';
+  const PULSE = [`Feeds ${STARCH}. _Bifidobacterium_ eats the bean sugars.`];
+  const FIB = {
+    0: ['Mostly beta-glucan, the fibre that makes porridge thick, plus some resistant starch.', `Feeds ${PLANT_FIBRE}, and ${STARCH}.`],
+    1: ['Mostly tough fibre from the seeds, plus some pectin.', `The pectin feeds ${PLANT_FIBRE}. The seeds mostly pass through.`],
+    2: ['A gel-forming fibre in the seed coat, plus tough husk fibre.', `The gel feeds ${PLANT_FIBRE}.`, 1],
+    3: ['Pectin and cell-wall fibre, with a lot of it in the skin.', `Feeds ${PLANT_FIBRE}.`],
+    4: ['Tough cell-wall fibre from the nut and its brown skin.', 'Feeds a mix of gut bacteria. One trial found people made more butyrate when they ate almonds daily.', 1],
+    5: ['Resistant starch, plus the bean sugars that can make you windy.', ...PULSE],
+    6: ['Mostly pectin and soft cell-wall fibre.', `Feeds ${PLANT_FIBRE}.`],
+    7: ['Resistant starch, plus the bean sugars that can make you windy.', ...PULSE],
+    8: ['A little fibre from soft leaf cell walls.', `Feeds ${PLANT_FIBRE}. Not much, but it adds to the mix.`],
+    9: ['Tough bran fibre, plus resistant starch once it’s cooked and cooled.', `The starch feeds ${STARCH}. The bran is only partly broken down.`],
+    10: ['Resistant starch, plus the bean sugars that can make you windy.', ...PULSE],
+    11: ['Mostly tough cell-wall fibre, with some softer fibre.', 'Feeds a mix of gut bacteria. One trial found more _Faecalibacterium_, a butyrate maker, in people eating avocado daily.', 1],
+    12: ['Mostly tough skin fibre that largely passes through, plus some starch.', `Starch that escapes digestion feeds ${STARCH}.`, 1],
+    13: ['Soft cell-wall fibre, including pectin.', `Feeds ${PLANT_FIBRE}.`],
+    14: ['Resistant starch, plus a little of the same sugars as beans.', ...PULSE],
+    15: ['Resistant starch when a bit green. Riper ones have more sugar and less starch.', `Feeds ${STARCH}, and some _Bifidobacterium_.`],
+    16: ['Tough cell-wall fibre from the nut and its papery skin.', 'Feeds a mix of gut bacteria. One trial found more _Roseburia_, a butyrate maker, in people eating walnuts daily.', 1],
+    17: ['Mostly pectin and skin fibre.', `Feeds ${PLANT_FIBRE}.`],
+    18: ['A gel-forming fibre, the bit that turns gloopy in liquid, plus tough seed fibre.', `The gel feeds ${PLANT_FIBRE}.`, 1],
+    19: ['Pectin and soft cell-wall fibre. Eating the skin adds more.', `Feeds ${PLANT_FIBRE}.`],
+    20: ['Cell-wall fibre, both soft and tough, including pectin.', `Feeds ${PLANT_FIBRE}.`],
+    21: ['Skin and seed fibre, plus some pectin.', `The pectin feeds ${PLANT_FIBRE}.`],
+    22: ['Pectin and other soft fibre, plus sorbitol, a natural sweetener that draws water into the gut.', `The pectin feeds ${PLANT_FIBRE}.`],
+    23: ['Cereal fibre from the grain, plus fructans, the same kind of fibre as in onions.', `The fructans feed _Bifidobacterium_. The cereal fibre feeds ${PLANT_FIBRE}.`],
+    24: ['Seed and skin fibre, plus some pectin. Freezing keeps the fibre.', `The pectin feeds ${PLANT_FIBRE}.`]
+  };
+  const BUTYRATE = 'Other bacteria, like _Faecalibacterium_, turn the leftovers into butyrate, the main fuel for your gut lining. Everyone responds a bit differently.';
+  const rich = (tag, cls, s) => { const n = el(tag, cls); s.split(/_(.+?)_/).forEach((t, i) => t && n.append(i % 2 ? el('em', '', t) : t)); return n; };
+
+  let openK = null, popEl = null, popBtn = null;
+  const TOP = 158, BOT = 684;
+  function buildPop(bt) {
+    const k = +bt.dataset.k, [f, e, early] = FIB[k], p = el('div', 'pn-pop'), h = el('div', 'pn-poph'), dot = el('span', 'pn-dot'), nm = el('span', '', bt.dataset.name);
+    p.id = 'pnPop'; p.tabIndex = -1; p.setAttribute('role', 'dialog'); nm.id = 'pnPopT'; p.setAttribute('aria-labelledby', 'pnPopT');
+    p.style.setProperty('--c', chipCol(k)); dot.style.setProperty('--fc', foodHex(k) || chipCol(k)); dot.setAttribute('aria-hidden', 'true');
+    h.append(dot, nm); if (early) h.append(el('small', '', 'Early evidence'));
+    p.append(h, rich('p', 'pn-popf', f), rich('p', 'pn-pope', e), rich('p', 'pn-popb', BUTYRATE));
+    p.addEventListener('focusout', ev => { const to = ev.relatedTarget; if (popEl === p && to && !p.contains(to) && !to.closest('.pn-spb')) closePop(false); });
+    return p;
+  }
+
+  function place(p, bt) {
+    const V = $('pnVar'), v = local(V), ic = local(bt.querySelector('i')), b = local(bt), h = p.offsetHeight, w = p.offsetWidth;
+    const ax = clamp(ic.x + ic.w / 2 - v.x - 12, 30, w - 30);
+    const up = ic.y - 12 - h >= TOP || b.y + b.h + 12 + h > BOT;
+    p.classList.toggle('below', !up); p.style.setProperty('--ax', ax.toFixed(1) + 'px');
+    p.style.top = (up ? ic.y - v.y - 12 - h : b.y - v.y + b.h + 10) + 'px';
+    return up;
+  }
+  function keepInView(p) {
+    const r = { y: local($('pnVar')).y + p.offsetTop, h: p.offsetHeight }, dy = r.y < TOP + 6 ? r.y - TOP - 6 : r.y + r.h > BOT - 6 ? r.y + r.h - BOT + 6 : 0;
+    if (Math.abs(dy) > 1) SC.scrollTo({ top: SC.scrollTop + dy, behavior: still ? 'auto' : 'smooth' });
+  }
+  function openPop(bt, quietly) {
+    const old = popEl; if (old) { popEl = null; dropPop(old, true); }
+    if (popBtn) popBtn.setAttribute('aria-expanded', 'false');
+    const p = buildPop(bt); $('pnVar').append(p); place(p, bt);
+    openK = +bt.dataset.k; popEl = p; popBtn = bt; bt.setAttribute('aria-expanded', 'true');
+    if (quietly) return;
+    anim(p, [{ transform: 'scale(.18)', opacity: 0 }, { transform: 'scale(1.025)', opacity: 1, offset: .55 }, { transform: 'scale(.995)', offset: .8 }, { transform: 'none', opacity: 1 }], { duration: 460, easing: 'cubic-bezier(.25,.8,.3,1)' });
+    [...p.children].forEach((c, i) => anim(c, [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 110 + i * 45, easing: 'ease-out', fill: 'backwards' }));
+    anim(bt.querySelector('i'), [{ transform: 'scale(.9)' }, { transform: 'scale(1.06)', offset: .5 }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.3,.7,.4,1)' });
+    p.focus({ preventScroll: true }); keepInView(p);
+  }
+  function dropPop(p, fast) {
+    const a = anim(p, [{ transform: 'none', opacity: 1 }, { transform: 'scale(.6)', opacity: 0 }], { duration: fast ? 140 : 190, easing: 'cubic-bezier(.5,0,.75,.3)', fill: 'forwards' });
+    p.inert = true; a ? a.finished.then(() => p.remove(), () => p.remove()) : p.remove();
+  }
+  function closePop(refocus) {
+    if (!popEl) return; const p = popEl, bt = popBtn; popEl = popBtn = null; openK = null;
+    if (bt) bt.setAttribute('aria-expanded', 'false');
+    if (refocus && bt && bt.isConnected && p.contains(document.activeElement)) bt.focus({ preventScroll: true });
+    dropPop(p);
+  }
+
+  function rePop() {
+    if (openK == null) return; const k = openK, bt = $('pnVar').querySelector(`.pn-spb[data-k="${k}"]`), had = popEl && popEl.contains(document.activeElement);
+    if (popEl) popEl.remove(); popEl = popBtn = null; openK = null;
+    if (bt) { openPop(bt, true); if (had) popEl.focus({ preventScroll: true }); }
+  }
+  document.addEventListener('pointerdown', e => { if (popEl && !popEl.contains(e.target) && !e.target.closest('.pn-spb')) closePop(false); }, true);
+  document.addEventListener('keydown', e => { if (popEl && e.key === 'Escape') { e.preventDefault(); closePop(true); } });
+  bus.on('plan-seg', () => closePop(false));
+  bus.on('tab', t => { if (t !== 'plan') closePop(false); });
+
+  function variety() {
+    const V = $('pnVar'), ps = weekPlants(), cols = weekColours(), hd = el('div', 'pn-vhead'), cap2 = el('div'), o = el('output', '', ps.length);
+    const on = goalMet(), n = ps.length, left = PLANT_GOAL - n;
+    cap2.append(el('b', '', on ? `of ${PLANT_GOAL} plants this week` : n === 1 ? 'different plant this week' : 'different plants this week'),
+      el('span', '', on ? (left <= 0 ? 'That’s your variety goal. Every plant from here is a bonus.' : `Your goal now. ${left} more to go this week.`) : `Each one feeds its own kind of microbe. Aim for ${PLANT_GOAL} a week.`));
+    hd.append(o, cap2);
+
+    const trk = el('div', 'pn-trk' + (on ? ' on' : '')); trk.append(squiggle().set(n / PLANT_GOAL, `${n} of ${PLANT_GOAL} plants this week`).node);
+    for (const m of [10, 20, PLANT_GOAL]) { const sp = el('span', '', String(m)); sp.style.left = (m / PLANT_GOAL * 100) + '%'; trk.append(sp); }
+    const kids = [hd, trk];
+    if (ps.length) {
+      const g = el('ul', 'pn-grid');
+      [...ps].reverse().forEach((p, i) => { const li = el('li', 'pn-sp' + (i === 0 ? ' new' : '')), bt = el('button', 'pn-spb'), ti = el('i'), nm = el('span', '', cap(p.name)); li.dataset.k = p.kind; ti.style.clipPath = SQ62; ti.style.setProperty('--c', chipCol(p.kind)); li.style.setProperty('--c', chipCol(p.kind)); ti.append(glyph(p.kind)); nm.title = cap(p.name);
+        bt.type = 'button'; bt.dataset.k = p.kind; bt.dataset.name = cap(p.name); bt.setAttribute('aria-expanded', 'false');
+        if (FIB[p.kind]) { bt.setAttribute('aria-haspopup', 'dialog'); bt.setAttribute('aria-controls', 'pnPop'); bt.addEventListener('click', () => openK === p.kind ? closePop(true) : openPop(bt)); }
+        bt.append(withSwatch(ti, p.kind), nm); li.append(bt); g.append(li); });
+      kids.push(g, el('p', 'pn-vtip', 'Tap a plant to see what its fibre feeds.'));
+    }
+    const row = el('div', 'pn-cols'); row.setAttribute('role', 'list'); row.setAttribute('aria-label', 'Colours this week');
+    for (const C of COLOURS) { const on = cols.has(C.id), s = el('span', 'pn-col' + (on ? ' on' : '')), i = el('i'); s.dataset.c = C.id; s.setAttribute('role', 'listitem'); s.setAttribute('aria-label', `${C.label}: ${on ? 'eaten' : 'not yet'}`); s.style.setProperty('--h', C.hex); if (on) i.append(svg(tick)); s.append(i, el('small', '', short[C.id])); row.append(s); }
+    const miss = COLOURS.filter(C => !cols.has(C.id)).map(C => lower[C.id] || C.id), m = el('p', 'pn-miss');
+    if (!miss.length) m.append('Every colour this week.', el('span', '', 'Your microbes are throwing a party.'));
+    else if (miss.length === COLOURS.length) m.append('No colours yet this week.', el('span', '', 'Each colour feeds different microbes.'));
+    else m.append(cap(`No ${orList(miss)} yet.`), el('span', '', 'Each colour feeds different microbes.'));
+    kids.push(row, m);
+    V.replaceChildren(...kids); rePop();
+    return { kinds: ps.map(p => p.kind), cols: [...cols] };
+  }
+
+  function render(o = {}) {
+    if (quiet) return;
+
+    const P = $('pn'), m = Math.pow(clamp(usualG() / PLAN.profile.goal), .62), set = (k, v) => P.style.setProperty(k, v);
+    set('--brand', hsl(HUE, SMAX * .86, 68)); set('--deep', hsl(HUE - 3, SMAX * .72, DEEPL)); set('--tint', hsl(HUE + 4, SMAX * .75, 96.5)); set('--soft', hsl(HUE + 3, SMAX * .8, 91)); set('--fs', lerp(.3, 1.04, m).toFixed(3));
+    $('pweek').textContent = $('pnWk').textContent = `Week ${PLAN.profile.week} · ${DAYS[0].n} to ${DAYS[6].n} December`;
+    board(); tweaks(); proj(o.delay); const v = variety(); countTo(CU.usual, usualG(), o.delay);
+    if (vis()) {
+      const d = o.delay || 0, V = $('pnVar');
+      if (seenKinds) v.kinds.filter(k => !seenKinds.includes(k)).forEach((k, i) => pop(V.querySelector(`.pn-sp[data-k="${k}"] i`), d + i * 90));
+      if (seenCols) v.cols.filter(c => !seenCols.includes(c)).forEach((c, i) => pop(V.querySelector(`.pn-col[data-c="${c}"] i`), d + 200 + i * 90));
+      seenKinds = v.kinds; seenCols = v.cols;
+      for (const t of fx.rung) { const r = rungOf.get(t); if (r) { pop(r[0], d + 80); anim(r[1], [{ opacity: 0, transform: 'translateX(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: d + 160, easing: 'cubic-bezier(.3,1,.3,1)', fill: 'backwards' }); } }
+      for (const t of fx.card) { const c = cardOf.get(t); anim(c, [{ opacity: 0, transform: 'translateY(24px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: d, easing: 'cubic-bezier(.3,1.3,.5,1)', fill: 'backwards' }); }
+      for (const t of fx.dot) setTimeout(() => popDot(t), d + 120);
+      { const first = [...fx.card, ...fx.dot].map(t => cardOf.get(t)).filter(Boolean).sort((x, y) => x.offsetTop - y.offsetTop)[0]; if (first && d) setTimeout(() => bringIntoView(first), d - 120); }
+      fx.rung.clear(); fx.card.clear(); fx.dot.clear();
+    } else if (!seenKinds) { seenKinds = v.kinds; seenCols = v.cols; }
+    onScroll();
+  }
+  function pop(node, delay) { anim(node, [{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.22)', opacity: 1, offset: .5 }, { transform: 'scale(.94)', offset: .75 }, { transform: 'scale(1)', opacity: 1 }], { duration: 560, delay: delay || 0, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'backwards' }); }
+
+  function popDot(tw) {
+    const c = cardOf.get(tw), d = c && c.querySelector('.pn-day.today'); if (!d || still) return;
+    const b = d.querySelector('b'), row = d.parentNode, col = chipCol(tw.kind), cx = d.offsetLeft + d.offsetWidth / 2, cy = b.offsetTop + 17;
+    b.animate([{ transform: 'scale(.4)' }, { transform: 'scale(1.32)', offset: .42 }, { transform: 'scale(.9)', offset: .7 }, { transform: 'scale(1)' }], { duration: 560, easing: 'cubic-bezier(.3,.7,.4,1)' });
+    for (let i = 0; i < 9; i++) { const s = el('i', 'pn-spark'), a = i / 9 * Math.PI * 2 + rand(-.2, .2), r = rand(24, 36); s.style.background = i % 3 ? col : 'var(--deep)'; s.style.left = cx + 'px'; s.style.top = cy + 'px'; row.append(s);
+      s.animate([{ transform: 'translate(0,0) scale(1.2)', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px) scale(.2)`, opacity: 0 }], { duration: 520 + rand(0, 160), easing: 'cubic-bezier(.2,.8,.3,1)' }).finished.then(() => s.remove()); }
+    const p = el('span', 'pn-plus', `+${tw.g} g`); p.style.left = cx + 'px'; p.style.top = (cy - 30) + 'px'; row.append(p);
+    p.animate([{ transform: 'translateY(10px) scale(.5)', opacity: 0 }, { transform: 'translateY(-4px) scale(1.08)', opacity: 1, offset: .3 }, { transform: 'translateY(-22px) scale(1)', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.2,.8,.3,1)' }).finished.then(() => p.remove());
+    anim(c, [{ transform: 'scale(1)' }, { transform: 'scale(1.012)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'ease-out' });
+  }
+  function toggle(tw) {
+    if (tw.state !== 'active') return; const on = !tw.days[NOW]; tw.days[NOW] = on ? 1 : 0;
+    quiet = true; if (on) bus.emit('ticked', { tweak: tw, meal: null }); quiet = false;
+    render(); if (on) { popDot(tw); maybeLock(tw); }
+    else { const b = cardOf.get(tw) && cardOf.get(tw).querySelector('.pn-day.today b'); anim(b, [{ transform: 'scale(.85)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'cubic-bezier(.3,1.6,.5,1)' }); }
+  }
+
+  async function maybeLock(tw) {
+    if (tw.state !== 'active' || doneN(tw) < 5) return;
+    const before = goalMet();
+    tw.state = 'habit'; tw.since = PLAN.profile.week; if (!PLAN.habits.includes(tw)) PLAN.habits.push(tw);
+    if (!before && goalMet()) goalNews = true;
+    if (!vis()) { fx.rung.add(tw); setSeg('progress', { instant: true }); render(); return; }
+    await wait(still ? 0 : 650); const c = cardOf.get(tw);
+    if (c && !still) await c.animate([{ transform: 'perspective(900px) rotateY(0)' }, { transform: 'perspective(900px) rotateY(90deg)' }], { duration: 230, easing: 'cubic-bezier(.5,0,.8,.4)' }).finished;
+    if (seg === 'progress') fx.rung.add(tw); render();
+    anim(cardOf.get(tw), [{ transform: 'perspective(900px) rotateY(-90deg)' }, { transform: 'perspective(900px) rotateY(10deg)', offset: .65 }, { transform: 'perspective(900px) rotateY(0)' }], { duration: 560, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    bus.emit('habit', { tweak: tw });
+    if (seg === 'progress') { tellGoal(1400); return; }
+
+    if (seg !== 'progress') { await wait(still ? 0 : 1100); if (!vis()) return; await setSeg('progress'); const r = rungOf.get(tw); if (r) { showNode(r[0]); await wait(still ? 0 : 360); pop(r[0], 0); anim(r[1], [{ opacity: 0, transform: 'translateX(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 80, easing: 'cubic-bezier(.3,1,.3,1)', fill: 'backwards' }); } }
+    tellGoal(1400);
+  }
+
+  let goalNews = false;
+  function tellGoal(ms) { if (!goalNews) return; goalNews = false; setTimeout(() => { if (vis() && window.ask) ask.goal(); else goalNews = true; }, still ? 0 : ms);
+  }
+
+  function flyer(tw, from) {
+    const f = el('div', 'pn-fly'); f.style.cssText = $('pn').style.cssText; f.inert = true; f.style.background = `linear-gradient(180deg,color-mix(in srgb,${chipCol(tw.kind)} 10%,#fff),#fff 62%)`;
+    f.append(card(tw, true)); f.style.width = from.w + 'px'; f.style.height = from.h + 'px'; f.style.transform = `translate(${from.x}px,${from.y}px)`; scr.append(f); return f;
+  }
+
+  function bringIntoView(c) {
+    const r = local(c), h = local($('pnTwH')), TOP = 158, BOT = 684, b = r.y + r.h, a = b - h.y <= BOT - TOP ? h.y : r.y;
+    const dy = a < TOP ? a - TOP : b > BOT ? Math.min(b - BOT, a - TOP) : 0;
+    if (Math.abs(dy) > 1) SC.scrollTo({ top: SC.scrollTop + dy, behavior: still ? 'auto' : 'smooth' });
+  }
+  async function land(tw, from, out) {
+    const onPlan = vis(); setSeg('week', { instant: true });
+    if (still || !from) { landing.delete(tw); fx.card.add(tw); fx.rung.add(tw); render(); if (onPlan && cardOf.get(tw)) bringIntoView(cardOf.get(tw)); out && out(); return; }
+    landing.add(tw); render(); fx.rung.add(tw);
+    const f = flyer(tw, from), tb = $('tab-plan'); if (onPlan && cardOf.get(tw)) bringIntoView(cardOf.get(tw));
+    out && out();
+    await tween(820, t => {
+      const c = cardOf.get(tw), to = onPlan && c ? local(c) : (r => ({ x: r.x + r.w / 2 - 16, y: r.y + 6, w: 32, h: 32 }))(local(tb)), k = eio(t), z = eout(t);
+      const x0 = from.x + from.w / 2, y0 = from.y + from.h / 2, x1 = to.x + to.w / 2, y1 = to.y + to.h / 2, cxm = lerp(x0, x1, .5) + (onPlan ? 40 : 0), cym = Math.min(y0, y1) - (onPlan ? 40 : 80);
+      const x = (1 - k) ** 2 * x0 + 2 * (1 - k) * k * cxm + k * k * x1, y = (1 - k) ** 2 * y0 + 2 * (1 - k) * k * cym + k * k * y1, w = lerp(from.w, to.w, z), h = lerp(from.h, to.h, z);
+      f.style.width = w + 'px'; f.style.height = h + 'px'; f.style.transform = `translate(${(x - w / 2).toFixed(1)}px,${(y - h / 2).toFixed(1)}px) rotate(${(Math.sin(Math.PI * t) * -4).toFixed(2)}deg)`;
+      f.style.borderRadius = onPlan ? '32px' : lerp(32, 16, z) + 'px'; f.firstChild.style.opacity = onPlan ? 1 : 1 - ss(.5, .9, t); if (!onPlan) f.style.opacity = 1 - ss(.82, 1, t);
+    });
+    landing.delete(tw);
+    if (onPlan) { render(); const c = cardOf.get(tw); f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160 }).finished.then(() => f.remove());
+      if (c && local($('pnTwH')).y < 150) floatTotal(c);
+      anim(c, [{ transform: 'scale(1.035,.96)' }, { transform: 'scale(.99,1.01)', offset: .5 }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.3,1.4,.5,1)' }); }
+    else { f.remove(); fx.card.add(tw); render(); anim(tb, [{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 460, easing: 'cubic-bezier(.3,1.6,.5,1)' }); }
+  }
+
+  function floatTotal(c) {
+    const g = c.querySelector('.pn-g'), P = $('pnProj'); if (!g || P.hidden || still) return;
+    const t = el('span', 'pn-tot'), em = el('em', '', CU.proj.v + ' g'); t.append(em, ' a day ' + P.firstChild.textContent.replace(/:\s*$/, '').toLowerCase());
+    t.style.top = (g.offsetTop - 30) + 'px'; c.append(t);
+    t.animate([{ transform: 'translateY(12px) scale(.7)', opacity: 0 }, { transform: 'translateY(-2px) scale(1.04)', opacity: 1, offset: .14 }, { transform: 'translateY(-6px)', opacity: 1, offset: .8 }, { transform: 'translateY(-16px)', opacity: 0 }], { duration: 2200, delay: 380, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' }).finished.then(() => t.remove());
+  }
+  function ghostOut(node) {
+    if (!node || still || !vis()) return () => {};
+    const r = local(node), g = node.cloneNode(true), a = node.querySelectorAll('canvas'), b = g.querySelectorAll('canvas');
+    b.forEach((cv, i) => { cv.width = a[i].width; cv.height = a[i].height; cv.getContext('2d').drawImage(a[i], 0, 0); });
+    Object.assign(g.style, { position: 'absolute', zIndex: 44, left: 0, top: 0, width: r.w + 'px', height: r.h + 'px', margin: 0, transform: `translate(${r.x}px,${r.y}px)`, pointerEvents: 'none', visibility: 'visible' });
+    return () => { scr.append(g); g.animate([{ transform: `translate(${r.x}px,${r.y}px)`, opacity: 1 }, { transform: `translate(${r.x}px,${r.y + 14}px) scale(.9)`, opacity: 0 }], { duration: 300, easing: 'cubic-bezier(.5,0,.7,.4)', fill: 'forwards' }).finished.then(() => g.remove()); };
+  }
+
+  bus.on('ticked', ({ tweak }) => { if (quiet || !tweak) return; if (vis()) { render(); popDot(tweak); } else { fx.dot.add(tweak); render(); } maybeLock(tweak); });
+  bus.on('tweak-added', ({ tweak, from }) => { if (!tweak) return; if (!PLAN.tweaks.includes(tweak)) PLAN.tweaks.push(tweak); land(tweak, from); });
+  bus.on('tweak-swapped', ({ old, tweak, from }) => {
+    if (!tweak) return; const i = PLAN.tweaks.indexOf(old), j = PLAN.tweaks.indexOf(tweak);
+    if (i >= 0 && j < 0) PLAN.tweaks[i] = tweak; else if (i >= 0 && j >= 0) PLAN.tweaks.splice(i, 1); else if (j < 0) PLAN.tweaks.push(tweak);
+    land(tweak, from, ghostOut(cardOf.get(old)));
+  });
+  bus.on('logged', () => render());
+  bus.on('theme', () => render());
+  bus.on('tab', t => { if (t !== 'plan') return; if (goalNews) tellGoal(1900); if (fx.rung.size) setSeg('progress', { instant: true }); else if (fx.card.size || fx.dot.size) setSeg('week', { instant: true }); render({ delay: still ? 0 : 420 }); });
+
+  window.planUI = { render, setSeg, get seg() { return seg; }, tellGoal: () => { goalNews = true; tellGoal(1100); } };
+  render();
+})();
+</script>

@@ -1,0 +1,308 @@
+<style>
+
+.coll{z-index:16;background:linear-gradient(180deg,var(--sky),var(--tint) 46%)}
+.coll .phead{height:104px;padding:0}
+.cl-bar.glass{position:absolute;left:0;right:0;top:0;height:104px;border-radius:0;opacity:0;box-shadow:0 .5px 0 color-mix(in srgb,var(--ink) 12%,transparent)}
+.cl-large{position:absolute;left:22px;right:80px;top:58px;transform-origin:0 50%;will-change:transform,opacity}
+.coll .cl-large h1{font:800 36px/1 var(--display);letter-spacing:-.02em}
+.cl-mini{position:absolute;left:0;right:0;top:64px;text-align:center;font:700 17px/24px var(--display);opacity:0}
+.cl{--num:color-mix(in srgb,var(--deep) 62%,var(--ink));padding:6px 16px 24px;display:grid;gap:16px}
+.cl .pn-card{padding:20px 18px 18px}
+.cl-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cl-h h2{font:800 19px/1.15 var(--display);letter-spacing:-.01em}
+.cl-n{flex:none;font:800 14px/1 var(--font);color:var(--num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cl-done{flex:none;display:inline-flex;align-items:center;gap:5px;padding:6px 10px 6px 8px;border-radius:999px;background:color-mix(in srgb,var(--deep) 13%,#fff);color:var(--num);font:800 12.5px/1 var(--font)}
+.cl-done svg{width:14px;height:14px}
+.cl-sub{margin-top:5px;font:600 13px/1.35 var(--font);color:var(--mute)}
+.cl-sec{margin:12px 6px -4px;font:800 21px/1 var(--display);letter-spacing:-.01em}
+.cl-sec+p,.cl-lede{margin:0 6px 2px;font:600 13px/1.35 var(--font);color:var(--mute)}
+
+.cl-hero .sq{margin:16px 0 2px}
+.cl-foods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px 4px;margin:20px -4px 0}
+.cl-f{position:relative;display:grid;justify-items:center;align-content:start;gap:7px;min-width:0;text-align:center;font:700 12px/1.2 var(--font);color:var(--ink);border-radius:16px}
+.cl-f i{width:58px;height:58px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,#fff);transition:transform .25s cubic-bezier(.3,1.5,.5,1),background .25s}
+.cl-f canvas{width:40px;height:40px;display:block}
+.cl-f>span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-f:active i{transform:scale(.92)}
+.cl-f.new::before{content:"New";position:absolute;z-index:1;right:4px;top:-6px;padding:4px 7px;border-radius:999px;background:var(--deep);color:#fff;font:800 10px/1 var(--font);box-shadow:0 0 0 2px #fff}
+.cl-f.todo{color:var(--mute)}
+.cl-f.todo i{background:color-mix(in srgb,var(--ink) 5%,#fff)}
+.cl-f.todo canvas{opacity:.2;filter:grayscale(1)}
+.cl-f[aria-expanded="true"] i{background:color-mix(in srgb,var(--c) 34%,#fff)}
+.cl-f.todo[aria-expanded="true"] i{background:color-mix(in srgb,var(--ink) 10%,#fff)}
+.cl-f[aria-expanded="true"]>span{color:var(--num)}
+.cl-more{display:block;margin:18px auto 0;padding:11px 18px;border-radius:999px;background:color-mix(in srgb,var(--deep) 11%,#fff);color:var(--num);font:800 13.5px/1 var(--font)}
+.cl-more:active{scale:.96}
+.cl-todoh{grid-column:1/-1;margin:10px 4px -2px;text-align:left;font:800 14px/1.2 var(--font);color:var(--ink)}
+
+.cl-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 4px;margin:16px -4px 0}
+.cl-s{display:grid;justify-items:center;align-content:start;gap:7px;min-width:0;padding:2px 0;text-align:center;font:700 11.5px/1.2 var(--font);color:var(--mute);border-radius:16px}
+.cl-s i{--h:var(--deep);position:relative;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:2px dashed color-mix(in srgb,var(--h) 38%,transparent);transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.cl-s i canvas{width:36px;height:36px;display:block}
+.cl-s i>b{font:800 17px/1 var(--display);color:color-mix(in srgb,var(--ink) 20%,transparent)}
+.cl-s.on{color:var(--ink)}
+.cl-s.on i{border:0;background:color-mix(in srgb,var(--h) 17%,#fff)}
+.cl-s.col.on i{background:var(--h);box-shadow:0 5px 12px color-mix(in srgb,var(--h) 35%,transparent)}
+.cl-s.col.on.light i svg{color:color-mix(in srgb,var(--ink) 55%,transparent)}
+.cl-s.col i svg{width:20px;height:20px;color:#fff}
+.cl-s.bug:not(.on):not(.part) canvas{opacity:.22;filter:grayscale(1)}
+.cl-s.part{color:var(--ink)}
+.cl-s.part i{border:0;background:color-mix(in srgb,var(--h) 9%,#fff)}
+.cl-s.part i canvas{opacity:.75}
+.cl-s i .cl-ring{position:absolute;inset:-2px;width:56px;height:56px;transform:rotate(-90deg);pointer-events:none}
+.cl-ring circle{fill:none;stroke:color-mix(in srgb,var(--ink) 10%,transparent);stroke-width:3}
+.cl-ring circle.v{stroke:var(--h);stroke-linecap:round}
+.cl-s:not(.part):not(.on) i:has(.cl-ring){border:0}
+.cl-s i u{position:absolute;right:-8px;top:-6px;padding:3px 6px;border-radius:999px;background:#fff;color:var(--num);font:800 10.5px/1 var(--font);text-decoration:none;box-shadow:0 1px 4px color-mix(in srgb,var(--ink) 18%,transparent)}
+.cl-s:active i{transform:scale(.92)}
+.cl-s[aria-expanded="true"] i{outline:2.5px solid var(--deep);outline-offset:3px}
+.cl-s[aria-expanded="true"]{color:var(--num)}
+.cl-s:focus-visible,.cl-f:focus-visible,.cl-more:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+
+.cl-det{display:grid;grid-template-rows:0fr;transition:grid-template-rows .36s cubic-bezier(.32,.72,0,1)}
+.cl-det.on{grid-template-rows:1fr}
+.cl-det>div{overflow:hidden;min-height:0}
+.cl-in{margin-top:16px;padding:14px 16px 15px;border-radius:20px;background:color-mix(in srgb,var(--h,var(--deep)) 10%,#fff);font:600 13.5px/1.42 var(--font);color:var(--ink)}
+.cl-in>b{display:block;margin-bottom:3px;font:800 15px/1.25 var(--font)}
+.cl-in>b em{font-style:italic;font-weight:600;color:var(--mute)}
+.cl-in p+p{margin-top:6px}
+.cl-in .mute{color:var(--mute)}
+.cl-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.cl-chips span{padding:6px 10px;border-radius:999px;background:#fff;font:700 12px/1 var(--font);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 9%,transparent)}
+.cl-foot{margin:4px 8px 0;text-align:center;font:600 12px/1.4 var(--font);color:var(--mute)}
+
+.coll .phead,.coll .cl-bar.glass{height:152px}
+.coll #cscroll{padding-top:150px}
+.cl-tag{margin:0 0 10px;font:800 12.5px/1 var(--font);color:var(--num)}
+
+#tab-collections .cl-dot{position:absolute;top:7px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;background:var(--deep);box-shadow:0 0 0 2px color-mix(in srgb,#fff 85%,transparent);transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+#tab-collections.has-new .cl-dot{transform:scale(1)}
+</style>
+
+<div class="cl" id="cl"></div>
+
+<script>
+(() => {
+  const CV = $('coll'), SC = $('cscroll'), HD = CV.querySelector('.phead'), ROOT = $('cl');
+  const SQ58 = `path("${squircle(58, 58, 18)}")`;
+  const tickSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const starSvg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
+  const svgOf = s => { const t = document.createElement('template'); t.innerHTML = s.trim(); return t.content.firstElementChild; };
+  const capF = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  const orList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' or ' + a[a.length - 1];
+  const vis = () => tab === 'collections' && !CV.hidden;
+
+  const RAW = [
+    ['oats', 'grains', 'brown', 'betaglucan starch', '', 'british', 0], ['raspberries', 'fruit', 'red', 'tough pectin', 'summer', 'british', 1],
+    ['flaxseed', 'nuts', 'brown', 'gel tough', '', '', 2], ['pear', 'fruit', 'green', 'pectin tough', 'autumn', 'british', 3],
+    ['almonds', 'nuts', 'brown', 'tough', '', 'mideast', 4], ['chickpeas', 'pulses', 'brown', 'starch beansugar', '', 'mideast indian', 5],
+    ['carrots', 'veg', 'orange', 'pectin', 'autumn winter', 'british', 6], ['lentils', 'pulses', 'orange', 'starch beansugar', '', 'indian', 7],
+    ['spinach', 'veg', 'green', 'tough', 'spring', 'indian', 8], ['brown rice', 'grains', 'brown', 'bran starch', '', '', 9],
+    ['beans', 'pulses', 'red', 'starch beansugar', '', 'mexican', 10], ['avocado', 'fruit', 'green', 'tough', '', 'mexican', 11],
+    ['sweetcorn', 'veg', 'yellow', 'tough starch', 'summer', 'mexican', 12], ['broccoli', 'veg', 'green', 'pectin', 'summer', '', 13],
+    ['peas', 'veg', 'green', 'starch beansugar', 'summer', 'british', 14], ['banana', 'fruit', 'yellow', 'starch', '', '', 15],
+    ['walnuts', 'nuts', 'brown', 'tough', 'autumn', '', 16], ['tomatoes', 'veg', 'red', 'pectin tough', 'summer', 'italian', 17],
+    ['chia', 'nuts', 'brown', 'gel tough', '', 'mexican', 18], ['kiwi', 'fruit', 'green', 'pectin', '', '', 19],
+    ['red cabbage', 'veg', 'purple', 'pectin tough', 'autumn winter', 'british', 20], ['blueberries', 'fruit', 'purple', 'tough pectin', 'summer', '', 21],
+    ['prunes', 'fruit', 'purple', 'pectin', '', '', 22], ['rye bread', 'grains', 'brown', 'bran inulin', '', '', 23],
+    ['onions', 'veg', 'white', 'inulin', 'autumn', 'indian italian', -1], ['garlic', 'herbs', 'white', 'inulin', 'summer', 'italian', -1],
+    ['leeks', 'veg', 'green', 'inulin', 'winter', 'british', -1], ['apples', 'fruit', 'red', 'pectin', 'autumn', 'british', -1],
+    ['mushrooms', 'mushrooms', 'white', 'betaglucan tough', 'autumn', '', -1], ['shiitake', 'mushrooms', 'brown', 'betaglucan', '', 'japanese', -1],
+    ['seaweed', 'seaweed', 'green', 'gel', '', 'japanese', -1], ['barley', 'grains', 'brown', 'betaglucan bran', '', 'british', -1],
+    ['quinoa', 'grains', 'white', 'tough', '', '', -1], ['popcorn', 'grains', 'yellow', 'bran tough', '', '', -1],
+    ['dark chocolate', 'nuts', 'brown', 'tough', '', '', -1], ['sunflower seeds', 'nuts', 'brown', 'tough', '', '', -1],
+    ['edamame', 'pulses', 'green', 'beansugar tough', '', 'japanese', -1], ['black beans', 'pulses', 'purple', 'starch beansugar', '', 'mexican', -1],
+    ['sweet potato', 'veg', 'orange', 'starch pectin', 'autumn', '', -1], ['cauliflower', 'veg', 'white', 'tough', 'winter', 'indian', -1],
+    ['kale', 'veg', 'green', 'tough', 'winter', 'british', -1], ['beetroot', 'veg', 'purple', 'pectin', 'autumn', 'british', -1],
+    ['aubergine', 'veg', 'purple', 'pectin', 'summer', 'mideast italian', -1], ['peppers', 'veg', 'red', 'pectin', 'summer', 'mexican', -1],
+    ['mango', 'fruit', 'orange', 'pectin', '', 'indian', -1], ['oranges', 'fruit', 'orange', 'pectin', 'winter', '', -1],
+    ['dates', 'fruit', 'brown', 'tough', '', 'mideast', -1], ['artichoke', 'veg', 'green', 'inulin', 'summer', 'italian', -1],
+    ['asparagus', 'veg', 'green', 'inulin', 'spring', 'british', -1], ['chicory', 'veg', 'white', 'inulin', 'winter', '', -1],
+    ['cumin', 'herbs', 'brown', 'tough', '', 'indian mexican', -1], ['ginger', 'herbs', 'yellow', 'tough', '', 'indian japanese', -1],
+    ['parsley', 'herbs', 'green', 'tough', 'summer', 'mideast', -1], ['basil', 'herbs', 'green', 'tough', 'summer', 'italian', -1],
+    ['courgette', 'veg', 'green', 'pectin', 'summer', 'italian', -1], ['butternut squash', 'veg', 'orange', 'pectin', 'autumn', '', -1],
+    ['sesame seeds', 'nuts', 'white', 'tough', '', 'mideast japanese', -1], ['rhubarb', 'veg', 'red', 'pectin tough', 'spring', 'british', -1],
+    ['potatoes', 'veg', 'white', 'starch', 'spring', 'british', -1], ['pistachios', 'nuts', 'green', 'tough', '', 'mideast', -1],
+    ['spring greens', 'veg', 'green', 'tough', 'spring', 'british', -1], ['radishes', 'veg', 'red', 'tough', 'spring', '', -1]
+  ];
+  const sp = s => s ? s.split(' ') : [];
+  const FOODS_C = RAW.map(([name, group, col, fib, seas, cui, k], i) => ({ id: i, name, group, col, fib: sp(fib), seas: sp(seas), cui: sp(cui), k: k >= 0 ? k : 25 + i }));
+  const byKind = new Map(FOODS_C.filter(f => f.k < 25).map(f => [f.k, f]));
+
+  const FEEDS = { starch: ['starch', 'butyrate'], inulin: ['bifido', 'butyrate'], beansugar: ['bifido'], betaglucan: ['breakers', 'butyrate'], pectin: ['breakers'], gel: ['breakers'], bran: ['breakers'], tough: [] };
+  const bugsOf = f => [...new Set(f.fib.flatMap(x => FEEDS[x]))];
+  const hexOf = id => (COLOURS.find(c => c.id === id) || {}).hex || { white: '#E3DCCB' }[id] || '#999';
+
+  const SETS = [
+    { id: 'bug', name: 'Gut bacteria fed', sub: 'Groups of gut bacteria your foods feed. Fill each with 5 different foods. Everyone’s gut is a bit different.', of: bugsOf, kind: 'bug', need: 5,
+      slots: [['starch', 'Starch eaters', 'They live on resistant starch.', 'Ruminococcus', 5], ['bifido', 'Bifido', 'They like inulin and bean sugars.', 'Bifidobacterium', 3],
+        ['breakers', 'Plant fibre breakers', 'They split pectin and other plant fibre into smaller pieces.', 'Bacteroides', 8], ['butyrate', 'Butyrate makers', 'They make butyrate, the main fuel for the cells lining your gut.', 'Faecalibacterium, Roseburia', 1]] },
+    { id: 'fibre', name: 'Fibre types', sub: 'Different kinds of fibre feed different gut bacteria. Fill each with 3 different foods.', of: f => f.fib, need: 3,
+      slots: [['pectin', 'Pectin', 'The soft fibre in fruit and veg. It’s what sets jam.'], ['starch', 'Resistant starch', 'Starch that gets past digestion. Cooked and cooled rice, potatoes and beans have more.'],
+        ['inulin', 'Inulin', 'Found in onions, leeks, garlic and chicory.'], ['betaglucan', 'Beta-glucan', 'The fibre that makes porridge thick.'],
+        ['gel', 'Gel fibre', 'Turns gloopy in water, like soaked chia.'], ['bran', 'Bran', 'The outer layer of whole grains.'],
+        ['beansugar', 'Bean sugars', 'The sugars in beans that can make you windy.'], ['tough', 'Tough fibre', 'Skins, husks and stalks. Mostly passes through and keeps things moving.']] },
+    { id: 'group', name: 'Food groups', sub: 'Fruit, veg, beans, grains and more. Every plant food counts.', of: f => [f.group],
+      slots: [['fruit', 'Fruit'], ['veg', 'Veg'], ['pulses', 'Beans and lentils'], ['grains', 'Grains'], ['nuts', 'Nuts and seeds'], ['herbs', 'Herbs and spices'], ['mushrooms', 'Mushrooms'], ['seaweed', 'Seaweed']] },
+    { id: 'colour', name: 'Colours', sub: 'Each colour comes from different plant chemicals.', of: f => [f.col], kind: 'col',
+      slots: [['green', 'Green'], ['red', 'Red'], ['orange', 'Orange'], ['yellow', 'Yellow'], ['purple', 'Purple'], ['brown', 'Brown'], ['white', 'White']] }
+  ];
+  const slotName = (S, id) => (S.slots.find(s => s[0] === id) || [])[1];
+
+  const got = new Map(); let clock = 0;
+  const EARLIER = ['oats', 'raspberries', 'flaxseed', 'pear', 'almonds', 'chickpeas', 'carrots', 'lentils', 'beans', 'banana', 'tomatoes', 'spinach', 'kiwi', 'apples', 'mushrooms'];
+  const named = n => FOODS_C.find(f => f.name === n);
+  EARLIER.forEach(n => got.set(named(n).id, { t: ++clock, week: false, live: false }));
+  for (let i = 0; i < NOW; i++) for (const m of [...DAYS[i].meals].reverse()) for (const it of m.items) { const f = it.plant && byKind.get(it.kind); if (f && !got.has(f.id)) got.set(f.id, { t: ++clock, week: true, live: false }); }
+  let seenFoods = new Set(got.keys()), seenSlots = null, unseen = 0;
+
+  const mine = () => FOODS_C.filter(f => got.has(f.id)).sort((a, b) => got.get(b.id).t - got.get(a.id).t);
+  const fills = (S, id) => mine().filter(f => S.of(f).includes(id));
+  const need = S => S.need || 1, full = (S, id) => fills(S, id).length >= need(S);
+  const filledKeys = () => new Set(SETS.flatMap(S => S.slots.filter(s => full(S, s[0])).map(s => S.id + ':' + s[0])));
+
+  bus.on('logged', ({ meal }) => {
+    if (phase !== 'home' || !meal) return; const fresh = [];
+    for (const it of meal.items) { const f = it.plant && byKind.get(it.kind); if (f && !got.has(f.id)) { got.set(f.id, { t: ++clock, week: true, live: true }); fresh.push(f); } }
+    if (!fresh.length) return;
+    unseen += fresh.length; dot();
+    if (vis()) render();
+    const f = fresh[0], n = SETS.reduce((s, S) => s + S.of(f).length, 0);
+    setTimeout(() => window.island && island.peek(peekFor(f, fresh.length, n), 2600), still ? 0 : 1500);
+  });
+  function peekFor(f, many, n) {
+    const p = el('div', 'isl-peek'), t = el('i', 'ia-gl'); t.style.setProperty('--gc', chipCol(f.k)); t.style.setProperty('--fc', hexOf(f.col)); t.append(glyph(f.k));
+    p.append(t, el('b', '', many > 1 ? `${many} new foods for your collection` : `New for your collection: ${f.name}`)); return p;
+  }
+
+  function sync() { const today = new Set(); for (let i = 0; i <= NOW; i++) for (const m of DAYS[i].meals || []) for (const it of m.items) { const f = it.plant && byKind.get(it.kind); if (f) today.add(f.id); }
+    for (const [id, g] of [...got]) if (g.live && !today.has(id)) { got.delete(id); seenFoods.delete(id); } }
+
+  const tabB = $('tab-collections'), dotE = el('span', 'cl-dot'); dotE.setAttribute('aria-hidden', 'true'); tabB.append(dotE);
+  function dot() { tabB.classList.toggle('has-new', unseen > 0); tabB.setAttribute('aria-label', unseen > 0 ? `Collections, ${unseen} new` : 'Collections'); }
+
+  const bar = el('div', 'cl-bar glass'), large = el('div', 'cl-large'), mini = el('div', 'cl-mini', 'Collections');
+  large.append(...HD.children); HD.append(bar, large, mini);
+  SC.addEventListener('scroll', () => { const s = Math.max(0, SC.scrollTop);
+    large.style.transform = `translateY(${-s}px)`; large.style.opacity = (1 - ss(8, 44, s)).toFixed(3);
+    bar.style.opacity = ss(26, 58, s).toFixed(3); mini.style.opacity = ss(40, 64, s).toFixed(3); }, { passive: true });
+
+  let openKey = null;
+  function foodTile(f, todo) {
+    const b = el('button', 'cl-f' + (todo ? ' todo' : '') + (!todo && got.get(f.id).week ? ' new' : '')), i = el('i');
+    b.type = 'button'; b.dataset.key = 'f:' + f.id; b.style.setProperty('--c', hexOf(f.col)); i.style.clipPath = SQ58; i.append(glyph(f.k));
+    b.append(i, el('span', '', capF(f.name))); b.setAttribute('aria-expanded', 'false');
+    b.setAttribute('aria-label', capF(f.name) + (todo ? ', not collected yet' : got.get(f.id).week ? ', new this week' : ''));
+    b.addEventListener('click', () => toggle(b, () => foodDetail(f, todo), hexOf(f.col)));
+    return b;
+  }
+  function foodDetail(f, todo) {
+    const box = el('div', 'cl-in'), chips = el('div', 'cl-chips');
+    for (const S of SETS) for (const id of S.of(f)) chips.append(el('span', '', slotName(S, id)));
+    box.append(el('b', '', capF(f.name)), el('p', 'mute', todo ? 'Not in your collection yet. It would count towards:' : 'Counts towards:'), chips);
+    return box;
+  }
+  function slotDetail(S, s, list) {
+    const [id, label, note, sci] = s, box = el('div', 'cl-in'), h = el('b', '', label + (sci ? ' ' : ''));
+    if (sci) h.append(el('em', '', sci));
+    box.append(h); if (note) box.append(el('p', '', note));
+    const N = need(S), short = N - list.length;
+    if (list.length) box.append(el('p', 'mute', `From your ${andList(list.slice(0, 4).map(f => f.name))}${list.length > 4 ? ` and ${list.length - 4} more` : ''}.`));
+    if (list.length && short > 0) { const ideas = FOODS_C.filter(f => !got.has(f.id) && S.of(f).includes(id)).slice(0, 3).map(f => f.name);
+      box.append(el('p', 'mute', `${short} more ${short === 1 ? 'food' : 'foods'} to fill it${ideas.length ? `. Try ${orList(ideas)}` : ''}.`)); }
+    if (!list.length) { const ideas = FOODS_C.filter(f => !got.has(f.id) && S.of(f).includes(id)).slice(0, 3).map(f => f.name);
+      box.append(el('p', 'mute', ideas.length ? `Not yet. Try ${orList(ideas)}.` : 'Not yet.')); }
+    return box;
+  }
+  function slotBtn(S, s) {
+    const list = fills(S, s[0]), N = need(S), n = Math.min(list.length, N), on = n >= N, part = n > 0 && !on;
+    const b = el('button', 'cl-s' + (S.kind ? ' ' + S.kind : '') + (on ? ' on' : part ? ' part' : '')), i = el('i');
+    b.type = 'button'; b.dataset.key = S.id + ':' + s[0]; b.setAttribute('aria-expanded', 'false');
+    b.setAttribute('aria-label', `${s[1]}, ${on ? 'complete' : N > 1 ? `${n} of ${N} foods` : 'not yet'}`);
+    let h;
+    if (S.kind === 'col') { h = hexOf(s[0]); if (on) i.append(svgOf(tickSvg)); if (s[0] === 'white') b.classList.add('light'); }
+    else if (S.kind === 'bug') { const k = s[4]; h = chipCol(k); i.append(glyph(k)); }
+    else if (on || part) { h = hexOf(list[list.length - 1].col); i.append(glyph(list[list.length - 1].k)); }
+    else i.append(el('b', '', '?'));
+    if (h) i.style.setProperty('--h', h);
+
+    if (N > 1 && !on) { const C = 2 * Math.PI * 25, ring = svgOf(`<svg class="cl-ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="25"/>${n ? `<circle class="v" cx="28" cy="28" r="25" stroke-dasharray="${(C * n / N).toFixed(1)} ${C.toFixed(1)}"/>` : ''}</svg>`);
+      i.append(ring); if (n) i.append(el('u', '', `${n}/${N}`)); }
+    b.append(i, el('span', '', s[1]));
+    b.addEventListener('click', () => toggle(b, () => slotDetail(S, s, list), h));
+    return b;
+  }
+
+  function toggle(b, make, h) {
+    const card = b.closest('.pn-card'), det = card.querySelector('.cl-det'), key = b.dataset.key, same = openKey === key;
+    closeAll(same ? null : card);
+    if (same) { openKey = null; return; }
+    openKey = key; b.setAttribute('aria-expanded', 'true');
+    const box = make(); if (h) box.style.setProperty('--h', h);
+    det.firstElementChild.replaceChildren(box); void det.offsetHeight; det.classList.add('on');
+    if (still) det.style.transition = 'none';
+    setTimeout(() => { const r = det.getBoundingClientRect(), sr = SC.getBoundingClientRect(), over = r.bottom - (sr.bottom - 110);
+      if (over > 0) SC.scrollBy({ top: over, behavior: still ? 'auto' : 'smooth' }); }, still ? 0 : 380);
+  }
+  function closeAll(keep) {
+    ROOT.querySelectorAll('[aria-expanded="true"]').forEach(x => x.setAttribute('aria-expanded', 'false'));
+    ROOT.querySelectorAll('.cl-det.on').forEach(d => { if (d.closest('.pn-card') !== keep) d.classList.remove('on'); });
+  }
+  const detBox = () => { const d = el('div', 'cl-det'); d.append(el('div')); d.setAttribute('aria-live', 'polite'); return d; };
+
+  let seg = 'foods';
+  const segBox = el('div', 'pn-seg cl-seg'); segBox.setAttribute('role', 'tablist'); segBox.setAttribute('aria-label', 'Collections'); segBox.append(el('i'));
+  const segBtns = [['foods', 'Foods'], ['sets', 'Sets']].map(([k, label]) => { const b = el('button', '', label); b.type = 'button'; b.setAttribute('role', 'tab');
+    b.addEventListener('click', () => { if (seg === k) return; seg = k; SC.scrollTop = 0; render();
+      if (!still) ROOT.animate([{ opacity: 0, transform: `translateX(${k === 'sets' ? 14 : -14}px)` }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2,.8,.3,1)' }); });
+    segBox.append(b); return [k, b]; });
+  HD.append(segBox);
+
+  function render() {
+    sync(); openKey = null;
+    segBtns.forEach(([k, b], i) => { b.setAttribute('aria-selected', k === seg); if (k === seg) segBox.style.setProperty('--i', i); });
+    const all = mine(), wk = all.filter(f => got.get(f.id).week).length, left = FOODS_C.length - all.length;
+    const kids = [];
+    if (seg === 'sets') {
+      kids.push(el('p', 'cl-lede', 'Each food you collect fills a slot in several sets at once. Tap a slot to see what fills it.'));
+      for (const S of SETS) {
+        const card = el('section', 'pn-card cl-set'), h = el('div', 'cl-h'), n = S.slots.filter(s => full(S, s[0])).length, done = n === S.slots.length;
+        card.setAttribute('aria-label', `${S.name}, ${n} of ${S.slots.length}`);
+        h.append(el('h2', '', S.name));
+        if (done) { const d = el('span', 'cl-done'); d.append(svgOf(starSvg), 'Complete'); h.append(d); } else h.append(el('span', 'cl-n', `${n} of ${S.slots.length}`));
+        const g = el('div', 'cl-grid'); S.slots.forEach(s => g.append(slotBtn(S, s)));
+        card.append(h, el('p', 'cl-sub', S.sub), g, detBox()); kids.push(card);
+      }
+      kids.push(el('p', 'cl-foot', 'Fibre and gut bacteria details are simplified, and everyone responds a bit differently.'));
+      ROOT.replaceChildren(...kids); return;
+    }
+
+    const hero = el('section', 'pn-card cl-hero'), hd = el('div', 'pn-vhead'), cap = el('div'), o = el('output', '', all.length);
+    cap.append(el('b', '', all.length === 1 ? 'food in your collection' : 'foods in your collection'),
+      el('span', '', `${wk ? `${wk} new this week. ` : ''}${left} more to find. Every different plant food counts.`));
+    hd.append(o, cap); hero.append(hd);
+    hero.append(squiggle().set(all.length / FOODS_C.length, `${all.length} of ${FOODS_C.length} foods collected`).node);
+    const grid = el('div', 'cl-foods');
+    all.forEach(f => grid.append(foodTile(f, false)));
+    { grid.append(el('p', 'cl-todoh', 'Still to find')); FOODS_C.filter(f => !got.has(f.id)).forEach(f => grid.append(foodTile(f, true))); }
+    hero.append(grid, detBox());
+    kids.push(hero);
+    ROOT.replaceChildren(...kids);
+  }
+
+  bus.on('tab', t => {
+    if (t !== 'collections') { closeAll(null); openKey = null; return; }
+    render();
+    const newF = [...got.keys()].filter(id => !seenFoods.has(id)), nowSlots = filledKeys(), newS = seenSlots ? [...nowSlots].filter(k => !seenSlots.has(k)) : [];
+    seenFoods = new Set(got.keys()); seenSlots = nowSlots; unseen = 0; dot();
+    if (still) return;
+    newF.forEach((id, i) => ROOT.querySelector(`[data-key="f:${id}"] i`)?.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.16)', offset: .7 }, { transform: 'scale(1)' }], { duration: 460, delay: 380 + i * 90, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'backwards' }));
+    newS.forEach((k, i) => ROOT.querySelector(`[data-key="${k}"] i`)?.animate([{ transform: 'scale(.4)', opacity: .2 }, { transform: 'scale(1.18)', opacity: 1, offset: .7 }, { transform: 'scale(1)' }], { duration: 480, delay: 600 + i * 80, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'backwards' }));
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && openKey && vis()) { const k = openKey; closeAll(null); openKey = null; ROOT.querySelector(`[data-key="${CSS.escape(k)}"]`)?.focus(); } });
+  bus.on('theme', () => { if (vis()) render(); });
+  seenSlots = filledKeys();
+  window.collections = { render, get count() { return got.size; }, foods: FOODS_C, sets: SETS };
+})();
+</script>

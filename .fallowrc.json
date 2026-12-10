@@ -1,0 +1,55 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
+  "minimumVersion": "3.56.0",
+  "entry": ["**/*.test.ts", "**/*.test.tsx"],
+  "ignorePatterns": ["prototype/**"],
+  "rules": {
+    "unused-dev-dependencies": "error",
+    "circular-dependencies": "error",
+    "boundary-violation": "error",
+    "stale-suppressions": "error",
+    "require-suppression-reason": "error"
+  },
+  "health": {
+    "maxCyclomatic": 12,
+    "maxCognitive": 15
+  },
+  "duplicates": {
+    "mode": "mild",
+    "minTokens": 50,
+    "minLines": 5,
+    "minOccurrences": 2,
+    "threshold": 3,
+    "ignoreImports": true
+  },
+  "boundaries": {
+    "zones": [
+      {
+        "name": "repo-check-rules",
+        "patterns": ["tools/repo-checks/src/rules/**"]
+      },
+      {
+        "name": "repo-check-comments",
+        "patterns": ["tools/repo-checks/src/comments/**"]
+      },
+      {
+        "name": "repo-check-core",
+        "patterns": ["tools/repo-checks/src/*.ts"]
+      }
+    ],
+    "rules": [
+      {
+        "from": "repo-check-core",
+        "allow": ["repo-check-rules"]
+      },
+      {
+        "from": "repo-check-rules",
+        "allow": ["repo-check-comments", "repo-check-core"]
+      },
+      {
+        "from": "repo-check-comments",
+        "allow": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,433 @@
+<style>
+
+.island{overflow:hidden;--acc:#EB7D7A;transition:box-shadow .35s,opacity .2s}
+.island.big{box-shadow:0 22px 60px rgba(8,4,12,.34),0 2px 8px rgba(8,4,12,.2)}
+.isl-catch{position:absolute;inset:0;z-index:39}
+.isl-in{position:absolute;left:50%;top:0;color:#fff;transform:translateX(-50%) scale(.95);transform-origin:50% 0;opacity:0;filter:blur(7px);transition:opacity .12s,filter .12s,transform .12s;pointer-events:none}
+.isl-in.on{opacity:1;filter:none;transform:translateX(-50%);pointer-events:auto;transition:opacity .28s ease-out,filter .3s ease-out,transform .5s cubic-bezier(.3,1.45,.5,1)}
+.isl-in button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+.ia-av{position:relative;flex:none;width:28px;height:28px;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--acc) 34%,#141018)}
+.ia-av::before{content:"";position:absolute;inset:0;background:var(--fav) 51% 60%/250% no-repeat;filter:hue-rotate(var(--fur,0deg)) brightness(var(--furb,1))}
+
+.isl-think{display:flex;align-items:center;justify-content:space-between;height:35px;padding:0 13px 0 5px}
+.isl-think .ia-av{width:25px;height:25px}
+.isl-think .ia-av::before{animation:iabob 1.1s ease-in-out infinite}
+.ia-dots{display:flex;gap:5px}
+.ia-dots i{width:6.5px;height:6.5px;border-radius:50%;background:var(--acc);animation:iadot 1.05s ease-in-out infinite}
+.ia-dots i:nth-child(2){animation-delay:.15s}.ia-dots i:nth-child(3){animation-delay:.3s}
+@keyframes iadot{0%,70%,100%{opacity:.3;transform:none}35%{opacity:1;transform:translateY(-3px)}}
+@keyframes iabob{50%{transform:translateY(-1.5px) rotate(-4deg)}}
+
+.isl-peek{display:flex;align-items:center;gap:10px;height:48px;padding:0 15px 0 9px;white-space:nowrap}
+.isl-peek .ia-gl{width:31px;height:31px;border-radius:50%}
+.isl-peek .ia-gl canvas{width:24px;height:24px}
+.isl-peek b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font:700 14.5px/1.1 var(--font)}
+.isl-peek .ok{display:flex;align-items:center;gap:5px;font:600 13.5px/1 var(--display);color:var(--acc)}
+.isl-peek .ok svg{width:21px;height:21px;padding:3.5px;border-radius:50%;background:var(--acc);color:#0D0910}
+.isl-peek .ok path{stroke-dasharray:16;stroke-dashoffset:16;transition:stroke-dashoffset .4s .25s cubic-bezier(.3,1,.5,1)}
+.isl-in.on .isl-peek .ok path{stroke-dashoffset:0}
+
+.ia{width:370px;padding:11px 16px 16px}
+.ia-top{display:flex;align-items:center;justify-content:space-between;height:32px}
+.ia-who{display:flex;align-items:center;gap:8px;font:700 13px/1 var(--font);color:rgba(255,255,255,.62)}
+.ia-tag{font:700 12.5px/1 var(--font);color:rgba(255,255,255,.46);padding-right:6px}
+.ia h3{text-wrap:balance;margin:12px 4px 0;font:600 21px/1.18 var(--display);letter-spacing:-.01em}
+.ia-sub{text-wrap:pretty;margin:6px 4px 0;font:500 14px/1.4 var(--font);color:rgba(255,255,255,.64)}
+.ia-sug{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;margin-top:14px;padding:12px 14px 12px 12px;border-radius:26px;background:rgba(255,255,255,.085)}
+.ia-gl{position:relative;display:grid;place-items:center;width:48px;height:48px;border-radius:17px;background:color-mix(in srgb,var(--gc) 24%,#fff)}
+.ia-gl canvas{width:36px;height:36px}
+
+.ia-gl::after{content:"";position:absolute;right:-3px;bottom:-3px;width:14px;height:14px;border-radius:50%;background:var(--fc,transparent);box-shadow:0 0 0 2.5px var(--ring,#1C1A1F);transition:box-shadow .2s ease-out}
+.isl-peek .ia-gl{--ring:#07050A}
+.isl-peek .ia-gl::after,.ia-old .ia-gl::after{right:-2px;bottom:-2px;width:10px;height:10px;box-shadow:0 0 0 2px var(--ring)}
+.ia-old .ia-gl{--ring:#07050A}
+.ia-row .ia-gl::after{width:12px;height:12px}
+.ia-sug b,.ia-row b{display:block;font:600 17px/1.18 var(--display)}
+.ia-sug p{text-wrap:pretty;margin-top:3px;font:500 13px/1.35 var(--font);color:rgba(255,255,255,.6)}
+.ia-g{align-self:start;padding-top:1px;font:600 22px/1 var(--display);color:var(--acc);white-space:nowrap}
+.ia-old{display:flex;align-items:center;gap:9px;margin:14px 4px -4px;font:600 13px/1.2 var(--font);color:rgba(255,255,255,.6)}
+.ia-old .ia-gl{width:26px;height:26px;border-radius:50%;opacity:.8}
+.ia-old .ia-gl canvas{width:20px;height:20px}
+.ia-old s{text-decoration-thickness:1.5px;text-decoration-color:rgba(255,255,255,.6)}
+.ia-fit{display:flex;gap:9px;align-items:flex-start;margin:13px 4px 0;font:600 14px/1.35 var(--font);color:rgba(255,255,255,.88)}
+.ia-fit i{flex:none;margin-top:4px;width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 26%,transparent)}
+.ia-pace{text-wrap:pretty;display:flex;gap:8px;align-items:flex-start;margin:9px 4px 0;font:600 12.5px/1.35 var(--font);color:rgba(255,255,255,.52)}
+.ia-pace svg{flex:none;width:15px;height:15px;margin-top:.5px}
+.ia-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.ia-btns.one{grid-template-columns:1fr}
+.ia-b{height:48px;border-radius:24px;font:600 16.5px/1 var(--display);color:#fff;background:rgba(255,255,255,.13);transition:transform .15s,background .2s}
+.ia-b:active{transform:scale(.96)}
+.ia-b.pri{background:var(--acc);color:#0D0910}
+.ia-dotsrow{display:flex;gap:10px;margin:14px 4px 2px}
+.ia-c{width:24px;height:24px;border-radius:50%;background:var(--c);display:grid;place-items:center}
+.ia-c svg{width:13px;height:13px;color:#fff}
+.ia-c.miss{background:none;box-shadow:inset 0 0 0 2.5px var(--c);animation:iamiss 1.8s ease-in-out infinite}
+@keyframes iamiss{50%{box-shadow:inset 0 0 0 2.5px var(--c),0 0 0 5px color-mix(in srgb,var(--c) 22%,transparent)}}
+.ia-rows{display:grid;gap:8px;margin-top:12px}
+.ia-row{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:9px 9px 9px 10px;border-radius:24px;background:rgba(255,255,255,.085)}
+.ia-row .ia-gl{width:40px;height:40px;border-radius:14px}
+.ia-row .ia-gl canvas{width:30px;height:30px}
+.ia-row b{font-size:15.5px}
+.ia-row span{display:flex;align-items:center;gap:6px;margin-top:3px;font:600 12.5px/1 var(--font);color:rgba(255,255,255,.58)}
+.ia-row span i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.ia-mini{height:36px;padding:0 16px;border-radius:18px;font:600 15px/1 var(--display);background:var(--acc);color:#0D0910;transition:transform .15s}
+.ia-mini:active{transform:scale(.94)}
+.ia-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.ia-chip{display:grid;justify-items:center;gap:7px;height:76px;align-content:center;border-radius:24px;font:600 15.5px/1 var(--display);color:#fff;background:rgba(255,255,255,.1);transition:transform .3s cubic-bezier(.3,1.6,.5,1),background .2s,color .2s,opacity .25s}
+.ia-chip:active{transform:scale(.95)}
+.ia-chip.on{background:var(--acc);color:#0D0910;transform:scale(1.04)}
+.ia-chips.done .ia-chip:not(.on){opacity:.35}
+.ia-bub{display:flex;gap:3px;align-items:flex-end;height:16px}
+.ia-bub i{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.8px currentColor;opacity:.85}
+.ia-bub i:nth-child(2){width:11px;height:11px}.ia-bub i:nth-child(3){width:7px;height:7px;margin-bottom:8px}
+.ia-bub.none i{opacity:.3}
+
+.ia-tag .ia-dots{height:12.5px;align-items:center;gap:4px;padding-right:2px}
+.ia-tag .ia-dots i{width:6px;height:6px}
+.ia h3,.ia .ia-sub{transition:opacity .3s}
+.ia.mull h3,.ia.mull .ia-sub{opacity:.42}
+.ia-tag{transition:opacity .15s}
+
+.ia-lift{position:absolute;z-index:46;left:0;top:0;margin:0;isolation:isolate;color:#fff;background-color:#1C1A1F;pointer-events:none;will-change:transform;transition:background-color .2s ease-out,color .2s ease-out,border-radius .22s ease-out,box-shadow .22s ease-out,transform .26s cubic-bezier(.3,1.5,.5,1)}
+.ia-lift::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:var(--litg);opacity:0;transition:opacity .2s ease-out}
+.ia-lift *{transition:color .2s ease-out,opacity .15s}
+.ia-lift.lit{background-color:var(--litc);color:var(--ink);border-radius:32px;transform:translateY(-8px);box-shadow:0 22px 50px color-mix(in srgb,var(--ink) 22%,transparent),0 2px 6px color-mix(in srgb,var(--ink) 10%,transparent)}
+.ia-lift.lit::before{opacity:1}
+.ia-lift.lit .ia-txt p,.ia-lift.lit .ia-txt span{color:var(--mute)}
+.ia-lift.lit .ia-g{color:var(--deep)}
+.ia-lift.lit .ia-mini{opacity:0}
+.ia-lift.lit .ia-gl::after{box-shadow:0 0 0 2.5px #fff}
+
+.askp{position:absolute;z-index:19;left:50%;bottom:98px;width:170px;height:52px;border-radius:26px;overflow:hidden;transform:translateX(-50%);color:var(--ink);transition:opacity .25s,scale .2s}
+.askp:active{scale:.97}
+.busy .askp{opacity:0;pointer-events:none}
+.askmic{position:absolute;left:6px;top:50%;width:40px;height:40px;margin-top:-20px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--brand),var(--deep));box-shadow:0 4px 12px color-mix(in srgb,var(--deep) 32%,transparent),0 0 0 calc(var(--amp,0)*8px) color-mix(in srgb,var(--brand) 32%,transparent)}
+.askmic svg{width:21px;height:21px}
+.asklab{position:absolute;left:56px;top:50%;transform:translateY(-50%);white-space:nowrap;font:600 17px/1 var(--display);transition:opacity .2s,transform .35s cubic-bezier(.3,1.4,.5,1)}
+.askp.live .asklab,.askp.mini .asklab{opacity:0;transform:translate(-10px,-50%)}
+.askq{position:absolute;left:56px;top:50%;width:244px;transform:translateY(-50%);text-align:left;font:700 15.5px/1.3 var(--font);opacity:0;transition:opacity .2s}
+.askp.live .askq{opacity:1}
+.askq span{display:inline-block;margin-right:.25em;opacity:0;transform:translateY(6px);filter:blur(3px);transition:opacity .2s,transform .32s cubic-bezier(.3,1.5,.5,1),filter .2s}
+.askq span.in{opacity:1;transform:none;filter:none}
+.askwave{position:absolute;right:16px;top:50%;height:22px;margin-top:-11px;display:flex;gap:3px;align-items:center;opacity:0;transition:opacity .2s}
+.askp.live .askwave{opacity:1}
+.askwave i{width:3.5px;height:22px;border-radius:2px;background:var(--deep);transform:scaleY(.18)}
+.askfly{position:absolute;z-index:39;left:0;top:0;width:244px;font:700 15.5px/1.3 var(--font);color:var(--ink);pointer-events:none;transform-origin:50% 50%;will-change:transform,opacity}
+@media (prefers-reduced-motion:reduce){.isl-in,.isl-in.on,.askq span,.asklab,.ia-chip,.ia-lift,.ia-lift *,.ia-lift::before,.ia h3,.ia .ia-sub{transition:none}.ia-dots i,.isl-think .ia-av::before,.ia-c.miss{animation:none}.ia-dots i{opacity:1}}
+</style>
+
+<button type="button" class="askp glass" id="askp" aria-label="Ask Max">
+  <span class="askmic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span>
+  <span class="asklab">Ask Max</span>
+  <span class="askq" id="askq" aria-live="polite"></span>
+  <span class="askwave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+</button>
+
+<script>
+(() => {
+
+function spring(apply) {
+  const x = {}, v = {}, t = {}; let k = 400, c = 30, raf = 0, waiters = [];
+  const flush = () => waiters.splice(0).forEach(f => f());
+  return { x, go(to, o = {}) {
+    k = o.k || 400; c = o.c || 30;
+    for (const key in to) { t[key] = to[key]; if (x[key] == null) { x[key] = to[key]; v[key] = 0; } }
+    if (still || o.snap) { for (const key in t) { x[key] = t[key]; v[key] = 0; } apply(x); cancelAnimationFrame(raf); raf = 0; flush(); return Promise.resolve(); }
+    const p = new Promise(r => waiters.push(r));
+    if (!raf) { let last = performance.now();
+      const tick = now => { let dt = Math.min(.05, (now - last) / 1000), moving = false; last = now;
+        while (dt > 1e-6) { const h = Math.min(dt, 1 / 240); dt -= h; for (const key in t) { v[key] += (-k * (x[key] - t[key]) - c * v[key]) * h; x[key] += v[key] * h; } }
+        for (const key in t) if (Math.abs(x[key] - t[key]) > .25 || Math.abs(v[key]) > 4) moving = true;
+        if (!moving) for (const key in t) { x[key] = t[key]; v[key] = 0; }
+        apply(x); if (moving) raf = requestAnimationFrame(tick); else { raf = 0; flush(); } };
+      raf = requestAnimationFrame(tick); }
+    return p; } };
+}
+const pause = ms => wait(still ? 0 : ms);
+const mk = (tag, cls, text, kids) => { const e = el(tag, cls, text); if (kids) e.append(...kids.filter(Boolean)); return e; };
+const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+const isl = $('island'), inner = el('div', 'isl-in'), catcher = el('div', 'isl-catch');
+isl.append(inner); catcher.hidden = true; scr.insertBefore(catcher, isl);
+isl.style.setProperty('--fav', `url(${ART.frames.idle || ''})`);
+const accent = () => isl.style.setProperty('--acc', (PALETTES[theme] || PALETTES[0]).fur);
+accent(); bus.on('theme', accent);
+const REST = { w: 122, h: 35, r: 20 }, K = { open: { k: 300, c: 25 }, think: { k: 430, c: 30 }, close: { k: 440, c: 36 }, peek: { k: 380, c: 26 }, morph: { k: 320, c: 27 } };
+const shape = spring(x => { isl.style.width = x.w.toFixed(2) + 'px'; isl.style.height = x.h.toFixed(2) + 'px'; isl.style.left = (195 - x.w / 2).toFixed(2) + 'px'; isl.style.borderRadius = Math.min(x.r, x.h / 2).toFixed(2) + 'px'; });
+shape.go(REST, { snap: true });
+let mode = 'rest', gen = 0, idle = Promise.resolve(), idleRes = null;
+const hold = () => { if (!idleRes) idle = new Promise(r => { idleRes = r; }); };
+const free = () => { if (idleRes) { idleRes(); idleRes = null; } };
+const card = on => { isl.classList.toggle('big', on); isl.style.pointerEvents = on ? 'auto' : ''; catcher.hidden = !on; };
+async function content(node, w) {
+  if (inner.classList.contains('on')) { inner.classList.remove('on'); await pause(120); }
+  inner.style.width = w + 'px'; inner.replaceChildren(node); return inner.offsetHeight;
+}
+const avatar = () => el('i', 'ia-av');
+function thinkNode() { return mk('div', 'isl-think', null, [avatar(), mk('span', 'ia-dots', null, [el('i'), el('i'), el('i')])]); }
+function peekNode(c) { if (typeof c !== 'string') return c; const n = el('div', 'isl-peek'); n.append(avatar(), el('b', '', c)); return n; }
+
+async function open(node) {
+  const g = ++gen, from = mode; mode = 'card'; hold(); isl.classList.add('open'); card(true);
+  const h = await content(node, 370); if (g !== gen) return;
+  shape.go({ w: 370 }, K.open);
+  const settled = pause(45).then(() => g === gen && shape.go({ h, r: 42 }, K.open));
+  await pause(from === 'card' ? 70 : 220); if (g !== gen) return;
+  inner.classList.add('on'); await settled;
+}
+async function think() {
+  const g = ++gen; mode = 'think'; hold(); isl.classList.add('open'); card(false);
+  await content(thinkNode(), 180); if (g !== gen) return;
+  const s = shape.go({ w: 180, h: 35, r: 20 }, K.think);
+  await pause(110); if (g !== gen) return; inner.classList.add('on'); await s;
+}
+
+async function morph(node) {
+  if (mode !== 'card') return open(node);
+  const g = ++gen, old = inner.firstElementChild;
+  if (still || !old) { inner.replaceChildren(node); shape.go({ h: inner.offsetHeight, r: 42 }, { snap: true }); return; }
+  Object.assign(old.style, { position: 'absolute', left: 0, top: 0, width: '370px' }); old.inert = true;
+  inner.append(node); const h = inner.offsetHeight;
+  old.animate([{ opacity: 1, filter: 'blur(0)' }, { opacity: 0, filter: 'blur(5px)' }], { duration: 170, easing: 'ease-in', fill: 'forwards' });
+  node.animate([{ opacity: 0, transform: 'translateY(8px) scale(.985)', filter: 'blur(5px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 260, delay: 80, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' });
+  const s = shape.go({ h, r: 42 }, K.morph);
+  await wait(360); if (old.isConnected) old.remove(); if (g !== gen) return; await s;
+}
+async function close() {
+  if (mode === 'rest') return; const g = ++gen; mode = 'closing'; inner.classList.remove('on'); card(false);
+  await shape.go(REST, K.close); if (g !== gen) return;
+  mode = 'rest'; isl.classList.remove('open'); inner.replaceChildren(); free();
+}
+async function peek(c, ms = 2200) {
+  while (mode !== 'rest') await idle;
+  const g = ++gen; mode = 'peek'; hold(); isl.classList.add('open'); card(false);
+  await content(peekNode(c), 330); if (g !== gen) return;
+  const s = shape.go({ w: 330, h: 48, r: 24 }, K.peek);
+  await pause(150); if (g !== gen) return; inner.classList.add('on');
+  await s; await wait(ms); if (g !== gen) return; await close();
+}
+catcher.addEventListener('pointerdown', e => { e.preventDefault(); close(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && mode === 'card') close(); });
+bus.on('tab', () => { if (mode === 'card') close(); });
+window.island = { peek, open, morph, close, think, get mode() { return mode; } };
+
+function tickNode(t) {
+  const n = el('div', 'isl-peek'), ok = el('span', 'ok');
+  ok.innerHTML = CHECK; ok.append('today');
+  n.append(tile(t.kind), el('b', '', t.title), ok); n.setAttribute('aria-label', t.title + ', done today'); return n;
+}
+bus.on('ticked', ({ tweak }) => { if (tweak) peek(tickNode(tweak), 2200); });
+
+const colOf = s => (KMETA[s.kind] || [])[1];
+const colour = id => COLOURS.find(c => c.id === id) || { id, hex: '#999' };
+const colName = id => id === 'brown' ? 'grains, seeds or beans' : id;
+
+const declined = new Set();
+const taken = () => new Set([...PLAN.habits, ...PLAN.tweaks].map(t => t.id).concat([...declined]));
+const active = () => PLAN.tweaks.filter(t => t.state === 'active');
+const latest = () => { const a = active(); return a[a.length - 1] || null; };
+
+const full = () => active().length >= PLAN.profile.pace;
+const nick = t => NICK[t.id] || t.title.toLowerCase();
+const ateThisWeek = s => weekPlants().some(p => p.kind === s.kind);
+
+function ranked(gentle) { const have = weekColours(), tk = taken(), v = goalMet();
+
+  return SWAPS.filter(s => !tk.has(s.id)).map(s => ({ s, fresh: !have.has(colOf(s)), newp: !ateThisWeek(s) }))
+    .sort((a, b) => (v ? b.newp - a.newp : 0) || (b.fresh - a.fresh) || (gentle ? a.s.g - b.s.g : b.s.g - a.s.g)).map(o => o.s); }
+
+const saysColour = s => /colou?r/i.test(s.why) || new RegExp(`\\b${colOf(s)}\\b`, 'i').test(s.why);
+function fit(s, text) {
+  const id = colOf(s), c = colour(id);
+  const t = text || (!weekColours().has(id) && !saysColour(s) ? (id === 'brown' ? 'You haven’t had any grains, seeds or beans this week.' : `You haven’t had anything ${id} this week.`)
+    : !ateThisWeek(s) ? 'A plant you haven’t had this week, so a new crowd for your gut.' : `An easy add to the ${s.for} you already have.`);
+  const p = mk('p', 'ia-fit', null, [el('i')]); p.querySelector('i').style.setProperty('--c', c.hex); p.append(t); return p;
+}
+function tile(kind) { const t = el('span', 'ia-gl'); t.style.setProperty('--gc', chipCol(kind)); t.style.setProperty('--fc', colour((KMETA[kind] || [])[1]).hex); t.append(glyph(kind)); return t; }
+function top(tag) { return mk('div', 'ia-top', null, [mk('div', 'ia-who', null, [avatar(), el('span', '', 'Max')]), el('span', 'ia-tag', tag)]); }
+function sug(s) { const b = mk('div', 'ia-sug', null, [tile(s.kind), mk('div', 'ia-txt', null, [el('b', '', s.title), el('p', '', s.why)]), el('span', 'ia-g', `+${s.g} g`)]); b.dataset.id = s.id; return b; }
+function btn(text, pri, fn) { const b = el('button', 'ia-b' + (pri ? ' pri' : ''), text); b.type = 'button'; b.addEventListener('click', fn); return b; }
+const btns = (...b) => mk('div', 'ia-btns' + (b.length < 2 ? ' one' : ''), null, b);
+const days = t => (t.days || []).filter(Boolean).length;
+
+async function lift(s, node, go) {
+  const r = local(node);
+  if (still) { node.style.visibility = 'hidden'; go(r); close(); return; }
+  const c = node.cloneNode(true), a = node.querySelectorAll('canvas'), b = c.querySelectorAll('canvas');
+  b.forEach((cv, i) => { cv.width = a[i].width; cv.height = a[i].height; cv.getContext('2d').drawImage(a[i], 0, 0); });
+  const pn = $('pn'); if (pn) for (const k of pn.style) if (k.startsWith('--')) c.style.setProperty(k, pn.style.getPropertyValue(k));
+  const lc = `color-mix(in srgb,${chipCol(s.kind)} 10%,#fff)`;
+  c.style.setProperty('--litc', lc); c.style.setProperty('--litg', `linear-gradient(180deg,${lc},#fff 62%)`); c.style.setProperty('--acc', isl.style.getPropertyValue('--acc'));
+  c.classList.add('ia-lift'); c.removeAttribute('data-id'); c.inert = true; c.setAttribute('aria-hidden', 'true');
+  Object.assign(c.style, { left: r.x + 'px', top: r.y + 'px', width: node.offsetWidth + 'px', height: node.offsetHeight + 'px' });
+  scr.append(c); node.style.visibility = 'hidden'; void c.offsetWidth; c.classList.add('lit');
+  close(); await wait(210);
+  go(local(c));
+
+  const f = [...scr.querySelectorAll('.pn-fly')].pop();
+  c.style.transition = 'none'; c.querySelectorAll('*').forEach(x => { x.style.transition = 'none'; });
+  if (!f) { c.remove(); return; }
+  const fr = local(f); c.style.left = c.style.top = '0px'; c.style.transform = `translate(${fr.x}px,${fr.y}px)`; c.style.boxShadow = 'none';
+  await tween(150, t => { c.style.transform = f.style.transform; c.style.opacity = (1 - t).toFixed(3); });
+  c.remove();
+}
+const add = (s, node) => lift(s, node, from => addTweak(s.id, from));
+function swapIn(old, s, node) {
+  lift(s, node, from => { const i = PLAN.tweaks.indexOf(old), t = mkTweak(s.id, 'active');
+    if (i >= 0) PLAN.tweaks[i] = t; else PLAN.tweaks.push(t); declined.add(old.id);
+    bus.emit('tweak-swapped', { old, tweak: t, from }); });
+}
+
+function limitCard(tag) {
+  const act = active(), n = PLAN.profile.pace;
+  const rows = mk('div', 'ia-rows', null, act.map(t => { const meta = el('span'), dot = el('i'), d = days(t);
+    dot.style.setProperty('--c', colour(colOf(t)).hex); meta.append(dot, d ? `${cap(NUM[d] || String(d))} day${d > 1 ? 's' : ''} so far` : 'Starts today');
+    return mk('div', 'ia-row', null, [tile(t.kind), mk('div', 'ia-txt', null, [el('b', '', t.title), meta])]); }));
+  return mk('div', 'ia', null, [top(tag || 'This week'), el('h3', '', n === 1 ? 'You’ve got your tweak for this week.' : `You’ve got your ${NUM[n] || n} for this week.`),
+    el('p', 'ia-sub', 'Want to swap one instead?'), rows,
+    btns(btn('Not now', false, close), btn('Swap', true, () => morph(swapCard({ head: `Swap the ${nick(latest())} one for this?` }))))]);
+}
+
+function suggestCard(list, i, o = {}) {
+  if (full()) return limitCard(o.tag);
+  const c = mk('div', 'ia', null, [top(o.tag || 'Suggestion')]);
+  if (o.head) c.append(el('h3', '', o.head));
+  if (!list.length) { c.append(el('h3', '', 'You’ve tried every swap I know.'), el('p', 'ia-sub', 'Keep these going. That’s how they become habits.'), btns(btn('Nice', true, close))); return c; }
+  const s = list[i % list.length], b = sug(s);
+  if (!o.head) c.append(el('h3', '', i ? 'Or how about this?' : 'Here’s one for you'));
+  c.append(b, fit(s));
+  if (o.note) c.append(o.note);
+  c.append(btns(btn(list.length > 1 ? 'Another' : 'Not now', false, () => list.length > 1 ? morph(suggestCard(list, i + 1, Object.assign({}, o, { head: null, note: null }))) : close()), btn('Add', true, () => add(s, b))));
+  return c;
+}
+
+function swapCard(o = {}) {
+  const old = latest();
+  if (!old) return suggestCard(ranked(), 0, { tag: 'Swap', head: 'Nothing to swap yet. Try this one?' });
+  const have = weekColours(), pool = SWAPS.filter(s => !taken().has(s.id)).sort((a, b) => Math.abs(a.g - old.g) - Math.abs(b.g - old.g) || (!have.has(colOf(b)) - !have.has(colOf(a))));
+  const s = pool[0]; if (!s) return suggestCard([], 0, { tag: 'Swap' });
+  const b = sug(s), oldRow = mk('p', 'ia-old', null, [tile(old.kind), el('span', '', 'Replaces '), el('s', '', old.title.toLowerCase())]);
+  const grams = s.g === old.g ? `The same ${s.g} g.` : `${s.g < old.g ? 'A bit less' : 'A bit more'}: ${s.g} g instead of ${old.g} g.`;
+  const c = mk('div', 'ia', null, [top('Swap'), el('h3', '', o.head || 'Fair enough. Try this instead?'), oldRow, b,
+    fit(s, grams + (have.has(colOf(s)) || saysColour(s) ? '' : ` And it’s ${colName(colOf(s))}, which you haven’t had this week.`))]);
+  c.append(btns(btn('Keep it', false, close), btn('Swap', true, () => swapIn(old, s, b))));
+  return c;
+}
+
+function varietyCard() {
+  const have = weekColours(), missing = COLOURS.filter(c => !have.has(c.id)), pool = SWAPS.filter(s => !taken().has(s.id)).sort((a, b) => b.g - a.g), picks = [], atPace = full(), old = latest();
+  for (const c of missing) { const s = pool.find(s => colOf(s) === c.id && !picks.includes(s)); if (s) picks.push(s); if (picks.length === 2) break; }
+  for (const s of pool) if (picks.length < 2 && !picks.includes(s) && (!have.has(colOf(s)) || !ateThisWeek(s))) picks.push(s);
+  for (const s of pool) if (picks.length < 2 && !picks.includes(s)) picks.push(s);
+  const n = missing.length, head = n ? `${cap(NUM[n])} colour${n > 1 ? 's' : ''} to go this week` : 'Every colour this week. Show-off.';
+  const names = missing.map(c => colName(c.id)), sub = n ? `No ${names.length > 1 ? names.slice(0, -1).join(', ') + ' or ' + names[names.length - 1] : names[0]} yet. Different colours feed different microbes.` : 'Different colours feed different microbes. Here are two new plants anyway.';
+
+  const dots = mk('div', 'ia-dotsrow', null, COLOURS.map(c => { const d = el('i', 'ia-c' + (have.has(c.id) ? '' : ' miss')); d.style.setProperty('--c', c.hex); d.title = c.label; if (have.has(c.id)) d.innerHTML = CHECK; return d; }));
+  dots.setAttribute('role', 'img'); dots.setAttribute('aria-label', `Colours this week: ${COLOURS.filter(c => have.has(c.id)).map(c => c.label.toLowerCase()).join(', ') || 'none'}. Missing: ${names.join(', ') || 'none'}.`);
+  const swapping = atPace && old;
+  const rows = mk('div', 'ia-rows', null, picks.map(s => { const row = el('div', 'ia-row'), meta = el('span'), dot = el('i'), a = el('button', 'ia-mini', swapping ? 'Swap' : 'Add');
+    dot.style.setProperty('--c', colour(colOf(s)).hex); meta.append(dot, `+${s.g} g` + (!have.has(colOf(s)) ? `, ${colName(colOf(s))}` : ', new this week'));
+    a.type = 'button'; a.setAttribute('aria-label', swapping ? `Swap the ${nick(old)} one for ${s.title.toLowerCase()}` : 'Add ' + s.title);
+    a.addEventListener('click', () => swapping ? swapIn(old, s, row) : add(s, row));
+    row.append(tile(s.kind), mk('div', 'ia-txt', null, [el('b', '', s.title), meta]), a); return row; }));
+  const note = swapping && picks.length ? el('p', 'ia-fit', `You’ve got your ${PLAN.profile.pace === 1 ? 'tweak' : NUM[PLAN.profile.pace]} for this week, so these swap with the ${nick(old)} one.`) : null;
+  return mk('div', 'ia', null, [top('Variety'), el('h3', '', head), el('p', 'ia-sub', sub), dots, note, picks.length ? rows : null].filter(Boolean));
+}
+
+function gutCard() {
+  const row = el('div', 'ia-chips'), c = mk('div', 'ia', null, [top('Gut check'), el('h3', '', 'Any bloating this week?'), el('p', 'ia-sub', 'More fibre can take some getting used to. This helps me pace your tweaks.'), row]);
+  for (const [v, label, n] of [['none', 'None', 0], ['a bit', 'A bit', 2], ['lots', 'Lots', 3]]) {
+    const bub = el('span', 'ia-bub' + (n ? '' : ' none')); for (let i = 0; i < Math.max(1, n); i++) bub.append(el('i'));
+    const b = el('button', 'ia-chip'); b.type = 'button'; b.append(bub, label); b.addEventListener('click', () => gutAnswer(v, b, row, c)); row.append(b);
+  }
+  return c;
+}
+async function gutAnswer(v, b, row, c) {
+  if (row.classList.contains('done')) return; row.classList.add('done'); b.classList.add('on'); row.querySelectorAll('button').forEach(x => { x.disabled = true; });
+  PLAN.gut.bloat = v; bus.emit('gut-checked', { bloat: v });
+
+  const g = gen, tag = c.querySelector('.ia-tag');
+  await pause(260); if (g !== gen || mode !== 'card') return;
+  tag.style.opacity = 0; await pause(150); tag.replaceChildren(mk('span', 'ia-dots', null, [el('i'), el('i'), el('i')])); tag.style.opacity = 1; c.classList.add('mull');
+  await pause(800); if (g !== gen || mode !== 'card') return;
+  if (v === 'lots') return morph(mk('div', 'ia', null, [top('Gut check'), el('h3', '', 'Let’s hold here for a week.'), el('p', 'ia-sub', 'Going slowly is what keeps more fibre comfortable. Your tweaks stay as they are.'),
+    mk('p', 'ia-pace', 'If it doesn’t settle, it’s worth mentioning to your GP.'), btns(btn('Sounds good', true, close))]));
+  morph(suggestCard(ranked(v === 'a bit'), 0, { tag: 'Gut check', head: v === 'a bit' ? 'Let’s keep it gentle, then.' : 'Your gut’s coping. Ready when you are.', note: v === 'a bit' ? el('p', 'ia-sub', 'A small one, so your gut can keep up.') : null }));
+}
+
+const NICK = { flax: 'seeds', beans: 'beans', pear: 'pear', hummus: 'hummus', berries: 'berries', kiwi: 'kiwi', chia: 'chia', rye: 'rye', cabbage: 'cabbage', lentils: 'lentil' };
+const KINDS = ['suggest', 'swap', 'variety', 'ready'];
+const ASK = {
+  suggest: () => 'Can you suggest a new one?',
+  swap: () => { const t = latest(); return t ? `I don’t fancy the ${nick(t)} one. Swap it?` : 'Can I swap one of my tweaks?'; },
+  variety: () => 'How do I get more variety?',
+  ready: () => 'Am I ready for another tweak?'
+};
+const ANSWER = { suggest: () => suggestCard(ranked(), 0), swap: () => swapCard(), variety: varietyCard, ready: () => full() ? limitCard() : gutCard() };
+const pill = $('askp'), q = $('askq'), lab = pill.querySelector('.asklab'), bars = [...pill.querySelectorAll('.askwave i')];
+let running = false, talking = false, ki = 0, amp = 0, wraf = 0;
+
+{ const m = $('speak').querySelector('.i-mic'); if (m) { const c = m.cloneNode(true); c.removeAttribute('class'); pill.querySelector('.askmic').replaceChildren(c); } }
+
+const restW = () => { const w = lab.offsetWidth; return w ? Math.round(56 + w + 20) : 170; };
+const pshape = spring(x => { pill.style.width = x.w.toFixed(1) + 'px'; pill.style.height = x.h.toFixed(1) + 'px'; pill.style.borderRadius = (x.h / 2).toFixed(1) + 'px'; });
+let mini = false;
+const fitRest = () => { if (!running) pshape.go({ w: mini ? 52 : restW(), h: 52 }, { snap: true }); };
+fitRest(); bus.on('tab', fitRest); document.fonts && document.fonts.ready.then(fitRest);
+
+function setMini(on) { if (on === mini || running) return; mini = on; pill.classList.toggle('mini', on); pshape.go({ w: on ? 52 : restW(), h: 52 }, on ? { k: 420, c: 30 } : { k: 340, c: 25 }); }
+for (const id of ['pscroll', 'cscroll', 'list']) { const PS = $(id); let prevY = 0, anchor = 0, dir = 0;
+  PS.addEventListener('scroll', () => { const y = PS.scrollTop, d = Math.sign(y - prevY); if (d && d !== dir) { dir = d; anchor = prevY; } prevY = y;
+    if (y < 24) setMini(false); else if (dir > 0 && y - anchor > 14) setMini(true); else if (dir < 0 && anchor - y > 14) setMini(false); }, { passive: true }); }
+bus.on('tab', () => setMini(false));
+function wave(now) {
+  const t = now / 1000; amp += ((talking ? .45 + .55 * Math.abs(n1(t * 8, 4)) : .12) - amp) * .2;
+  pill.style.setProperty('--amp', still ? 0 : amp.toFixed(3));
+  bars.forEach((b, i) => { b.style.transform = `scaleY(${(still ? .5 : clamp(.16 + amp * (.35 + .65 * Math.abs(n1(t * 9 + i * 1.7, i))), .16, 1)).toFixed(3)})`; });
+  wraf = requestAnimationFrame(wave);
+}
+async function listen(text) {
+  mini = false; pill.classList.remove('mini'); q.replaceChildren(); pill.classList.add('live'); pill.setAttribute('aria-label', 'Listening'); cancelAnimationFrame(wraf); wraf = requestAnimationFrame(wave);
+  await pshape.go({ w: 358, h: 52 }, { k: 340, c: 24 }); await pause(260); talking = true;
+  for (const w of text.split(' ')) {
+    const s = el('span', '', w); q.append(s); void s.offsetWidth; s.classList.add('in');
+    pshape.go({ h: Math.max(52, q.offsetHeight + 24) }, { k: 340, c: 24 });
+    await wait(still ? 20 : 150 + Math.random() * 130);
+  }
+  talking = false; await pause(480);
+}
+
+async function send() {
+  const r = local(q), fly = el('div', 'askfly', [...q.children].map(w => w.textContent).join(' ')); fly.style.left = r.x + 'px'; fly.style.top = r.y + 'px'; fly.style.width = r.w + 'px';
+  scr.append(fly); q.replaceChildren(); pill.classList.remove('live'); pill.setAttribute('aria-label', 'Ask Max');
+  pshape.go({ w: restW(), h: 52 }, { k: 380, c: 30 }).then(() => cancelAnimationFrame(wraf));
+  const dx = 195 - (r.x + r.w / 2), dy = 28 - (r.y + r.h / 2); let thinking = null;
+  await tween(560, t => { const e = t * t * (3 - 2 * t); fly.style.transform = `translate(${(dx * e).toFixed(1)}px,${(dy * e - Math.sin(Math.PI * t) * 18).toFixed(1)}px) scale(${lerp(1, .22, e).toFixed(3)})`; fly.style.opacity = (1 - ss(.5, .95, t)).toFixed(2);
+    if (t > .5 && !thinking) thinking = think(); });
+  fly.remove(); await (thinking || think());
+}
+async function run(kind) {
+  if (!ANSWER[kind] || running || phase !== 'home') return; running = true; pill.setAttribute('aria-busy', 'true');
+  try {
+    if (mode !== 'rest') await close();
+    const text = ASK[kind]();
+    await listen(text); await send();
+    await pause(900);
+    await open(ANSWER[kind]());
+  } finally { running = false; pill.removeAttribute('aria-busy'); }
+}
+
+const SEGQ = { today: ['suggest', 'variety'], progress: ['ready'], week: ['suggest', 'variety', 'swap'], collections: ['variety', 'suggest'] }, kiSeg = {};
+pill.addEventListener('click', () => { if (running) return; const sg = tab === 'plan' ? ((window.planUI && planUI.seg) || 'week') : tab, list = SEGQ[sg] || KINDS, n = kiSeg[sg] || 0; kiSeg[sg] = n + 1; run(list[n % list.length]); });
+
+function goalCard() {
+  return mk('div', 'ia', null, [top('Goal reached'), el('h3', '', 'You’ve reached your fibre goal.'),
+    el('p', 'ia-sub', `Your usual day is ${usualG()} g. Next: ${PLANT_GOAL} different plants a week. Each new plant feeds a different kind of gut microbe.`),
+    btns(btn('Later', false, close), btn('Show me', true, async () => { await close(); window.planUI && planUI.setSeg('variety'); }))]);
+}
+async function goal() { if (running || phase !== 'home') return; if (mode !== 'rest') await close(); await open(goalCard()); }
+window.ask = { run, goal, kinds: KINDS, get busy() { return running; } };
+})();
+</script>

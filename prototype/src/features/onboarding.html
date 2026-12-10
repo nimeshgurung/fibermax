@@ -1,0 +1,448 @@
+<style>
+
+.onb>.ob-scene{pointer-events:none}
+.ob-scene{position:absolute;inset:0}
+.ob-head{position:absolute;left:0;right:0;top:76px;text-align:center;color:var(--ink);opacity:0;transform:translateY(12px) scale(.94);transition:opacity .25s,transform .25s}
+.ob-head.on{opacity:1;transform:none;transition:opacity .35s,transform .6s cubic-bezier(.3,1.45,.5,1)}
+.ob-big{display:flex;align-items:last baseline;justify-content:center;gap:2px;font:700 54px/1 var(--display);letter-spacing:-.035em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ob-big small{font:600 22px/1 var(--display);letter-spacing:-.01em;color:var(--mute);margin-right:5px}
+.ob-big .u{font-size:26px;letter-spacing:0;margin-left:3px}
+.ob-big output{display:inline-block;min-width:1.1em;text-align:right}
+.ob-to{display:inline-flex;align-items:last baseline;transition:opacity .35s,transform .6s cubic-bezier(.3,1.5,.5,1)}
+.ob-to.hide{opacity:0;transform:translateX(-10px)}
+.ob-to svg{width:30px;height:30px;margin:0 8px 0 12px;align-self:center;color:var(--mute)}
+.ob-grad{background:linear-gradient(100deg,var(--c1),var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ob-sub{margin-top:9px;font:700 15px/1.2 var(--font);color:var(--mute)}
+
+.words .ob-said{width:100%;text-align:center;text-wrap:balance}
+.words .ob-said span{display:inline-block;padding:1px 5px 2px;margin:0 -3px}
+
+.ob-panel{position:absolute;left:0;top:0;width:390px;height:844px;background:#fff;border-radius:32px 32px 0 0;box-shadow:0 -12px 40px color-mix(in srgb,var(--ink) 9%,transparent);will-change:transform;opacity:0;transition:opacity .3s}
+.ob-panel.on{opacity:1}
+.ob-step{position:absolute;left:0;right:0;top:0;padding:26px 22px 0;display:flex;flex-direction:column;align-items:center;text-align:center;opacity:0;visibility:hidden;transform:translateY(18px);transition:opacity .18s,transform .18s,visibility 0s .18s}
+.ob-step.on{opacity:1;visibility:visible;transform:none;transition:opacity .3s .1s,transform .6s .1s cubic-bezier(.3,1.4,.5,1)}
+.ob-mic{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--brand),var(--deep));box-shadow:0 12px 26px color-mix(in srgb,var(--deep) 40%,transparent),0 0 0 calc(var(--amp,0)*20px) color-mix(in srgb,var(--brand) 32%,transparent);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.ob-mic svg{width:36px;height:36px}
+.ob-mic:active{transform:scale(.92)}
+.ob-step.on .ob-mic{animation:obpop .6s .12s cubic-bezier(.3,1.6,.5,1) backwards}
+@keyframes obpop{from{transform:scale(.4)}}
+.ob-hint{margin-top:10px;font:700 14px/1 var(--font);color:var(--ink);min-height:14px}
+.ob-type{margin-top:12px;padding:6px 10px;font:700 14px/1 var(--font);color:var(--mute);transition:opacity .25s}
+.ob-panel.live .ob-type{opacity:0;pointer-events:none}
+.ob-panel.live .ob-mic{pointer-events:none}
+.ob-line{max-width:346px;font:600 15.5px/1.4 var(--font);color:var(--ink)}
+.ob-line b{font-weight:800}
+.ob-go{margin-top:16px;min-width:230px;height:54px;padding:0 34px;border-radius:27px;background:var(--ink);color:#fff;font:700 18px/54px var(--display);box-shadow:0 10px 24px color-mix(in srgb,var(--ink) 22%,transparent);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.ob-go:active{transform:scale(.95)}
+.ob-step[data-step="tweaks"] .ob-go{margin-top:0}
+.ob-q{font:700 22px/1.15 var(--display);letter-spacing:-.01em;color:var(--ink);margin:0}
+
+.ob-paces{display:grid;grid-template-columns:repeat(3,108px);justify-content:center;gap:10px;margin-top:16px}
+.ob-pace{position:relative;height:148px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 8px 8px;color:var(--ink);transition:transform .55s cubic-bezier(.3,1.7,.45,1),color .25s}
+.ob-pace>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 0 transparent);transition:filter .3s}
+.ob-pace>svg path{fill:color-mix(in srgb,var(--soft) 62%,#fff);stroke:color-mix(in srgb,var(--ink) 7%,transparent);stroke-width:1;transition:fill .25s,stroke .25s}
+.ob-pace[aria-checked="true"]{transform:scale(1.05);color:#fff}
+.ob-pace[aria-checked="true"]>svg{filter:drop-shadow(0 10px 16px color-mix(in srgb,var(--deep) 38%,transparent))}
+
+.ob-pace[aria-checked="true"]>svg path{fill:color-mix(in srgb,var(--deep) 72%,var(--ink));stroke:transparent}
+.ob-pace:active{transform:scale(.96)}
+.ob-pace[aria-checked="true"]:active{transform:scale(1.01)}
+.ob-pace>:not(svg){position:relative}
+.ob-pace b{display:block;font:700 17px/1.1 var(--display);letter-spacing:-.005em}
+.ob-pace .n{display:block;margin-top:4px;font:800 13.5px/1.2 var(--font)}
+.ob-pace .w{display:block;margin-top:8px;font:600 12.5px/1.3 var(--font);color:color-mix(in srgb,var(--ink) 74%,#fff);transition:color .25s}
+.ob-pace[aria-checked="true"] .w{color:#fff}
+.ob-dots{display:flex;gap:4px;height:10px;margin-bottom:10px}
+.ob-dots i{width:10px;height:10px;border-radius:50%;background:var(--deep);transition:background .25s}
+.ob-pace[aria-checked="true"] .ob-dots i{background:#fff}
+
+.ob-skip{position:absolute;left:10px;bottom:22px;height:44px;padding:0 14px;border-radius:22px;font:700 15px/44px var(--font);color:color-mix(in srgb,var(--ink) 62%,#fff);opacity:0;pointer-events:none;transition:opacity .3s}
+.ob-skip.on{opacity:1;pointer-events:auto}
+.ob-skip:active{background:var(--tint)}
+
+.ob-chip{position:absolute;left:0;top:0;display:grid;place-items:center;overflow:hidden;border-radius:999px;color:#fff;background:var(--c);font:700 16px/1 var(--display);box-shadow:0 6px 16px color-mix(in srgb,var(--ink) 22%,transparent);transform-origin:50% 50%;will-change:transform;pointer-events:none}
+.ob-chip>span{grid-area:1/1;white-space:nowrap}
+.ob-cw{font-weight:800;letter-spacing:-.015em}
+.ob-cl i{font-style:normal;margin-left:6px;opacity:.86;font-size:14.5px}
+.ob-card{position:absolute;left:0;top:0;transform-origin:50% 50%;filter:drop-shadow(0 12px 20px color-mix(in srgb,var(--ink) 13%,transparent)) drop-shadow(0 1px 2px color-mix(in srgb,var(--ink) 8%,transparent));will-change:transform;pointer-events:none}
+.ob-card.ob-up{z-index:22}
+.ob-cin{position:absolute;inset:0;background:#fff;overflow:hidden}
+.ob-full{position:absolute;left:0;top:0;width:350px;display:grid;grid-template-columns:48px 1fr auto;gap:0 13px;align-items:start;padding:16px 18px 16px 14px;text-align:left}
+.ob-full h3{margin:2px 0 0;font:700 17.5px/1.15 var(--display);color:var(--ink)}
+.ob-full p{margin-top:4px;font:600 13px/1.35 var(--font);color:color-mix(in srgb,var(--ink) 66%,#fff)}
+.ob-full em,.ob-mini em{font:700 21px/1 var(--display);font-style:normal;color:var(--c);white-space:nowrap;margin-top:2px}
+.ob-tw{position:relative;display:block;width:48px;height:48px}
+.ob-tile{width:48px;height:48px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 15%,#fff)}
+.ob-tile canvas{width:36px;height:36px}
+
+.ob-sw{position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 34% 30%,color-mix(in srgb,var(--f) 55%,#fff) 0 18%,var(--f) 52%);box-shadow:0 0 0 2.5px #fff,0 1px 3px rgba(0,0,0,.18)}
+.ob-mini{position:absolute;left:0;top:0;height:44px;display:flex;align-items:center;gap:10px;padding:0 16px 0 7px;white-space:nowrap;opacity:0}
+.ob-mini .ob-tw,.ob-mini .ob-tile{width:31px;height:31px}
+.ob-mini .ob-tile{border-radius:50%}
+.ob-mini .ob-tile canvas{width:22px;height:22px}
+.ob-mini .ob-sw{width:12px;height:12px;right:-3px;bottom:-2px;box-shadow:0 0 0 2px #fff,0 1px 2px rgba(0,0,0,.18)}
+.ob-mini b{font:700 15.5px/1 var(--display);color:var(--ink)}
+.ob-mini em{font-size:15.5px;margin:0}
+.ob-cbg{position:absolute;inset:0;background:var(--c)}
+
+.screen.ob-bar.busy .tabbar{transform:none;opacity:1;pointer-events:none}
+.ob-badge{position:absolute;top:5px;left:calc(50% + 7px);width:10px;height:10px;border-radius:50%;background:var(--deep);box-shadow:0 0 0 2px #fff;pointer-events:none}
+
+.ob-later{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--tint) 30%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);opacity:0;transition:opacity .35s}
+.ob-later.on{opacity:1}
+.ob-lbox{width:350px;padding:26px 14px 22px;border-radius:34px;text-align:center;transform:translateY(18px) scale(.9);transition:transform .75s cubic-bezier(.3,1.4,.5,1)}
+.ob-later.on .ob-lbox{transform:none}
+.ob-lbox>b{display:block;font:700 31px/1.05 var(--display);letter-spacing:-.02em;color:var(--ink)}
+.ob-habs{display:grid;gap:9px;margin-top:18px}
+.ob-hab{display:flex;align-items:center;gap:10px;height:52px;padding:0 9px 0 9px;border-radius:26px;background:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--ink) 9%,transparent);text-align:left;opacity:0;transform:translateY(10px) scale(.94);transition:opacity .3s,transform .6s cubic-bezier(.3,1.5,.5,1)}
+.ob-hab.in{opacity:1;transform:none}
+.ob-hab .ob-tw,.ob-hab .ob-tile{width:34px;height:34px}
+.ob-hab .ob-tile{border-radius:50%}
+.ob-hab .ob-tile canvas{width:24px;height:24px}
+.ob-hab .ob-sw{width:13px;height:13px;right:-3px;bottom:-2px;box-shadow:0 0 0 2px #fff,0 1px 2px rgba(0,0,0,.18)}
+.ob-hab>b{flex:1;min-width:0;font:700 15px/1.1 var(--display);white-space:nowrap;color:var(--ink)}
+.ob-st{display:grid;justify-items:end;align-items:center}
+.ob-st>*{grid-area:1/1;transition:opacity .25s,transform .5s cubic-bezier(.3,1.7,.45,1)}
+.ob-st em{font:700 16px/1 var(--display);font-style:normal;color:var(--c);padding-right:6px}
+.ob-lock{display:flex;align-items:center;gap:4px;height:28px;padding:0 10px 0 4px;border-radius:14px;background:color-mix(in srgb,var(--deep) 72%,var(--ink));color:#fff;font:800 12.5px/1 var(--font);opacity:0;transform:scale(.5)}
+.ob-lock svg{width:19px;height:19px}
+.ob-lock path{stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .35s .12s ease-out}
+.ob-hab.locked .ob-st em{opacity:0;transform:scale(.6)}
+.ob-hab.locked .ob-lock{opacity:1;transform:none}
+.ob-hab.locked .ob-lock path{stroke-dashoffset:0}
+.ob-hab.locked{animation:obthump .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes obthump{40%{transform:scale(1.04)}}
+.ob-usual{margin-top:16px;font:700 15.5px/1.2 var(--font);color:var(--mute);font-variant-numeric:tabular-nums;opacity:0;transition:opacity .35s}
+.ob-usual.in{opacity:1}
+.ob-usual span{color:var(--ink)}
+.ob-usual output{font:700 19px/1 var(--display);color:var(--deep)}
+@media (prefers-reduced-motion:reduce){.ob-head,.ob-to,.ob-panel,.ob-step,.ob-step.on,.ob-mic,.ob-pace,.ob-skip,.ob-later,.ob-lbox,.ob-hab,.ob-st>*,.ob-lock path,.ob-usual{transition:none}.ob-step.on .ob-mic,.ob-hab.locked{animation:none}}
+</style>
+
+<div class="ob-scene" id="obScene">
+  <div class="ob-head" id="obHeadA" aria-live="polite">
+    <p class="ob-big"><small>About</small><output id="obA">0</output><span class="u">g</span></p>
+    <p class="ob-sub">on a normal day</p>
+  </div>
+  <div class="ob-head" id="obHeadB" aria-live="polite">
+    <p class="ob-big"><output id="obB0">13</output><span class="u">g</span><span class="ob-to hide" id="obTo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="to"><path d="M4 12h15M13 6l6 6-6 6"/></svg><output id="obB1" class="ob-grad">13</output><span class="u">g</span></span></p>
+    <p class="ob-sub" id="obSubB">on a normal day, plus these two</p>
+  </div>
+</div>
+<section class="ob-panel" id="obPanel" aria-label="Getting started">
+  <div class="ob-step" data-step="ask">
+    <button type="button" class="ob-mic" id="obMic" aria-label="Speak"></button>
+    <p class="ob-hint" id="obHint">Speak</p>
+    <button type="button" class="ob-type" id="obType">Type instead</button>
+  </div>
+  <div class="ob-step" data-step="tally">
+    <p class="ob-line">Most people manage about <b>16 g</b>. The goal is <b>30 g</b>.</p>
+    <button type="button" class="ob-go" id="obWins">Find easy wins</button>
+  </div>
+  <div class="ob-step" data-step="tweaks">
+    <button type="button" class="ob-go" id="obOk">Sounds good</button>
+  </div>
+  <div class="ob-step" data-step="pace">
+    <h2 class="ob-q" id="obQ">How many new tweaks a week?</h2>
+    <div class="ob-paces" id="obPaces" role="radiogroup" aria-labelledby="obQ"></div>
+    <button type="button" class="ob-go" id="obStart">Start my plan</button>
+  </div>
+</section>
+<button type="button" class="ob-skip" id="obSkip">Skip</button>
+
+<script>
+
+(() => {
+  const onb = $('onb'), fly = $('fly'), panel = $('obPanel'), mic = $('obMic');
+  const HOLD = 600000, POS = { ask: 640, tally: 660, tweaks: TUCK, pace: 470, end: TUCK };
+
+  const SAID = ['Usually', 0, 'for', 'breakfast,', 'a', 1, 'at', 'lunch,', 2, 'for', 'tea,', 'and', 3, 'in', 'the', 'afternoon.'];
+  const EATS = [
+    { word: 'porridge', label: 'Porridge', g: 4, kind: 0, swap: 'flax' },
+    { word: 'ham sandwich', label: 'Ham sandwich', g: 4, kind: 23 },
+    { word: 'pasta', label: 'Pasta with tomato sauce', g: 4, kind: 17, swap: 'beans' },
+    { word: 'crisps', label: 'Crisps', g: 1, kind: -1 }];
+  const PACES = [[1, 'Gentle', 'Gentle. Slow and sure.'], [2, 'Steady', 'Steady. My favourite.'], [3, 'Keen', 'Keen! I like it.']];
+  const ROT = [-3, 2.5, -1.5, 3];
+
+  const LANDED = ['Seeds and beans are habits now.', 'What’s for lunch?'];
+
+  const CRISP = 'hsl(37 72% 43%)';
+  const fcol = k => k < 0 ? CRISP : chipCol(k);
+
+  const foodHex = k => (COLOURS.find(c => c.id === (KMETA[k] || [])[1]) || COLOURS[5]).hex;
+  let run = 0, active = false, looping = false, tapRes = null, tapWant = [];
+
+  const live = r => r === run && active;
+  const nap = (r, ms) => wait(ms).then(() => live(r));
+  const tw = (r, ms, fn, ease) => tween(ms, t => { if (r === run) fn(t); }, ease);
+  const back = t => 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2;
+  const out3 = t => 1 - (1 - t) ** 3;
+  const inout = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+  const talk = text => say(text, HOLD);
+  const waitTap = (...names) => new Promise(res => { tapWant = names; tapRes = res; });
+  const tapped = name => { if (tapRes && tapWant.includes(name)) { const f = tapRes; tapRes = null; f(name); } };
+  const step = name => panel.querySelectorAll('.ob-step').forEach(s => s.classList.toggle('on', s.dataset.step === name));
+  function count(r, node, from, to, ms) { return tw(r, ms, t => { node.textContent = Math.round(lerp(from, to, t)); }, out3); }
+
+  const AVG = SWAPS.reduce((s, w) => s + w.g, 0) / SWAPS.length;
+  function roughly(p) { const need = PLAN.profile.goal - PLAN.profile.base, w = need / (AVG * p), lo = Math.max(1, Math.floor(w)), hi = Math.max(1, Math.ceil(w));
+    return hi - w < .3 ? `about ${hi} week${hi > 1 ? 's' : ''}` : `about ${lo}–${hi} weeks`; }
+
+  const weeks = p => roughly(p).replace('about ', '');
+  function tiles() {
+    const box = $('obPaces');
+    box.replaceChildren(...PACES.map(([n, name]) => {
+      const b = el('button', 'ob-pace'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.pace = n;
+      b.setAttribute('aria-checked', n === PLAN.profile.pace); b.setAttribute('aria-label', `${name}: ${n} a week, ${roughly(n)} to 30 g`);
+      b.innerHTML = `<svg aria-hidden="true"><path d="${squircle(108, 148, 26)}"/></svg>`;
+      const d = el('span', 'ob-dots'); for (let i = 0; i < n; i++) d.append(el('i'));
+      const w = el('span', 'w'); w.append(weeks(n), el('br'), 'to 30 g');
+      b.append(d, el('b', '', name), el('span', 'n', n + ' a week'), w);
+      b.addEventListener('click', () => pick(n)); return b; }));
+  }
+  function pick(n) {
+    if (!active || PLAN.profile.pace === n && $('obPaces').querySelector(`[data-pace="${n}"]`).getAttribute('aria-checked') === 'true') return;
+    PLAN.profile.pace = n; $('obPaces').querySelectorAll('.ob-pace').forEach(b => b.setAttribute('aria-checked', +b.dataset.pace === n));
+    talk(PACES[n - 1][2]); setPose(n === 1 ? 'idle' : 'joy'); kick(n === 3 ? 1.4 : -1.2); if (n > 1) jump(n === 3 ? 360 : 220);
+  }
+
+  function size(n, w, h) { n.style.width = w.toFixed(1) + 'px'; n.style.height = h.toFixed(1) + 'px'; }
+  function put(n, x, y, k = 1, rot = 0) { n.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) rotate(${rot.toFixed(2)}deg) scale(${k.toFixed(3)})`; n._p = { x, y, k, rot }; }
+  function mkChip(f) {
+    const c = el('div', 'ob-chip ob-x'), w = el('span', 'ob-cw', f.word), l = el('span', 'ob-cl'); l.append(f.label, el('i', '', f.g + ' g'));
+    c.append(w, l); c.dataset.k = f.kind; c.style.setProperty('--c', fcol(f.kind)); c.style.visibility = 'hidden'; fly.append(c);
+    c._w1 = l.offsetWidth + 30; c._cw = w; c._cl = l; return c;
+  }
+  async function lift(r, s, c, to) {
+    const a = local(s), k0 = parseFloat(getComputedStyle(s).fontSize) / 16, x0 = a.x + a.w / 2, y0 = a.y + a.h / 2, w0 = a.w / k0, h0 = a.h / k0;
+    size(c, w0, h0); put(c, x0, y0, k0); c._cl.style.opacity = 0; c.style.visibility = ''; s.style.visibility = 'hidden';
+    await tw(r, 200, t => put(c, x0, y0 - 9 * t, k0 * (1 + .07 * t), -2 * t), out3);
+    await tw(r, 640, t => { const u = back(t), m = ss(0, .7, t);
+      size(c, lerp(w0, c._w1, m), lerp(h0, 36, m)); c._cw.style.opacity = 1 - ss(.08, .4, t); c._cl.style.opacity = ss(.25, .55, t);
+      put(c, lerp(x0, to.x, u), lerp(y0 - 9, to.y, u) - Math.sin(Math.PI * t) * 54, lerp(k0 * 1.07, to.k, ss(0, .8, t)), lerp(-2, to.rot, u)); });
+    if (still) { size(c, c._w1, 36); c._cw.style.opacity = 0; c._cl.style.opacity = 1; }
+  }
+  function chipTo(r, c, to, ms = 560) { const a = { ...c._p }; return tw(r, ms, t => { const u = back(t); put(c, lerp(a.x, to.x, u), lerp(a.y, to.y, u), lerp(a.k, to.k, u), lerp(a.rot, to.rot, u)); }); }
+
+  function tile(k, r) {
+    const w = el('span', 'ob-tw'), t = el('span', 'ob-tile'), g = glyph(k), sw = el('i', 'ob-sw'); g.dataset.k = k; t.append(g);
+    if (r) t.style.clipPath = `path("${squircle(48, 48, r)}")`; sw.style.setProperty('--f', foodHex(k)); w.append(t, sw); return w;
+  }
+
+  function mkCard(sw) {
+    const c = el('div', 'ob-card ob-x'), inn = el('div', 'ob-cin'), full = el('div', 'ob-full'), mini = el('div', 'ob-mini'), bg = el('i', 'ob-cbg'), txt = el('div');
+    txt.append(el('h3', '', sw.title), el('p', '', sw.why));
+    full.append(tile(sw.kind, 15), txt, el('em', '', '+' + sw.g + ' g'));
+    mini.append(tile(sw.kind), el('b', '', sw.title), el('em', '', '+' + sw.g + ' g'));
+    inn.append(full, mini, bg); c.append(inn); c.dataset.k = sw.kind; c.style.setProperty('--c', chipCol(sw.kind)); c.style.visibility = 'hidden'; fly.append(c);
+    Object.assign(c, { _in: inn, _full: full, _mini: mini, _bg: bg, _h: full.offsetHeight, _mw: mini.offsetWidth, _sw: sw }); return c;
+  }
+  function shape(c, x, y, w, h, rad, rot = 0, k = 1) {
+    size(c, w, h); c.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) rotate(${rot.toFixed(2)}deg) scale(${k.toFixed(3)})`;
+    c._in.style.clipPath = `path("${squircle(w, h, rad)}")`; c._s = { x, y, w, h, rad, rot };
+  }
+  async function deal(r, card, chip, to, dir) {
+    const s = chip._p, w0 = chip._w1 * s.k, h0 = 36 * s.k;
+    shape(card, s.x, s.y, w0, h0, h0 / 2, s.rot); card._bg.style.opacity = 1; card._full.style.opacity = 0; card.style.visibility = '';
+    tw(r, 320, t => put(chip, s.x, s.y, s.k * (1 + .2 * Math.sin(Math.PI * t)), s.rot));
+    await tw(r, 720, t => { const u = back(t), m = ss(0, .75, t);
+      shape(card, lerp(s.x, to.x, u), lerp(s.y, to.y, u) - Math.sin(Math.PI * t) * 46, lerp(w0, 350, m), lerp(h0, card._h, m), lerp(h0 / 2, 26, m), lerp(s.rot, 0, u) + Math.sin(Math.PI * t) * 7 * dir);
+      card._bg.style.opacity = 1 - ss(.2, .6, t); card._full.style.opacity = ss(.4, .85, t); });
+  }
+  function shrink(r, card, to) { const a = card._s; return tw(r, 620, t => { const u = back(t), m = ss(0, .8, t);
+    shape(card, lerp(a.x, to.x, u), lerp(a.y, to.y, u), lerp(a.w, card._mw, m), lerp(a.h, 44, m), lerp(26, 22, m));
+    card._full.style.opacity = 1 - ss(0, .35, t); card._mini.style.opacity = ss(.3, .75, t); }); }
+
+  const planTab = $('tab-plan');
+  function badge(on) {
+    let b = planTab.querySelector('.ob-badge');
+    if (!on) { if (b) b.remove(); planTab.removeAttribute('aria-label'); return; }
+    if (b) return; b = el('i', 'ob-badge'); b.setAttribute('aria-hidden', 'true'); planTab.append(b);
+    planTab.setAttribute('aria-label', 'Plan, new');
+    if (!still) b.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.35)', offset: .55 }, { transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(.3,1.4,.5,1)' });
+  }
+  const bounce = big => { if (!still) planTab.animate([{ transform: 'scale(1)' }, { transform: `scale(${big ? 1.2 : 1.13})`, offset: .32 }, { transform: 'scale(.95)', offset: .68 }, { transform: 'scale(1)' }], { duration: 450, easing: 'ease-out' }); };
+  bus.on('tab', t => { if (t === 'plan') badge(false); });
+
+  async function toTab(r, card, last) {
+    scr.append(card); card.classList.add('ob-up');
+    const a = { ...card._s };
+    await tw(r, 120, t => shape(card, a.x, a.y - 6 * out3(t), a.w, a.h, a.rad, 0, 1 + .05 * out3(t)));
+
+    const ic = local(planTab.querySelector('svg')), x1 = ic.x + ic.w / 2, y1 = ic.y + ic.h / 2, x0 = a.x, y0 = a.y - 6, cx = Math.max(x0, x1) + 120, cy = lerp(y0, y1, .42);
+
+    await tw(r, 450, t => { const p = inout(t), u = 1 - p, x = u * u * x0 + 2 * u * p * cx + p * p * x1, y = u * u * y0 + 2 * u * p * cy + p * p * y1, m = ss(.3, .85, t);
+      shape(card, x, y, lerp(a.w, 18, m), lerp(a.h, 18, m), lerp(a.rad, 9, m), Math.sin(Math.PI * t) * 9, lerp(1.05, .82, ss(0, .5, t)) * (1 - .35 * ss(.85, 1, t)));
+      card._mini.style.opacity = 1 - ss(.3, .6, t); card._bg.style.opacity = ss(.35, .65, t); card.style.opacity = 1 - ss(.9, 1, t); });
+    card.remove(); if (r !== run) return;
+    bounce(last); kick(-.8); if (!last) badge(true);
+  }
+
+  async function later(r, cards) {
+    const veil = el('div', 'ob-later ob-x'), box = el('div', 'ob-lbox glass'), list = el('div', 'ob-habs'), usual = el('p', 'ob-usual'), n = el('output', '', PLAN.profile.base);
+    box.setAttribute('role', 'status'); usual.append('Your usual day: ', el('span', '', PLAN.profile.base + ' g → '), n, el('span', '', ' g'));
+    const pills = cards.map(c => { const sw = c._sw, p = el('div', 'ob-hab'), st = el('span', 'ob-st'), lock = el('span', 'ob-lock');
+      p.style.setProperty('--c', chipCol(sw.kind)); p.dataset.k = sw.kind;
+      lock.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#fff" fill-opacity=".22"/><path d="M5.6 10.4l3 3 5.8-6.6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'; lock.append('Habit');
+      st.append(el('em', '', '+' + sw.g + ' g'), lock); p.append(tile(sw.kind), el('b', '', sw.title), st); p._sw = sw; return p; });
+    list.append(...pills); box.append(el('b', '', 'Three weeks later'), list, usual); veil.append(box); fly.append(veil);
+    void veil.offsetWidth; veil.classList.add('on');
+    if (!await nap(r, 330)) return veil;
+    pills.forEach((p, i) => setTimeout(() => p.classList.add('in'), still ? 0 : i * 110)); usual.classList.add('in');
+    if (!await nap(r, 420)) return veil;
+    let g = PLAN.profile.base;
+    for (const p of pills) { p.classList.add('locked'); count(r, n, g, g + p._sw.g, 380); g += p._sw.g; if (!await nap(r, 380)) return veil; }
+    n.textContent = usualG();
+    if (!await nap(r, 820)) return veil;
+    return veil;
+  }
+
+  function land() {
+    const id = run, here = () => run === id && !active && phase === 'home';
+    setPose('joy'); kick(-1.2); say(LANDED[0], 2200);
+    setTimeout(() => { if (!here()) return; jump(320); setTimeout(() => { if (here()) jump(250); }, 480); }, still ? 0 : 280);
+    setTimeout(() => { if (here() && $('say').textContent === LANDED[0]) { say(LANDED[1], 1600); kick(-1); } }, 2180);
+    setTimeout(() => { if (here() && pose === 'joy') setPose(null); }, 3800);
+  }
+
+  function recolour() {
+    for (const n of document.querySelectorAll('#onb [data-k], .ob-x[data-k], .ob-x [data-k], #words [data-k]')) {
+      const k = +n.dataset.k;
+      if (n.tagName === 'CANVAS') { const g = glyph(k); g.dataset.k = k; n.replaceWith(g); } else n.style.setProperty('--c', n.classList.contains('ob-card') || n.classList.contains('ob-hab') ? chipCol(k) : fcol(k));
+    }
+    $('obB1').style.setProperty('--c1', chipCol(2)); $('obB1').style.setProperty('--c2', chipCol(10));
+  }
+  function loop() { if (!active) { looping = false; return; } looping = true; panel.style.transform = `translateY(${S.toFixed(1)}px)`; mic.style.setProperty('--amp', (listening ? amp : 0).toFixed(3)); requestAnimationFrame(loop); }
+
+  function clean() {
+    document.querySelectorAll('.ob-x').forEach(n => n.remove()); wordsEl.replaceChildren(); wordsEl.classList.remove('picked');
+    $('obHeadA').classList.remove('on'); $('obHeadB').classList.remove('on'); $('obTo').classList.add('hide'); $('obA').textContent = '0';
+    panel.classList.remove('on', 'live'); step(null); $('obSkip').classList.remove('on'); tapRes = null;
+  }
+  function restore(flow) {
+    run++; active = false; clean(); onb.hidden = true;
+    listening = false; setPose(null); moodOver = null; dimT = 1; drag = null; phase = 'home';
+    reset(); modes('mic', 'cam'); St = PEEK; if (flow) mood = clamp(dayG(NOW) / 30);
+
+    requestAnimationFrame(() => requestAnimationFrame(() => scr.classList.remove('ob-bar')));
+    PLAN.profile.onboarded = true; badge(true); land();
+    bus.emit('onboarded', { pace: PLAN.profile.pace });
+  }
+  function skip() { if (active) restore(false); }
+
+  async function start() {
+    const r = ++run;
+    for (let i = 0; i < 80 && phase === 'eat'; i++) await wait(100);
+    if (r !== run) return;
+    if (phase === 'listen' || phase === 'lens') cancel();
+    try { if (window.settings && window.settings.close) window.settings.close(); } catch (e) {}
+    if (phase === 'home' && tab !== 'today') setTab('today', true);
+    if (calOpen) month(false);
+    active = true; clean(); badge(false); scr.classList.remove('ob-bar');
+    phase = 'onboard'; drag = null; vd = NOW; St = TUCK; moodOver = .02; bugs = []; dimT = 1; listening = false;
+    modes('none', 'none'); setPose('idle'); say('');
+    mic.replaceChildren($('speak').querySelector('.i-mic').cloneNode(true)); tiles(); recolour();
+    onb.hidden = false; panel.style.transform = `translateY(${S.toFixed(1)}px)`; void panel.offsetWidth; panel.classList.add('on');
+    if (!looping) loop();
+
+    mood = 1; moodOver = 1; bugs = colony(DAYS[0].meals);
+    if (!await nap(r, 240)) return;
+    St = POS.ask; $('obSkip').classList.add('on');
+    setPose('joy'); kick(1.2); jump(460); talk('Hi, I’m Max. This is me well fed.');
+    setTimeout(() => { if (live(r)) jump(340); }, 560);
+    if (!await nap(r, 2300)) return;
+    if (still) mood = .02; moodOver = .02; setPose('tired'); kick(-1.6); talk('And this is me on toast.');
+    if (!await nap(r, 2100)) return;
+    setPose('idle'); talk('What do you eat on a normal day?'); const said = waitTap('speak', 'type'); step('ask'); $('obHint').textContent = 'Speak';
+    const how = await said; if (!live(r)) return;
+
+    panel.classList.add('live'); $('obHint').textContent = how === 'type' ? 'Typing…' : 'Listening…';
+    say(''); setPose('listen'); kick(.8);
+    if (!await nap(r, 420)) return;
+    listening = how === 'speak';
+    const line = el('div', 'ob-said'), spans = []; wordsEl.append(line);
+    for (const tk of SAID) {
+      const f = typeof tk === 'number' ? EATS[tk] : null, s = el('span', '', f ? f.word : tk); s._food = f;
+      if (spans.length) line.append(' ');
+      line.append(s); spans.push(s); void s.offsetWidth; s.classList.add('in');
+      if (!await nap(r, still ? 20 : (how === 'type' ? 110 : 165) + Math.random() * 110)) return;
+    }
+    listening = false; panel.classList.remove('live'); $('obHint').textContent = '';
+    if (!await nap(r, 380)) return;
+    const hits = spans.filter(s => s._food);
+    for (const s of hits) { s.classList.add('hit'); s.dataset.k = s._food.kind; s.style.setProperty('--c', fcol(s._food.kind)); s.style.background = 'var(--c)'; kick(.9); if (!await nap(r, 190)) return; }
+    if (!await nap(r, 480)) return;
+
+    step(null); St = POS.tally; setPose('open'); wordsEl.classList.add('picked'); $('obHeadA').classList.add('on');
+    const chips = []; let total = 0;
+    for (const [i, s] of hits.entries()) {
+      const f = s._food, c = mkChip(f); chips.push(c);
+      await lift(r, s, c, { x: 195, y: 198 + i * 46, k: 1, rot: ROT[i] }); if (!live(r)) return;
+      kick(-1.1); count(r, $('obA'), total, total + f.g, 420); total += f.g;
+      moodOver = Math.max(.02, total / PLAN.profile.goal); for (let q = 0; q < Math.round(f.g * PER_G) && bugs.length < NS; q++) bugs.push(mkBug(bugs.length, f.kind, performance.now() / 1000));
+      if (!await nap(r, 110)) return;
+    }
+    if (total !== PLAN.profile.base) console.warn('onboarding: foods add up to', total, 'but PLAN.profile.base is', PLAN.profile.base);
+    wordsEl.replaceChildren(); wordsEl.classList.remove('picked');
+    if (!await nap(r, 420)) return;
+    setPose('tired'); kick(-1.4); talk('Hmm. I’m a little peckish.');
+    if (!await nap(r, 1600)) return;
+    setPose('joy'); jump(330); talk('Good news: we’ll build on what you eat.'); const wins = waitTap('wins'); step('tally');
+    setTimeout(() => { if (live(r) && pose === 'joy') setPose('idle'); }, 900);
+    await wins; if (!live(r)) return;
+
+    step(null); St = POS.tweaks; talk('Two easy wins from your own plate.'); setPose('open'); kick(.8);
+    $('obB0').textContent = total; $('obB1').textContent = total; $('obHeadA').classList.remove('on'); $('obHeadB').classList.add('on');
+
+    let cardTop;
+    { const k = .84, gap = 8, rows = [[]], top = 157 + 16 + 18 * k; let w = 0;
+      for (const c of chips) { const cw = c._w1 * k; if (w && w + gap + cw > 350) { rows.push([]); w = 0; } rows[rows.length - 1].push(c); w += (w ? gap : 0) + cw; }
+      rows.forEach((row, ri) => { let x = 195 - (row.reduce((s, c) => s + c._w1 * k, 0) + gap * (row.length - 1)) / 2; for (const c of row) { chipTo(r, c, { x: x + c._w1 * k / 2, y: top + ri * 36, k, rot: 0 }, 600); x += c._w1 * k + gap; } });
+      cardTop = top + (rows.length - 1) * 36 + 18 * k + 16; }
+    if (!await nap(r, 700)) return;
+    const cards = []; let y = cardTop, now = total;
+    for (const [i, src] of [[0, 'flax'], [2, 'beans']].entries()) {
+      const card = mkCard(swap(src[1])); cards.push(card);
+      await deal(r, card, chips[src[0]], { x: 195, y: y + card._h / 2 }, i ? 1 : -1); if (!live(r)) return;
+      y += card._h + 12; kick(-1.2);
+      if (!i) $('obTo').classList.remove('hide');
+      count(r, $('obB1'), now, now + card._sw.g, 500); now += card._sw.g; moodOver = now / PLAN.profile.goal;
+      if (!await nap(r, 260)) return;
+    }
+    setPose('joy'); jump(340); const ok = waitTap('ok'); step('tweaks');
+    setTimeout(() => { if (live(r) && pose === 'joy') setPose('idle'); }, 900);
+    await ok; if (!live(r)) return;
+
+    const go = waitTap('start'); step('pace'); St = POS.pace; talk('No rush. Pick a pace.'); kick(.8);
+    for (const c of chips) tw(r, 300, t => { c.style.opacity = 1 - t; put(c, c._p.x, c._p.y, c._p.k, c._p.rot); });
+    cards.forEach((card, i) => shrink(r, card, { x: 195, y: 157 + 16 + 22 + i * 52 }));
+    await go; if (!live(r)) return;
+
+    step(null); St = POS.end; $('obSkip').classList.remove('on'); $('obHeadB').classList.remove('on');
+    chips.forEach(c => c.remove());
+    setPose('joy'); jump(300); talk('Saved to your plan.');
+    scr.classList.add('ob-bar');
+    if (!await nap(r, 520)) return;
+    await Promise.all(cards.map((c, i) => wait(still ? 0 : i * 140).then(() => live(r) && toTab(r, c, i === cards.length - 1))));
+    if (!await nap(r, 520)) return;
+    say(''); setPose('idle');
+    const veil = await later(r, cards); if (!live(r)) return;
+    veil.classList.remove('ob-x'); restore(true);
+    veil.classList.remove('on'); setTimeout(() => veil.remove(), still ? 0 : 450);
+  }
+
+  mic.addEventListener('click', () => tapped('speak'));
+  $('obType').addEventListener('click', () => tapped('type'));
+  $('obWins').addEventListener('click', () => tapped('wins'));
+  $('obOk').addEventListener('click', () => tapped('ok'));
+  $('obStart').addEventListener('click', () => tapped('start'));
+  $('obSkip').addEventListener('click', skip);
+  bus.on('theme', () => { if (active) recolour(); });
+
+  window.onboarding = { start, skip, get active() { return active; } };
+
+  if (location.hash !== '#skip-intro') { phase = 'onboard'; S = St = TUCK; modes('none', 'none'); scr.classList.add('busy'); say(''); const sh = $('sheet'); sh.style.opacity = 0; setTimeout(() => { sh.style.transition = 'opacity .3s'; sh.style.opacity = ''; setTimeout(() => { sh.style.transition = ''; }, 400); }, 450); mood = 1; moodOver = 1; bugs = colony(DAYS[0].meals); }
+  setTimeout(() => { if (location.hash !== '#skip-intro' && !active) start(); }, 400);
+})();
+</script>
