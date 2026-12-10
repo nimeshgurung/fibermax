@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CarouselRow, FilmRow, ShapeSwitch, ZoneToggle } from './sections/story';
+import { CarouselRow, FilmRow } from './sections/story';
 import { catalogue, type SlideShape } from './shared/catalogue';
 
 const films = catalogue.filter((story) => story.video !== undefined);
@@ -16,12 +16,13 @@ export function GalleryPage() {
           Fiber<em>Max</em>
         </h1>
       </header>
-      <div className="controls">
-        <ShapeSwitch shape={shape} onChange={setShape} />
-        <ZoneToggle on={safeZones} onChange={setSafeZones} />
-      </div>
       <FilmRow films={films} safeZones={safeZones} />
-      <CarouselRow stories={carousels} shape={shape} safeZones={safeZones} />
+      <CarouselRow
+        stories={carousels}
+        shape={shape}
+        onShape={setShape}
+        zones={{ on: safeZones, onChange: setSafeZones }}
+      />
     </main>
   );
 }

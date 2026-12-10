@@ -7,7 +7,8 @@ import {
   type SlideShape,
   type Story,
 } from '../../shared/catalogue';
-import { Files } from './Files.component';
+import { ShapeSwitch } from './ShapeSwitch.component';
+import { ZoneToggle } from './ZoneToggle.component';
 import './story.styles.css';
 
 const feedName: Readonly<Record<SlideShape, string>> = {
@@ -51,37 +52,29 @@ function CarouselCard({ story, shape, safeZones }: CardProps) {
   return (
     <li className="item">
       <h3>{story.title}</h3>
-      <p className="item__kind">{feedName[shape]}</p>
       <Feed story={story} shape={shape} safeZones={safeZones} pager={pager}>
         <SlideTrack slides={slides} size={size} active={active} onActive={setActive} />
       </Feed>
-      <p className="item__note">
-        <b>
-          {active + 1}/{slides.length}
-        </b>{' '}
-        {story.slides[active]}
-      </p>
-      <Files
-        heading={`Raw slides, ${size.width} × ${size.height}`}
-        current={pager.active}
-        links={slides.map((slide, index) => ({
-          href: slide.src,
-          label: `${index + 1}`,
-          title: `Slide ${index + 1}: ${slide.alt}`,
-        }))}
-      />
     </li>
   );
 }
 
-type CarouselRowProps = { stories: readonly Story[]; shape: SlideShape; safeZones: boolean };
+type CarouselRowProps = {
+  stories: readonly Story[];
+  shape: SlideShape;
+  onShape: (shape: SlideShape) => void;
+  zones: { on: boolean; onChange: (on: boolean) => void };
+};
 
-export function CarouselRow({ stories, shape, safeZones }: CarouselRowProps) {
+export function CarouselRow({ stories, shape, onShape, zones }: CarouselRowProps) {
   return (
     <section className="story" aria-labelledby="carousels-title">
       <div className="story__head">
         <h2 id="carousels-title">Carousels</h2>
-        <p>Swipe, or use the arrows.</p>
+        <div className="controls">
+          <ShapeSwitch shape={shape} onChange={onShape} />
+          <ZoneToggle on={zones.on} onChange={zones.onChange} />
+        </div>
       </div>
       <ol className="items">
         {stories.map((story) => (
@@ -89,7 +82,7 @@ export function CarouselRow({ stories, shape, safeZones }: CarouselRowProps) {
             key={`${story.id}-${shape}`}
             story={story}
             shape={shape}
-            safeZones={safeZones}
+            safeZones={zones.on}
           />
         ))}
       </ol>

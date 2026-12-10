@@ -1,13 +1,9 @@
 .controls {
-  position: sticky;
-  top: 12px;
-  z-index: 10;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   width: fit-content;
-  margin-top: 36px;
   padding: 4px;
   border-radius: var(--radius-full);
   background: var(--white);
@@ -91,7 +87,7 @@
 .story__head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 4px 16px;
 }
@@ -126,73 +122,9 @@
   letter-spacing: -0.01em;
 }
 
-.item__kind {
-  margin: 2px 0 18px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--deep);
-}
-
 .item .phone {
   width: calc(100% - 8px);
   margin: 0 auto;
-}
-
-.item__note {
-  min-height: 2.7em;
-  margin-top: 18px;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.35;
-  color: color-mix(in srgb, var(--ink) 72%, transparent);
-  text-wrap: pretty;
-}
-
-.item__note b {
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.files {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-top: 14px;
-  font-size: 13px;
-  font-weight: 600;
-  color: color-mix(in srgb, var(--ink) 60%, transparent);
-}
-
-.item__note + .files {
-  margin-top: 8px;
-}
-
-.files span {
-  margin-right: 4px;
-}
-
-.files a {
-  display: inline-grid;
-  place-items: center;
-  min-width: 32px;
-  height: 32px;
-  padding: 0 10px;
-  border-radius: var(--radius-full);
-  background: var(--white);
-  color: var(--ink);
-  font-weight: 700;
-  text-decoration: none;
-  box-shadow:
-    0 1px 0 var(--line),
-    0 2px 8px var(--shade);
-}
-
-.files a[aria-current='true'] {
-  background: var(--ink);
-  color: var(--white);
 }
 
 .player__video {
@@ -241,10 +173,6 @@
 }
 
 @media (min-width: 760px) {
-  .controls {
-    margin-top: 44px;
-  }
-
   .story {
     margin-top: 64px;
     padding-top: 36px;
