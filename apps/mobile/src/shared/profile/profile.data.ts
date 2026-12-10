@@ -31,4 +31,5 @@ export const sampleProfile: Profile = {
     },
   ],
   pace: 2,
+  talksBack: true,
 };

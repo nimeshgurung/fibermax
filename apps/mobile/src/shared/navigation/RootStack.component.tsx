@@ -9,9 +9,9 @@ export function RootStack() {
       <Stack.Screen name="index" options={{ animation: 'none' }} />
       <Stack.Screen name="onboarding" options={stackPresets.root} />
       <Stack.Screen name="(tabs)" options={stackPresets.root} />
-      <Stack.Screen name="settings" options={stackPresets.sheet} />
+      <Stack.Screen name="settings" options={{ ...stackPresets.overlay, animation: 'none' }} />
       <Stack.Screen name="camera" options={stackPresets.fullScreenCover} />
-      <Stack.Screen name="ask-max" options={stackPresets.overlay} />
+      <Stack.Screen name="ask-max" options={{ ...stackPresets.overlay, animation: 'none' }} />
     </Stack>
   );
 }

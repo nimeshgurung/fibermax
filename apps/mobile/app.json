@@ -5,7 +5,7 @@
     "scheme": "fibermax",
     "version": "0.1.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": { "bundleIdentifier": "app.fibermax.mobile", "supportsTablet": false },
     "android": { "package": "app.fibermax.mobile" },
     "web": { "bundler": "metro", "output": "single" },

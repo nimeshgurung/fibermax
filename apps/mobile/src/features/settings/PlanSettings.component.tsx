@@ -1,52 +1,86 @@
-import { SegmentedControl, SettingsGroup, SettingsRow, Stepper } from '@fibermax/design-system';
+import { Text } from '@fibermax/design-system';
+import { View } from 'react-native';
 import { updateProfile, useProfile } from '@/shared/profile';
-import { goalRange, paceOptions } from './settings.data';
-import { StackedRow } from './StackedRow.component';
+import { ChoiceTrack } from './ChoiceTrack.component';
+import { GoalStepper } from './GoalStepper.component';
+import { RowIcon } from './RowIcon.component';
+import { paceChoices } from './settings.data';
+import { SettingsLine, Separator } from './SettingsLine.component';
+import { SettingsPanel } from './SettingsPanel.component';
+import { goalRange, paceHint, usualDayGrams } from './settings.utils';
+import { VoiceSwitch } from './VoiceSwitch.component';
 
-const GRAMS_PER_TWEAK = 5;
+const STACK_PADDING = { paddingTop: 13, paddingBottom: 14, paddingHorizontal: 14 } as const;
 
-function paceNote(baseGrams: number, goalGrams: number, pace: number): string {
-  const gap = goalGrams - baseGrams;
-  if (gap <= 0)
-    return `Your usual day already reaches ${goalGrams} g. New tweaks are for variety now.`;
-  const weeks = Math.max(1, Math.ceil(gap / (pace * GRAMS_PER_TWEAK)));
-  const span = weeks === 1 ? '1 week' : `${weeks} weeks`;
-  return `Your usual day is about ${baseGrams} g. At this pace, roughly ${span} to ${goalGrams} g, if each tweak sticks.`;
+function PaceStack() {
+  const { baseGrams, goalGrams, tweaks, pace } = useProfile();
+  const hint = paceHint(usualDayGrams(baseGrams, tweaks), goalGrams, pace);
+  return (
+    <View style={STACK_PADDING}>
+      <Separator />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 11 }}>
+        <RowIcon name="sprout" />
+        <Text variant="rowTitle">New tweaks a week</Text>
+      </View>
+      <ChoiceTrack
+        tall
+        choices={paceChoices}
+        value={String(pace) as '1' | '2' | '3'}
+        onChange={(value) => {
+          updateProfile({ pace: Number(value) as 1 | 2 | 3 });
+        }}
+        accessibilityLabel="New tweaks a week"
+      />
+      <View style={{ marginTop: 9 }}>
+        <Text variant="hint" color="mute" accessibilityLiveRegion="polite">
+          {hint.lead}
+          {hint.bold ? (
+            <Text variant="hint" emphasized>
+              {hint.bold}
+            </Text>
+          ) : null}
+          {hint.tail}
+        </Text>
+      </View>
+    </View>
+  );
 }
 
 export function PlanSettings() {
-  const { goalGrams, baseGrams, pace } = useProfile();
+  const { goalGrams, talksBack } = useProfile();
   return (
-    <SettingsGroup title="Your plan">
-      <SettingsRow
+    <SettingsPanel title="Your plan" first>
+      <SettingsLine
         icon="target"
-        variant="toggle"
         title="Daily goal"
         subtitle={`Usual advice: ${goalRange.usual} g`}
         accessory={
-          <Stepper
+          <GoalStepper
             value={goalGrams}
+            min={goalRange.min}
+            max={goalRange.max}
             onChange={(grams) => {
               updateProfile({ goalGrams: grams });
             }}
-            min={goalRange.min}
-            max={goalRange.max}
-            unit="g"
-            spokenUnit="grams"
-            accessibilityLabel="Daily goal"
           />
         }
       />
-      <StackedRow title="New tweaks a week" note={paceNote(baseGrams, goalGrams, pace)}>
-        <SegmentedControl
-          options={paceOptions}
-          value={String(pace) as '1' | '2' | '3'}
-          onChange={(value) => {
-            updateProfile({ pace: Number(value) as 1 | 2 | 3 });
-          }}
-          accessibilityLabel="New tweaks a week"
-        />
-      </StackedRow>
-    </SettingsGroup>
+      <PaceStack />
+      <SettingsLine
+        separated
+        icon="speech"
+        title="Max talks back"
+        subtitle={talksBack ? 'Spoken replies when you ask' : 'Replies in text only'}
+        accessory={
+          <VoiceSwitch
+            value={talksBack}
+            accessibilityLabel="Max talks back"
+            onChange={(on) => {
+              updateProfile({ talksBack: on });
+            }}
+          />
+        }
+      />
+    </SettingsPanel>
   );
 }

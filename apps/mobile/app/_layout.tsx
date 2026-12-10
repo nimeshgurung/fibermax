@@ -1,4 +1,5 @@
 import {
+  Figtree_500Medium,
   Figtree_600SemiBold,
   Figtree_700Bold,
   Figtree_800ExtraBold,
@@ -18,6 +19,7 @@ void SplashScreen.preventAutoHideAsync();
 const fullHeight = { flex: 1 } as const;
 
 const figtreeFaces = {
+  [fontFamily.medium]: Figtree_500Medium,
   [fontFamily.semibold]: Figtree_600SemiBold,
   [fontFamily.bold]: Figtree_700Bold,
   [fontFamily.extrabold]: Figtree_800ExtraBold,
@@ -36,7 +38,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={fullHeight}>
       <SafeAreaProvider>
-        <ThemeProvider>
+        <ThemeProvider initialSchemePreference="light">
           <NoticeProvider>
             <RootStack />
           </NoticeProvider>

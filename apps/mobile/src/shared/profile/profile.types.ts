@@ -10,4 +10,5 @@ export type Profile = {
   goalGrams: number;
   tweaks: readonly Tweak[];
   pace: Pace;
+  talksBack: boolean;
 };
