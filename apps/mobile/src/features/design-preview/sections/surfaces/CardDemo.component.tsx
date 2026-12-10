@@ -1,4 +1,4 @@
-import { Card, Text, space } from '@fibermax/design-system';
+import { Card, countWithUnit, space, Text } from '@fibermax/design-system';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { SurfaceDemo } from './SurfaceDemo.component';
@@ -36,12 +36,12 @@ export function CardDemo() {
         onPress={() => {
           setPresses((count) => count + 1);
         }}
-        accessibilityLabel={`Pressable card, pressed ${presses} times`}
+        accessibilityLabel={`Pressable card, pressed ${countWithUnit(presses, 'times')}`}
         accessibilityHint="Counts each press"
       >
         <Text variant="headline">Press me</Text>
         <Text variant="subheadline" color="textMuted">
-          {`Shrinks a little under your finger. Pressed ${presses} times.`}
+          {`Shrinks a little under your finger. Pressed ${countWithUnit(presses, 'times')}.`}
         </Text>
       </Card>
     </SurfaceDemo>

@@ -1,4 +1,4 @@
-import { InlineConfirm, SettingsGroup, SettingsRow } from '@fibermax/design-system';
+import { countWithUnit, InlineConfirm, SettingsGroup, SettingsRow } from '@fibermax/design-system';
 import { useState } from 'react';
 import { DemoToggle } from './DemoToggle.component';
 
@@ -24,7 +24,7 @@ export function SettingsSample() {
         <SettingsRow
           icon="sliders"
           title="Theme"
-          subtitle={`Navigation row, opened ${opened} times`}
+          subtitle={`Navigation row, opened ${countWithUnit(opened, 'times')}`}
           onPress={openRow}
         />
         <SettingsRow icon="sprout" variant="value" title="Plants this week" value="17" />

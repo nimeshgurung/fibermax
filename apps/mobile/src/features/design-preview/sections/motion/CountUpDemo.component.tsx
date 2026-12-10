@@ -1,4 +1,4 @@
-import { Text, space, useBump, useCountUp } from '@fibermax/design-system';
+import { countWithUnit, space, Text, useBump, useCountUp } from '@fibermax/design-system';
 import { useState } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -39,7 +39,7 @@ export function CountUpDemo() {
     >
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.xs }}>
         <Animated.View style={style}>
-          <Text variant="display" accessibilityLabel={`${grams} grams`}>
+          <Text variant="display" accessibilityLabel={countWithUnit(grams, 'grams')}>
             {shown}
           </Text>
         </Animated.View>

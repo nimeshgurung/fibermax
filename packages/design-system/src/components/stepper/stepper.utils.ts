@@ -1,3 +1,5 @@
+import { countWithUnit } from '../../primitives/text/numeral.utils';
+
 type StepRange = {
   min: number;
   max: number;
@@ -35,7 +37,7 @@ export function stepperAccessibility(
       min,
       max,
       now: value,
-      text: spokenUnit ? `${value} ${spokenUnit}` : undefined,
+      text: spokenUnit ? countWithUnit(value, spokenUnit) : undefined,
     },
     accessibilityActions: disabled ? [] : ADJUST_ACTIONS,
   };

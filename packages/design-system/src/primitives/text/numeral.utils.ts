@@ -27,6 +27,11 @@ export function unitSuffix(unit: string | undefined): string {
   return unit ? `${NO_BREAK_SPACE}${unit}` : '';
 }
 
+export function countWithUnit(count: number | string, unit: string): string {
+  const singular = Number(count) === 1 && /^[a-z]{2,}s$/i.test(unit);
+  return `${count} ${singular ? unit.slice(0, -1) : unit}`;
+}
+
 export function spokenNumeral(formatted: string, unit: string | undefined): string {
-  return unit ? `${formatted} ${unit}` : formatted;
+  return unit ? countWithUnit(formatted, unit) : formatted;
 }

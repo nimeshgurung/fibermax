@@ -1,11 +1,12 @@
 import {
-  Pressable,
-  Text,
   controlHeight,
+  countWithUnit,
   layout,
   longPressTiming,
+  Pressable,
   radius,
   space,
+  Text,
   useLongPress,
   useTheme,
 } from '@fibermax/design-system';
@@ -63,7 +64,7 @@ export function LongPressDemo() {
           backgroundColor: color.surfaceRaised,
         }}
       >
-        <Text variant="subheadline">{`Pressable long press: held ${pressableHolds} times`}</Text>
+        <Text variant="subheadline">{`Pressable long press: held ${countWithUnit(pressableHolds, 'times')}`}</Text>
       </Pressable>
     </DemoBlock>
   );
