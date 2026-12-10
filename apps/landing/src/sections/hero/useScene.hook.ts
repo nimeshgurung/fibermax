@@ -70,7 +70,7 @@ function collect(elements: Partial<Registered>): SceneParts | null {
 }
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const darkScheme = () => matchMedia('(prefers-color-scheme: dark)').matches;
+const darkScheme = () => false;
 
 export function useScene() {
   const [registry] = useState(createRegistry);
