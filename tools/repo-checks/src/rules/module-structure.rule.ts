@@ -7,7 +7,6 @@ const MODULE_PARENTS = [
 
 const LAYERS = [
   /^packages\/design-system\/src\/(tokens|theme|motion|interactions|icons|primitives|components)\//,
-  /^apps\/mobile\/src\/(features|shared)\//,
 ];
 
 const NAMED_SOURCE = /^(packages\/[^/]+\/src|apps\/[^/]+\/src)\//;

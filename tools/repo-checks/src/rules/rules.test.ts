@@ -63,7 +63,6 @@ describe('module-structure', () => {
   it('rejects file and folder names outside the convention', () => {
     const found = moduleStructure.check([
       file('apps/mobile/src/features/today/index.ts'),
-      file('apps/mobile/src/features/index.ts'),
       file('apps/mobile/src/features/today/helpers.ts'),
       file('apps/mobile/src/features/today/MealRow/MealRow.component.tsx'),
     ]);

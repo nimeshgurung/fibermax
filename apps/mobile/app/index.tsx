@@ -1,7 +1,5 @@
-import { useTheme } from '@fibermax/design-system';
-import { View } from 'react-native';
+import { Redirect } from 'expo-router';
 
 export default function HomeRoute() {
-  const { color } = useTheme();
-  return <View style={{ flex: 1, backgroundColor: color.background }} />;
+  return <Redirect href="/design-system" />;
 }
