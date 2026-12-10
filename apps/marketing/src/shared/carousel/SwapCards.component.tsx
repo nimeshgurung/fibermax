@@ -2,7 +2,7 @@ import { withAlpha, type PaletteName } from '@fibermax/design-system/tokens';
 import { brandColors } from '../brand';
 import { Card } from './Card.component';
 import type { FoodItem } from './carousel.types';
-import { FoodChip } from './FoodChip.component';
+import { FoodChip } from '../food';
 import { Grams } from './Grams.component';
 
 type SwapCardsProps = { from: FoodItem; to: FoodItem; palette: PaletteName };

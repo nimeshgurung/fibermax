@@ -1,5 +1,7 @@
-import { StoryGroup } from './sections/story';
+import { FilmRow, StoryGroup } from './sections/story';
 import { catalogue } from './shared/catalogue';
+
+const films = catalogue.filter((story) => story.video !== undefined && story.slides.length === 0);
 
 export function GalleryPage() {
   return (
@@ -10,9 +12,12 @@ export function GalleryPage() {
           Fiber<em>Max</em>
         </h1>
       </header>
-      {catalogue.map((story) => (
-        <StoryGroup key={story.id} story={story} />
-      ))}
+      <FilmRow films={films} />
+      {catalogue
+        .filter((story) => !films.includes(story))
+        .map((story) => (
+          <StoryGroup key={story.id} story={story} />
+        ))}
     </main>
   );
 }

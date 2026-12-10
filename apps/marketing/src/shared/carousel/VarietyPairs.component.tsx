@@ -7,7 +7,7 @@ import {
 import { brandColors } from '../brand';
 import { Microbe } from '../microbes';
 import type { FoodItem } from './carousel.types';
-import { FoodChip } from './FoodChip.component';
+import { FoodChip } from '../food';
 
 type VarietyPairsProps = { items: readonly FoodItem[]; palette: PaletteName; microbes: boolean };
 

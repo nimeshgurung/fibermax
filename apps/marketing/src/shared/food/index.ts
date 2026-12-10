@@ -1,3 +1,2 @@
-export { FoodGlyphArt } from './FoodGlyphArt.component';
-export { foodGlyphs } from './food-glyphs.data';
+export { FoodChip } from './FoodChip.component';
 export type { FoodGlyphName } from './food-glyphs.data';
