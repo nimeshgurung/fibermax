@@ -1,10 +1,19 @@
 import type { TextStyle } from 'react-native';
-import { fontFamily, maxFontSizeMultiplier, scaledTypeSize, typeScale } from '../../tokens';
+import {
+  fontFamily,
+  maxFontSizeMultiplier,
+  resizedType,
+  scaledTypeSize,
+  typeScale,
+} from '../../tokens';
 import type { TypeScaleToken } from '../../tokens';
 
 export type TypeStyleOptions = {
   emphasized: boolean;
   tabularNumbers: boolean;
+  size?: number;
+  leading?: number;
+  tracking?: number;
 };
 
 export type ResolvedTypeStyle = {
@@ -18,10 +27,11 @@ const TABULAR_NUMBERS: TextStyle['fontVariant'] = ['tabular-nums'];
 
 export function resolveTypeStyle(
   variant: TypeScaleToken,
-  { emphasized, tabularNumbers }: TypeStyleOptions,
+  { emphasized, tabularNumbers, size, leading, tracking }: TypeStyleOptions,
   simulatedScale: number | null,
 ): ResolvedTypeStyle {
-  const type = typeScale[variant];
+  const role = typeScale[variant];
+  const type = size === undefined ? role : resizedType(role, size, leading, tracking);
   return {
     style: {
       ...scaledTypeSize(type, simulatedScale ?? 1),

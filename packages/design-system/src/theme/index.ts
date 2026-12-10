@@ -10,3 +10,4 @@ export type {
   ThemeControls,
 } from './theme.types';
 export { useTheme, useThemeControls } from './useTheme.hook';
+export { ThemeScope } from './ThemeScope.component';

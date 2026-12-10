@@ -22,6 +22,10 @@ const easingCurves = Object.fromEntries(
   Object.entries(easing).map(([name, [x1, y1, x2, y2]]) => [name, Easing.bezier(x1, y1, x2, y2)]),
 ) as Record<EasingToken, EasingFunctionFactory>;
 
+export function easingCurve(curve: EasingToken) {
+  return easingCurves[curve].factory();
+}
+
 const motionPolicy = (reduceMotion: boolean) =>
   reduceMotion ? ReduceMotion.Always : ReduceMotion.Never;
 

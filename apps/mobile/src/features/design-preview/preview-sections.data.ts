@@ -9,6 +9,7 @@ import { InteractionsPreview } from './sections/interactions';
 import { MotionPreview } from './sections/motion';
 import { SurfacesPreview } from './sections/surfaces';
 import { FibrePreview } from './sections/fibre';
+import { MicrobesPreview } from './sections/microbes';
 
 export const previewSections: readonly PreviewSection[] = [
   {
@@ -70,5 +71,12 @@ export const previewSections: readonly PreviewSection[] = [
     title: 'Fibre',
     summary: 'Max, the fibre counter, gut tube, week, meals, stickers and the tab bar',
     Content: FibrePreview,
+  },
+  {
+    key: 'microbes',
+    title: 'Microbes',
+    summary:
+      'Microbe glyphs, glyph tiles, food colours, marks, wave track and the tab screen pieces',
+    Content: MicrobesPreview,
   },
 ];

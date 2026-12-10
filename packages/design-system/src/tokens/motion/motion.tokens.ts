@@ -29,6 +29,22 @@ export const duration = {
   reveal: 420,
   flight: 560,
   hold: 1800,
+  glance: 120,
+  flip: 230,
+  shift: 280,
+  swap: 300,
+  rise: 380,
+  unveil: 460,
+  burst: 560,
+  tally: 800,
+  pause: 650,
+  linger: 1100,
+  snap: 140,
+  dismiss: 190,
+  nudge: 260,
+  fill: 600,
+  expand: 360,
+  bloom: 480,
 } as const;
 
 export const ambientDuration = {
@@ -40,6 +56,8 @@ export const ambientDuration = {
   dots: 1050,
   bob: 1100,
   ring: 1800,
+  sway: 2400,
+  halo: 2600,
 } as const;
 
 export const stagger = {
@@ -47,6 +65,8 @@ export const stagger = {
   standard: 80,
   relaxed: 120,
   beat: 230,
+  cascade: 45,
+  ripple: 90,
 } as const;
 
 export const approachRate = {
@@ -79,6 +99,12 @@ export const easing = {
   cssEaseIn: [0.42, 0, 1, 1],
   cssEaseOut: [0, 0, 0.58, 1],
   cssEaseInOut: [0.42, 0, 0.58, 1],
+  burst: [0.3, 0.7, 0.4, 1],
+  arrive: [0.3, 1, 0.3, 1],
+  unfold: [0.25, 0.8, 0.3, 1],
+  fold: [0.5, 0, 0.75, 0.3],
+  flipAway: [0.5, 0, 0.8, 0.4],
+  fill: [0.3, 1.2, 0.5, 1],
 } as const satisfies Record<string, CubicBezier>;
 
 export const spring = {
@@ -133,6 +159,7 @@ export const pressScale = {
   tile: 0.95,
   pill: 0.97,
   mini: 0.94,
+  plant: 0.92,
 } as const;
 
 export type DurationToken = keyof typeof duration;

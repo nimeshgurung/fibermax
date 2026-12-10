@@ -3,3 +3,5 @@ export { MascotPortrait } from './MascotPortrait.component';
 export type { MascotPortraitProps } from './MascotPortrait.component';
 export { mascotPoses } from './mascot-art.data';
 export type { MascotHandle, MascotPose } from './mascot.types';
+export { BobbingMascot } from './BobbingMascot.component';
+export type { BobbingMascotProps } from './BobbingMascot.component';

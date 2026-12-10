@@ -5,5 +5,5 @@ export {
   typeScale,
 } from './typography.tokens';
 export type { FontWeightToken, TypeScaleToken, TypeStyle } from './typography.tokens';
-export { maxFontSizeMultiplier, scaledTypeSize } from './type-scale.utils';
+export { maxFontSizeMultiplier, resizedType, scaledTypeSize } from './type-scale.utils';
 export type { ScaledTypeSize } from './type-scale.utils';

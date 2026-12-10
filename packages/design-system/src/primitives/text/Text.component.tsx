@@ -23,6 +23,10 @@ export type TextProps = Omit<NativeTextProps, ScaleControlledProps> & {
   align?: TextAlign;
   emphasized?: boolean;
   tabularNumbers?: boolean;
+  italic?: boolean;
+  size?: number;
+  leading?: number;
+  tracking?: number;
 };
 
 export function Text({
@@ -32,18 +36,26 @@ export function Text({
   align = 'auto',
   emphasized = false,
   tabularNumbers = false,
+  italic = false,
+  size,
+  leading,
+  tracking,
   accessibilityRole,
   ...rest
 }: TextProps) {
   const theme = useTheme();
-  const type = useTypeStyle(variant, { emphasized, tabularNumbers });
+  const type = useTypeStyle(variant, { emphasized, tabularNumbers, size, leading, tracking });
   return (
     <NativeText
       {...rest}
       accessibilityRole={accessibilityRole ?? (type.heading ? 'header' : undefined)}
       allowFontScaling={type.allowFontScaling}
       maxFontSizeMultiplier={type.maxFontSizeMultiplier}
-      style={[type.style, { color: ink ?? theme.color[color], textAlign: align }]}
+      style={[
+        type.style,
+        { color: ink ?? theme.color[color], textAlign: align },
+        italic ? { fontStyle: 'italic' } : null,
+      ]}
     />
   );
 }

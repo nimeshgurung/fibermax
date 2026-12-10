@@ -20,3 +20,19 @@ export function scaledTypeSize(style: TypeStyle, fontScale: number): ScaledTypeS
     letterSpacing: roundToHundredths(style.letterSpacing * scale),
   };
 }
+
+export function resizedType(
+  style: TypeStyle,
+  size: number,
+  leading?: number,
+  trackingEm = 0,
+): TypeStyle {
+  const ratio = size / style.fontSize;
+  return {
+    ...style,
+    fontSize: size,
+    lineHeight: leading ?? roundToHundredths(style.lineHeight * ratio),
+    letterSpacing: roundToHundredths(size * trackingEm),
+    maxFontSize: roundToHundredths(style.maxFontSize * ratio),
+  };
+}

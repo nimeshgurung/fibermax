@@ -1,113 +1,142 @@
-import { foodGroups } from '@fibermax/api-contract';
 import {
-  Card,
-  Numeral,
-  Screen,
-  SettingsGroup,
-  SettingsRow,
+  SegmentedControl,
+  nextFrame,
+  TabScreen,
+  ThemeScope,
   Text,
-  radius,
-  space,
-  useTheme,
+  timingConfig,
+  usePrefersReducedMotion,
 } from '@fibermax/design-system';
-import type { ReactNode } from 'react';
+import type { SegmentOption } from '@fibermax/design-system';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
-import { foodCatalogue, groupNames, useMeals, weeklyPlantGoal } from '@/shared/meals';
-import type { Food } from '@/shared/meals';
-import { SettingsButton, useTabChromeInset } from '@/shared/navigation';
-import { PlantTile } from './PlantTile.component';
+import Animated, {
+  useAnimatedRef,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import { SettingsButton } from '@/shared/navigation';
+import { useWeekPlants } from '@/shared/plants';
+import { collectionSets, collectionsCopy } from './collections.data';
+import { paneSlide } from './collections.motion';
+import type { CollectionsPane } from './collections.types';
+import { collect } from './collections.utils';
+import { FoodsHero } from './FoodsHero.component';
+import { SetCard } from './SetCard.component';
+import { useNewSincePreviousVisit } from './useNewSincePreviousVisit.hook';
 
-const TRACK_HEIGHT = space.sm;
-const STILL_TO_FIND_COUNT = 8;
-const plantGroups = foodGroups.filter((group) => group !== 'not-plant');
+const paneOptions: readonly SegmentOption<CollectionsPane>[] = [
+  { value: 'foods', label: 'Foods' },
+  { value: 'sets', label: 'Sets' },
+];
+const CONTENT_TOP = 150;
 
-function TileGrid({ children }: { children: ReactNode }) {
-  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>{children}</View>;
+function usePaneSlide() {
+  const reduceMotion = usePrefersReducedMotion();
+  const [pane, setPane] = useState<CollectionsPane>('foods');
+  const shift = useSharedValue(0);
+  const opacity = useSharedValue(1);
+  const settledRef = useRef(pane);
+  const style = useAnimatedStyle(() => ({
+    opacity: opacity.get(),
+    transform: [{ translateX: shift.get() }],
+  }));
+  useLayoutEffect(() => {
+    if (pane === settledRef.current) return undefined;
+    settledRef.current = pane;
+    if (reduceMotion) return undefined;
+    const timing = timingConfig(paneSlide.play.length, { easing: paneSlide.play.easing });
+    shift.set(pane === 'sets' ? paneSlide.shift : -paneSlide.shift);
+    opacity.set(0);
+    return nextFrame(() => {
+      shift.set(withTiming(0, timing));
+      opacity.set(withTiming(1, timing));
+    });
+  }, [opacity, pane, reduceMotion, shift]);
+  return { pane, choose: setPane, style };
 }
 
-function PlantCount({ count }: { count: number }) {
-  const { color } = useTheme();
-  const share = Math.min(1, count / weeklyPlantGoal);
+function SetsPane(props: {
+  collected: ReturnType<typeof collect>;
+  openKey: string | null;
+  onOpen: (key: string | null) => void;
+  popDelays: ReadonlyMap<string, number>;
+}) {
   return (
-    <Card>
-      <View style={{ gap: space.sm }}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.xs }}>
-          <Numeral value={count} variant="display" color="textAccent" />
-          <Text variant="headline" color="textMuted">
-            {`of ${weeklyPlantGoal} plants this week`}
-          </Text>
-        </View>
-        <View
-          style={{
-            height: TRACK_HEIGHT,
-            borderRadius: radius.full,
-            backgroundColor: color.surfaceVariant,
-          }}
-        >
-          <View
-            style={{
-              width: `${share * 100}%`,
-              height: TRACK_HEIGHT,
-              borderRadius: radius.full,
-              backgroundColor: color.primary,
-            }}
-          />
-        </View>
-        <Text variant="footnote" color="textMuted">
-          Fruit, veg, beans, grains, nuts and seeds. Every different plant counts once a week.
+    <>
+      <View style={{ marginHorizontal: 6, marginBottom: 2 }}>
+        <Text variant="footnote" color="mute" size={13} leading={17.55}>
+          {collectionsCopy.setsLede}
         </Text>
       </View>
-    </Card>
+      {collectionSets.map((set) => (
+        <SetCard key={set.id} set={set} {...props} />
+      ))}
+      <View style={{ marginTop: 4, marginHorizontal: 8 }}>
+        <Text variant="footnote" color="mute" align="center" size={12} leading={16.8}>
+          {collectionsCopy.setsFoot}
+        </Text>
+      </View>
+    </>
   );
 }
 
-function slotsFor(plants: readonly Food[]): { key: string; food: Food | null }[] {
-  const empty = Math.max(0, weeklyPlantGoal - plants.length);
-  return [
-    ...plants.map((food) => ({ key: food.label, food })),
-    ...Array.from({ length: empty }, (_, place) => ({
-      key: `empty-${plants.length + place}`,
-      food: null,
-    })),
-  ];
-}
-
 export function CollectionsScreen() {
-  const { weekPlants } = useMeals();
-  const chromeInset = useTabChromeInset();
-  const collected = new Set(weekPlants.map((food) => food.label));
-  const stillToFind = foodCatalogue
-    .filter((food) => !collected.has(food.label))
-    .slice(0, STILL_TO_FIND_COUNT);
+  const { week, weekBeforeLogging } = useWeekPlants();
+  const collected = useMemo(() => collect(week), [week]);
+  const [collectedAtStart] = useState(() => collect(weekBeforeLogging));
+  const slide = usePaneSlide();
+  const { pane } = slide;
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const scrollRef = useAnimatedRef<Animated.ScrollView>();
+  const popDelays = useNewSincePreviousVisit(collected, collectedAtStart);
+  const choose = (next: CollectionsPane) => {
+    if (next === pane) return;
+    slide.choose(next);
+    setOpenKey(null);
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  };
   return (
-    <Screen scroll title="Collections" subtitle="Plants this week" trailing={<SettingsButton />}>
-      <PlantCount count={weekPlants.length} />
-      <TileGrid>
-        {slotsFor(weekPlants).map((slot) => (
-          <PlantTile key={slot.key} food={slot.food} collected />
-        ))}
-      </TileGrid>
-      <SettingsGroup title="By group" footer="Each group feeds different gut bacteria.">
-        {plantGroups.map((group) => (
-          <SettingsRow
-            key={group}
-            variant="value"
-            title={groupNames[group]}
-            value={String(weekPlants.filter((food) => food.group === group).length)}
+    <ThemeScope scheme="light">
+      <TabScreen
+        title="Collections"
+        trailing={<SettingsButton />}
+        contentTop={CONTENT_TOP}
+        scrollRef={scrollRef}
+        segments={
+          <SegmentedControl
+            appearance="plain"
+            options={paneOptions}
+            value={pane}
+            onChange={choose}
+            accessibilityLabel="Collections"
           />
-        ))}
-      </SettingsGroup>
-      {stillToFind.length > 0 ? (
-        <View style={{ gap: space.md }}>
-          <Text variant="title3">Still to find</Text>
-          <TileGrid>
-            {stillToFind.map((food) => (
-              <PlantTile key={food.label} food={food} collected={false} />
-            ))}
-          </TileGrid>
-        </View>
-      ) : null}
-      <View style={{ height: chromeInset }} />
-    </Screen>
+        }
+      >
+        <Animated.View
+          style={[
+            { paddingTop: 6, paddingHorizontal: 16, paddingBottom: 24, gap: 16 },
+            slide.style,
+          ]}
+        >
+          {pane === 'foods' ? (
+            <FoodsHero
+              collected={collected}
+              openKey={openKey}
+              onOpen={setOpenKey}
+              popDelays={popDelays}
+            />
+          ) : (
+            <SetsPane
+              collected={collected}
+              openKey={openKey}
+              onOpen={setOpenKey}
+              popDelays={popDelays}
+            />
+          )}
+        </Animated.View>
+      </TabScreen>
+    </ThemeScope>
   );
 }

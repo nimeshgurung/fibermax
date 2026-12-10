@@ -15,5 +15,7 @@ export { hsl, hslChannels, lerp, mix, parseHex, withAlpha } from './hsl.utils';
 export { darkMoodColors, moodColors, moodFromProgress } from './mood-colors.utils';
 export { defaultPaletteName, fixedColors, palettes } from './palette.data';
 export { statusColors } from './status-colors.tokens';
+export { foodColours, glyphHighlight, rewardStar, swatchShine } from './food-colours.tokens';
+export type { FoodColourName } from './food-colours.tokens';
 export { islandColors, plantColours } from './island-colors.tokens';
 export type { PlantColour } from './island-colors.tokens';

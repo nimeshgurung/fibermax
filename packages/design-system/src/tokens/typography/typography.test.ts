@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { contentSizeCategories, maxFontSizeMultiplier, scaledTypeSize, typeScale } from '.';
+import {
+  contentSizeCategories,
+  maxFontSizeMultiplier,
+  resizedType,
+  scaledTypeSize,
+  typeScale,
+} from '.';
 
 describe('typography', () => {
   it('scales every role with the text size setting, up to its own largest size', () => {
@@ -21,5 +27,14 @@ describe('typography', () => {
       ].flat();
     });
     expect(failures).toEqual([]);
+  });
+
+  it('resizes a role to an exact size and keeps its weight and growth room', () => {
+    const resized = resizedType(typeScale.subheadline, 14, 19.6);
+    expect(resized).toMatchObject({ fontSize: 14, lineHeight: 19.6, weight: 'semibold' });
+    expect(maxFontSizeMultiplier(resized)).toBe(maxFontSizeMultiplier(typeScale.subheadline));
+    expect(resizedType(typeScale.subheadline, 30).lineHeight).toBe(40);
+    expect(resizedType(typeScale.caption1, 13, 13).letterSpacing).toBe(0);
+    expect(resizedType(typeScale.hero, 54, 48.6, -0.04).letterSpacing).toBe(-2.16);
   });
 });

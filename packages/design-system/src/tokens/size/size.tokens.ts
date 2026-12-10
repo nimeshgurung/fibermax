@@ -21,6 +21,7 @@ export const controlHeight = {
 
 export const mascotSize = {
   small: 78,
+  pedestal: 112,
   regular: 176,
   hero: 232,
 } as const;

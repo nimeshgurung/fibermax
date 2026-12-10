@@ -29,7 +29,7 @@ function clockTime(minute: number): string {
   return `${twoDigits(Math.floor(minute / MINUTES_PER_HOUR))}:${twoDigits(minute % MINUTES_PER_HOUR)}`;
 }
 
-export function familyOf(group: FoodGroup): number | null {
+function familyOf(group: FoodGroup): number | null {
   return groupFamily[group];
 }
 

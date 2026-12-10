@@ -13,6 +13,7 @@ export function useMeals() {
     return {
       ...summariseMeals(state, foods, now),
       now,
+      added: state.added,
       freshId: state.freshId,
       goal: goalGrams,
       nextPlate: samplePlates[state.platesTaken % samplePlates.length] ?? samplePlates[0],

@@ -12,15 +12,6 @@ export const groupEmoji: Readonly<Record<FoodGroup, string>> = {
   'not-plant': '🍽️',
 };
 
-export const groupNames: Readonly<Record<FoodGroup, string>> = {
-  grains: 'Grains',
-  legumes: 'Beans and lentils',
-  vegetables: 'Veg',
-  fruit: 'Fruit',
-  'nuts-seeds': 'Nuts and seeds',
-  'not-plant': 'Other',
-};
-
 export const foodCatalogue: readonly Food[] = [
   { label: 'Oats', grams: 4, group: 'grains', emoji: '🥣' },
   { label: 'Wholemeal toast', grams: 4, group: 'grains', emoji: '🍞' },

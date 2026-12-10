@@ -6,3 +6,4 @@ export * from './mascot';
 export * from './mood';
 export * from './reduced-motion';
 export * from './sticker-landing';
+export * from './keyframes';

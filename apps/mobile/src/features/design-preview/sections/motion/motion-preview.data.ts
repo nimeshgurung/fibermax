@@ -23,6 +23,12 @@ export const easingDurations: Record<EasingToken, DurationToken> = {
   cssEaseIn: 'brief',
   cssEaseOut: 'standard',
   cssEaseInOut: 'travel',
+  burst: 'burst',
+  arrive: 'rise',
+  unfold: 'unveil',
+  fold: 'dismiss',
+  flipAway: 'flip',
+  fill: 'fill',
 };
 
 export const reduceMotionModes: readonly { label: string; value: boolean | null }[] = [

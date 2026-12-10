@@ -1,3 +1,3 @@
 export { SegmentedControl } from './SegmentedControl.component';
 export type { SegmentedControlProps } from './SegmentedControl.component';
-export type { SegmentOption } from './segmented-control.utils';
+export type { SegmentAppearance, SegmentOption } from './segmented-control.utils';

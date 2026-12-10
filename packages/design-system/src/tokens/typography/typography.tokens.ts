@@ -56,6 +56,15 @@ const role = ({
 });
 
 export const typeScale = {
+  jumbo: role({
+    size: 66,
+    leading: 57,
+    weight: 'black',
+    emphasized: 'black',
+    maxSize: 72,
+    trackingEm: -0.04,
+    kind: 'numeral',
+  }),
   hero: role({
     size: 54,
     leading: 58,
@@ -73,6 +82,15 @@ export const typeScale = {
     maxSize: 60,
     trackingEm: -0.03,
     kind: 'numeral',
+  }),
+  screenTitle: role({
+    size: 36,
+    leading: 36,
+    weight: 'extrabold',
+    emphasized: 'black',
+    maxSize: 60,
+    trackingEm: -0.02,
+    kind: 'heading',
   }),
   largeTitle: role({
     size: 34,
