@@ -2,7 +2,7 @@ import type { RepoFile, Rule, Violation } from '../violation';
 
 const MODULE_PARENTS = [
   /^packages\/design-system\/src\/(tokens|theme|motion|interactions|icons|primitives|components)\/([^/]+)\//,
-  /^apps\/mobile\/src\/(features|shared)\/([^/]+)\//,
+  /^apps\/[^/]+\/src\/(features|shared|stories)\/([^/]+)\//,
 ];
 
 const LAYERS = [

@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
   "minimumVersion": "3.56.0",
-  "entry": ["**/*.test.ts", "**/*.test.tsx"],
+  "entry": ["**/*.test.ts", "**/*.test.tsx", "apps/marketing/src/index.ts"],
   "ignorePatterns": ["prototype/**"],
   "rules": {
     "unused-dev-dependencies": "error",
@@ -79,6 +79,18 @@
       {
         "name": "app-features",
         "patterns": ["apps/mobile/src/features/**"]
+      },
+      {
+        "name": "marketing-root",
+        "patterns": ["apps/marketing/src/*.ts", "apps/marketing/src/*.tsx"]
+      },
+      {
+        "name": "marketing-stories",
+        "patterns": ["apps/marketing/src/stories/**"]
+      },
+      {
+        "name": "marketing-shared",
+        "patterns": ["apps/marketing/src/shared/**"]
       }
     ],
     "rules": [
@@ -182,6 +194,18 @@
           "ds-primitives",
           "ds-components"
         ]
+      },
+      {
+        "from": "marketing-root",
+        "allow": ["marketing-stories", "marketing-shared"]
+      },
+      {
+        "from": "marketing-stories",
+        "allow": ["marketing-shared", "ds-tokens"]
+      },
+      {
+        "from": "marketing-shared",
+        "allow": ["ds-tokens"]
       }
     ]
   }
