@@ -1,6 +1,7 @@
-import { stackPresets } from '@/shared/navigation';
+import { stackPresets, useStackOptions } from '@/shared/navigation';
 import { Stack } from 'expo-router';
 
 export default function OnboardingLayout() {
-  return <Stack screenOptions={stackPresets.push} />;
+  const screenOptions = useStackOptions(stackPresets.push);
+  return <Stack screenOptions={screenOptions} />;
 }

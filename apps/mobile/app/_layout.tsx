@@ -5,9 +5,8 @@ import {
   Figtree_900Black,
   useFonts,
 } from '@expo-google-fonts/figtree';
-import { NoticeProvider, ThemeProvider, fontFamily, useTheme } from '@fibermax/design-system';
+import { NoticeProvider, ThemeProvider, fontFamily } from '@fibermax/design-system';
 import type { FontWeightToken } from '@fibermax/design-system';
-import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -25,16 +24,6 @@ const figtreeFaces = {
   [fontFamily.black]: Figtree_900Black,
 } satisfies Record<(typeof fontFamily)[FontWeightToken], number>;
 
-function ThemedNavigation() {
-  const { scheme } = useTheme();
-  return (
-    <>
-      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <RootStack />
-    </>
-  );
-}
-
 export default function RootLayout() {
   const [fontsLoaded] = useFonts(figtreeFaces);
 
@@ -49,7 +38,7 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <ThemeProvider>
           <NoticeProvider>
-            <ThemedNavigation />
+            <RootStack />
           </NoticeProvider>
         </ThemeProvider>
       </SafeAreaProvider>
