@@ -1,6 +1,6 @@
 import type { FoodGroup, TallyFood } from '@fibermax/api-contract';
 import type { Meal } from '@fibermax/design-system';
-import { foodCatalogue, groupEmoji, pastWeekMenus, usualMealMinutes } from './meals.data';
+import { groupEmoji, pastWeekMenus, usualMealMinutes } from './meals.data';
 import type { Food, LoggedMeal } from './meals.types';
 
 const MINUTES_PER_HOUR = 60;
@@ -73,20 +73,15 @@ function usualMealsSoFar(
     .filter((meal, index) => index === 0 || meal.minute <= nowMinute);
 }
 
-function catalogueFood(label: string): Food[] {
-  const food = foodCatalogue.find((entry) => entry.label === label);
-  return food ? [food] : [];
-}
-
 export function pastWeekMeals(today: Date): LoggedMeal[] {
   return pastWeekMenus.flatMap((menu, daysBack) => {
     const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - daysBack - 1);
     const day = dayKey(date);
-    return menu.map((labels, index) => ({
+    return menu.map((meal, index) => ({
       id: `${day}-past-${index}`,
       day,
-      minute: usualMealMinutes[index] ?? 0,
-      foods: labels.flatMap(catalogueFood),
+      minute: meal.minute,
+      foods: meal.foods,
     }));
   });
 }

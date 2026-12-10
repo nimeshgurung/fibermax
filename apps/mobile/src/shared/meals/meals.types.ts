@@ -22,4 +22,4 @@ export type Plate = {
   foods: readonly Food[];
 };
 
-export type DayMenu = readonly (readonly string[])[];
+export type DayMenu = readonly { minute: number; foods: readonly Food[] }[];

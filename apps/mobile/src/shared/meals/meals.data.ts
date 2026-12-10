@@ -40,12 +40,36 @@ export const foodCatalogue: readonly Food[] = [
 
 export const usualMealMinutes: readonly number[] = [490, 760, 930, 1110, 1200];
 
+const dish = (label: string, grams: number, group: FoodGroup): Food => ({
+  label,
+  grams,
+  group,
+  emoji: groupEmoji[group],
+});
+
 export const pastWeekMenus: readonly DayMenu[] = [
-  [['Oats', 'Banana'], ['Lentil soup'], ['Apple']],
-  [['Wholemeal toast'], ['Baked beans', 'Carrot sticks']],
-  [['Oats', 'Raspberries', 'Almonds'], ['Hummus', 'Carrot sticks'], ['Broccoli']],
-  [['Wholemeal toast'], ['Pear']],
-  [['Oats', 'Flaxseed'], ['Lentil soup', 'Broccoli'], ['Kiwi', 'Almonds'], ['Apple']],
-  [['Wholemeal toast', 'Banana'], ['Baked beans']],
-  [['Oats'], ['Hummus', 'Carrot sticks'], ['Pear']],
+  [
+    { minute: 1210, foods: [dish('Pizza', 2, 'not-plant'), dish('Side salad', 2, 'vegetables')] },
+    { minute: 770, foods: [dish('Pasta', 2, 'not-plant'), dish('Tomato sauce', 2, 'vegetables')] },
+    { minute: 495, foods: [dish('White toast', 1, 'not-plant')] },
+  ],
+  [
+    {
+      minute: 1170,
+      foods: [
+        dish('Salmon', 0, 'not-plant'),
+        dish('Broccoli', 3, 'vegetables'),
+        dish('Peas', 4, 'vegetables'),
+      ],
+    },
+    { minute: 785, foods: [dish('Bean chilli', 8, 'legumes'), dish('Brown rice', 3, 'grains')] },
+    {
+      minute: 460,
+      foods: [
+        dish('Oats', 4, 'grains'),
+        dish('Banana', 2, 'fruit'),
+        dish('Walnuts', 1, 'nuts-seeds'),
+      ],
+    },
+  ],
 ];
