@@ -3,7 +3,7 @@ import { hapticForInteraction } from '../../interactions';
 import { Pressable } from '../../primitives';
 import { useTheme } from '../../theme';
 import { fixedColors, radius } from '../../tokens';
-import { controlShadow } from '../control-style';
+import { surfaceShadow } from '../surface-shadow';
 import { switchGeometry } from './switch.constants';
 import { switchAppearance } from './switch.utils';
 import { useSwitchMotion } from './useSwitchMotion.hook';
@@ -66,7 +66,7 @@ export function Switch({
               height: switchGeometry.knobSize,
               borderRadius: radius.full,
               backgroundColor: fixedColors.white,
-              boxShadow: controlShadow(look.knobElevation, theme),
+              boxShadow: surfaceShadow(look.knobElevation, theme),
             },
             motion.knobStyle,
           ]}

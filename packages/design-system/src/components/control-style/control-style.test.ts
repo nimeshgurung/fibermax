@@ -1,17 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { controlColors, controlVariants, fillColor } from './control-colors.utils';
-import { controlShadow } from './control-shadow.utils';
 
 const ON_ROLE_FOR_CONTAINER: Readonly<Record<string, string>> = {
   primaryStrong: 'onPrimaryStrong',
   primaryContainer: 'onPrimaryContainer',
   surfaceVariant: 'text',
 };
-
-const lightTheme = {
-  scheme: 'light',
-  color: { ink: '#162122', deep: '#1D8A99' },
-} as const;
 
 describe('controlColors', () => {
   it.each(controlVariants.filter((variant) => variant !== 'plain'))(
@@ -43,22 +37,5 @@ describe('fillColor', () => {
 
   it('stays transparent with no container', () => {
     expect(fillColor(color, null)).toBe('transparent');
-  });
-});
-
-describe('controlShadow', () => {
-  it('tints light shadows with the elevation tint colour', () => {
-    expect(controlShadow('low', lightTheme)).toBe('0px 1px 3px #16212212');
-    expect(controlShadow('floating', lightTheme)).toBe('0px 6px 16px #1D8A9929');
-  });
-
-  it('uses black in dark mode so shadows never glow', () => {
-    expect(controlShadow('floating', { ...lightTheme, scheme: 'dark' })).toBe(
-      '0px 6px 16px #00000029',
-    );
-  });
-
-  it('draws nothing for a flat control', () => {
-    expect(controlShadow('flat', lightTheme)).toBeUndefined();
   });
 });

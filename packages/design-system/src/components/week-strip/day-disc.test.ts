@@ -21,14 +21,14 @@ describe('day disc look', () => {
     const look = dayDiscLook(theme, state({}));
     const expected = dayDiscColors(theme.palette, 0.5, 'light').fill;
     expect(look.fill).toBe(expected);
-    expect(contrastRatio(theme.color[look.numberRole], expected)).toBeGreaterThan(3);
+    expect(contrastRatio(look.numberInk, expected)).toBeGreaterThan(3);
     expect(look.dashedBorder).toBe(0);
   });
 
   it('leaves future days empty with a dashed edge', () => {
     const look = dayDiscLook(theme, state({ tense: 'future', grams: undefined }));
     expect(look.fill).toBeUndefined();
-    expect(look.numberRole).toBe('textMuted');
+    expect(look.numberInk).toBe(theme.color.textMuted);
     expect(look.dashedBorder).toBeGreaterThan(0);
     expect(look.label.endsWith('not yet')).toBe(true);
   });

@@ -39,7 +39,7 @@ export function DayDisc({ onSelect, ...state }: DayDiscProps) {
           boxShadow: look.ring,
         }}
       >
-        <Text variant="footnote" emphasized tabularNumbers color={look.numberRole}>
+        <Text variant="footnote" emphasized tabularNumbers ink={look.numberInk}>
           {state.date.getDate()}
         </Text>
       </View>

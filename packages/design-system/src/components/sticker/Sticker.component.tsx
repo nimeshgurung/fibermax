@@ -7,7 +7,7 @@ import { useStickerLanding } from '../../motion';
 import { Text } from '../../primitives';
 import { useTheme } from '../../theme';
 import { fixedColors, radius, withAlpha } from '../../tokens';
-import { foodSwatch, initialOf, readableTextRole } from '../food-fibre';
+import { foodSwatch, initialOf } from '../food-fibre';
 import type { FoodFamily } from '../food-fibre';
 import { STICKER_SHADOW_OPACITY, stickerMeasure } from './sticker.constants';
 import type { StickerSize } from './sticker.constants';
@@ -36,7 +36,7 @@ export function Sticker({
   const theme = useTheme();
   const { style, land } = useStickerLanding();
   const { dimension, dieCut } = stickerMeasure[size];
-  const fill = foodSwatch(theme.family, family).chip;
+  const swatch = foodSwatch(theme.family, family);
 
   useImperativeHandle(ref, () => ({ land }), [land]);
 
@@ -58,7 +58,7 @@ export function Sticker({
           borderRadius: radius.full,
           borderWidth: dieCut,
           borderColor: fixedColors.white,
-          backgroundColor: fill,
+          backgroundColor: swatch.chip,
           boxShadow: [
             {
               offsetX: 0,
@@ -79,7 +79,7 @@ export function Sticker({
       ) : (
         <Text
           variant={size === 'large' ? 'largeTitle' : 'title3'}
-          color={readableTextRole(fill, theme.color)}
+          ink={swatch.onChip}
           accessibilityElementsHidden
         >
           {emoji ?? initialOf(accessibilityLabel)}

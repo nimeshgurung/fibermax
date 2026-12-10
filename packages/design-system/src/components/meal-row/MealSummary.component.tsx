@@ -40,13 +40,7 @@ export function MealSummary({ meal, fresh, expanded, leadGap, onToggle }: MealSu
             {meal.time}
           </Text>
           {meal.items.map((item) => (
-            <FoodChip
-              key={item.name}
-              name={item.name}
-              family={item.family}
-              variant="bead"
-              beadSize="sm"
-            />
+            <FoodChip key={item.name} name={item.name} family={item.family} variant="bead" />
           ))}
         </View>
       </View>

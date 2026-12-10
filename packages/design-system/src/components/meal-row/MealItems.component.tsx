@@ -31,7 +31,7 @@ export function MealItems({ items, indent, entering, exiting }: MealItemsProps) 
           accessibilityLabel={`${item.name}, ${spokenAmount(item.grams, 'g')}`}
           style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}
         >
-          <FoodChip name={item.name} family={item.family} variant="bead" beadSize="md" />
+          <FoodChip name={item.name} family={item.family} variant="bead" />
           <View style={{ flex: 1 }}>
             <Text variant="subheadline">{capitalise(item.name)}</Text>
           </View>

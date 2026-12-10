@@ -5,7 +5,7 @@ import type { IconName } from '../../icons';
 import { timingConfig, usePrefersReducedMotion } from '../../motion';
 import { useTheme } from '../../theme';
 import { controlHeight, radius, size, space, withAlpha } from '../../tokens';
-import { elevationShadow } from '../elevation-shadow';
+import { surfaceShadow } from '../surface-shadow';
 import { selectedTabIndex, tabBarLift, tabSlotWidth } from './tab-bar.utils';
 import { TabButton } from './TabButton.component';
 
@@ -67,7 +67,7 @@ export function TabBar({ items, selectedKey, onSelect, bottomInset = 0 }: TabBar
           borderWidth: size.hairline,
           borderColor: theme.color.outline,
           backgroundColor: withAlpha(theme.color.surface, BAR_TRANSLUCENCY),
-          boxShadow: elevationShadow('floating', theme),
+          boxShadow: surfaceShadow('floating', theme),
         }}
       >
         <Animated.View
@@ -80,7 +80,7 @@ export function TabBar({ items, selectedKey, onSelect, bottomInset = 0 }: TabBar
               height: controlHeight.large,
               borderRadius: radius.full,
               backgroundColor: theme.color.surfaceRaised,
-              boxShadow: elevationShadow('low', theme),
+              boxShadow: surfaceShadow('low', theme),
             },
             pillStyle,
           ]}

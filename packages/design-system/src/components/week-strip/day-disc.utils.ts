@@ -1,7 +1,7 @@
 import type { BoxShadowValue } from 'react-native';
-import type { ColorRole, Theme } from '../../theme';
+import type { Theme } from '../../theme';
 import { dayDiscColors, withAlpha } from '../../tokens';
-import { goalRatio, readableTextRole, spokenAmount } from '../food-fibre';
+import { goalRatio, spokenAmount } from '../food-fibre';
 import { dayLabel } from './calendar.utils';
 import type { DayTense } from './calendar.utils';
 import { weekStripMeasure, weekStripOpacity } from './week-strip.constants';
@@ -17,7 +17,7 @@ export type DayDiscState = {
 
 type DayDiscLook = {
   fill: string | undefined;
-  numberRole: ColorRole;
+  numberInk: string;
   dashedBorder: number;
   dashColour: string;
   ring: BoxShadowValue[];
@@ -40,13 +40,13 @@ function discFill(theme: Theme, state: DayDiscState) {
   if (state.tense === 'future') {
     return {
       fill: undefined,
-      numberRole: 'textMuted' as const,
+      numberInk: theme.color.textMuted,
       dashedBorder: weekStripMeasure.stroke,
     };
   }
   const ratio = goalRatio(state.grams ?? 0, state.goal);
-  const { fill } = dayDiscColors(theme.palette, ratio, theme.scheme);
-  return { fill, numberRole: readableTextRole(fill, theme.color), dashedBorder: 0 };
+  const { fill, onFill } = dayDiscColors(theme.palette, ratio, theme.scheme);
+  return { fill, numberInk: onFill, dashedBorder: 0 };
 }
 
 export function dayDiscLook(theme: Theme, state: DayDiscState): DayDiscLook {

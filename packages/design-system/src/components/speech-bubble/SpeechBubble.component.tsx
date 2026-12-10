@@ -5,7 +5,7 @@ import { timingConfig } from '../../motion';
 import { Text } from '../../primitives';
 import { useTheme } from '../../theme';
 import { cornerCurve, radius, space } from '../../tokens';
-import { elevationShadow } from '../elevation-shadow';
+import { surfaceShadow } from '../surface-shadow';
 
 type SpeechBubbleProps = {
   text: string;
@@ -38,7 +38,7 @@ export function SpeechBubble({ text, visible = true }: SpeechBubbleProps) {
           borderRadius: radius.lg,
           borderCurve: cornerCurve,
           backgroundColor: theme.color.surfaceRaised,
-          boxShadow: elevationShadow('floating', theme),
+          boxShadow: surfaceShadow('floating', theme),
         }}
       >
         <Text variant="subheadline" emphasized align="center">

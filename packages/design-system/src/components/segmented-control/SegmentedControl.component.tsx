@@ -4,7 +4,7 @@ import { hapticForInteraction, playHaptic } from '../../interactions';
 import { Pressable, Text } from '../../primitives';
 import { useTheme } from '../../theme';
 import { controlHeight, radius, space } from '../../tokens';
-import { controlShadow } from '../control-style';
+import { surfaceShadow } from '../surface-shadow';
 import {
   segmentAccessibilityLabel,
   segmentHeightToken,
@@ -84,7 +84,7 @@ export function SegmentedControl<Value extends string>({
               flex: 1,
               borderRadius: radius.full,
               backgroundColor: theme.color.surfaceRaised,
-              boxShadow: controlShadow('low', theme),
+              boxShadow: surfaceShadow('low', theme),
             },
             thumb.squeezeStyle,
           ]}

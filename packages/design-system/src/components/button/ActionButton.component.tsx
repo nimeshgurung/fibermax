@@ -4,7 +4,8 @@ import { hapticForInteraction } from '../../interactions';
 import { Pressable, Text } from '../../primitives';
 import { useTheme } from '../../theme';
 import { controlHeight, radius, space } from '../../tokens';
-import { controlShadow, fillColor } from '../control-style';
+import { fillColor } from '../control-style';
+import { surfaceShadow } from '../surface-shadow';
 import type { ActionButtonProps } from './button.types';
 import { actionButtonAppearance } from './button.utils';
 import { BusySpinner } from './BusySpinner.component';
@@ -31,7 +32,7 @@ export function ActionButton(props: ActionButtonProps) {
           justifyContent: 'center',
           borderRadius: radius.full,
           backgroundColor: fillColor(theme.color, look.tone.container),
-          boxShadow: controlShadow(look.elevation, theme),
+          boxShadow: surfaceShadow(look.elevation, theme),
         }}
       >
         {look.busy ? (

@@ -1,49 +1,28 @@
 import { View } from 'react-native';
 import { Text } from '../../primitives';
 import { useTheme } from '../../theme';
-import { iconSize, radius, space } from '../../tokens';
-import type { IconSizeToken } from '../../tokens';
-import { elevationShadow } from '../elevation-shadow';
-import { foodSwatch, readableTextRole } from '../food-fibre';
+import { radius, space } from '../../tokens';
+import { ColourSwatch } from '../colour-swatch';
+import { foodSwatch, spokenAmount } from '../food-fibre';
 import type { FoodFamily } from '../food-fibre';
-import { spokenAmount } from '../food-fibre';
+import { surfaceShadow } from '../surface-shadow';
 
 type FoodChipProps = {
   name: string;
   family: FoodFamily;
   grams?: number;
   variant?: 'chip' | 'bead';
-  beadSize?: IconSizeToken;
 };
 
-export function FoodChip({
-  name,
-  family,
-  grams,
-  variant = 'chip',
-  beadSize = 'lg',
-}: FoodChipProps) {
+export function FoodChip({ name, family, grams, variant = 'chip' }: FoodChipProps) {
   const theme = useTheme();
   const swatch = foodSwatch(theme.family, family);
   const label = grams === undefined ? name : `${name}, ${spokenAmount(grams, 'g')}`;
 
   if (variant === 'bead') {
-    return (
-      <View
-        accessible
-        accessibilityRole="image"
-        accessibilityLabel={label}
-        style={{
-          width: iconSize[beadSize],
-          height: iconSize[beadSize],
-          borderRadius: radius.full,
-          backgroundColor: swatch.chip,
-        }}
-      />
-    );
+    return <ColourSwatch size="small" colour={swatch.chip} accessibilityLabel={label} />;
   }
 
-  const textRole = readableTextRole(swatch.chip, theme.color);
   return (
     <View
       accessible
@@ -58,14 +37,14 @@ export function FoodChip({
         paddingHorizontal: space.md,
         borderRadius: radius.full,
         backgroundColor: swatch.chip,
-        boxShadow: elevationShadow('floating', theme),
+        boxShadow: surfaceShadow('floating', theme),
       }}
     >
-      <Text variant="subheadline" emphasized color={textRole} numberOfLines={1}>
+      <Text variant="subheadline" emphasized ink={swatch.onChip} numberOfLines={1}>
         {name}
       </Text>
       {grams === undefined ? null : (
-        <Text variant="footnote" color={textRole} tabularNumbers>
+        <Text variant="footnote" ink={swatch.onChip} tabularNumbers>
           {`${grams} g`}
         </Text>
       )}

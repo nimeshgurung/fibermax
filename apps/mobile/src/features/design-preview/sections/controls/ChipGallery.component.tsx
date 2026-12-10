@@ -43,9 +43,9 @@ export function ChipGallery() {
       </SpecimenRow>
       <SpecimenRow label="Food families">
         {sampleFoods.map(({ label, grams }, family) => (
-          <FoodChip key={label} label={label} family={family} grams={grams} />
+          <FoodChip key={label} name={label} family={family} grams={grams} />
         ))}
-        <FoodChip label="Coffee" family="nonPlant" />
+        <FoodChip name="Coffee" family={null} />
       </SpecimenRow>
     </Specimen>
   );
