@@ -7,17 +7,16 @@ import {
 } from '@expo-google-fonts/figtree';
 import { ThemeProvider, fontFamily } from '@fibermax/design-system';
 import type { FontWeightToken } from '@fibermax/design-system';
-import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { RootStack } from '@/shared/navigation';
 
 void SplashScreen.preventAutoHideAsync();
 
 const fullHeight = { flex: 1 } as const;
-const stackOptions = { headerShown: false } as const;
 
 const figtreeFaces = {
   [fontFamily.semibold]: Figtree_600SemiBold,
@@ -40,7 +39,7 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <ThemeProvider>
           <StatusBar style="dark" />
-          <Stack screenOptions={stackOptions} />
+          <RootStack />
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
