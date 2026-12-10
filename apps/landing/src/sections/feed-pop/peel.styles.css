@@ -1,0 +1,108 @@
+[class*='peel-'] {
+  --e: var(--edge-w, 4px);
+  --s: var(--peel, 15px);
+  --far: 40px;
+  --cut: calc(var(--e) + 35px);
+  --nw: calc(var(--far) * -1) calc(var(--far) * -1);
+  --ne: calc(100% + var(--far)) calc(var(--far) * -1);
+  --se: calc(100% + var(--far)) calc(100% + var(--far));
+  --sw: calc(var(--far) * -1) calc(100% + var(--far));
+}
+
+[class*='peel-']::after {
+  content: '';
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  pointer-events: none;
+}
+
+.curl-big {
+  --peel: 19px;
+}
+
+.curl-small {
+  --peel: 11px;
+}
+
+@media (min-width: 960px) {
+  [class*='peel-'] {
+    --s: var(--peel, 19px);
+  }
+
+  .curl-big {
+    --peel: 25px;
+  }
+
+  .curl-small {
+    --peel: 14px;
+  }
+}
+
+.peel-br {
+  clip-path: polygon(
+    var(--nw),
+    var(--ne),
+    calc(100% + var(--cut)) calc(100% + var(--e) - var(--s) - 35px),
+    calc(100% + var(--e) - var(--s) - 35px) calc(100% + var(--cut)),
+    var(--sw)
+  );
+}
+
+.peel-br::after {
+  right: calc(var(--e) * -1);
+  bottom: calc(var(--e) * -1);
+  background: linear-gradient(135deg, #fff 0%, #ecebe4 42%, #d6d5cc 50%, transparent 50%);
+  filter: drop-shadow(-2px -2px 2px rgba(29, 29, 31, 0.2));
+}
+
+.peel-bl {
+  clip-path: polygon(
+    var(--nw),
+    var(--ne),
+    var(--se),
+    calc(var(--s) - var(--e) + 35px) calc(100% + var(--cut)),
+    calc(var(--cut) * -1) calc(100% + var(--e) - var(--s) - 35px)
+  );
+}
+
+.peel-bl::after {
+  left: calc(var(--e) * -1);
+  bottom: calc(var(--e) * -1);
+  background: linear-gradient(225deg, #fff 0%, #ecebe4 42%, #d6d5cc 50%, transparent 50%);
+  filter: drop-shadow(2px -2px 2px rgba(29, 29, 31, 0.2));
+}
+
+.peel-tr {
+  clip-path: polygon(
+    var(--nw),
+    calc(100% + var(--e) - var(--s) - 35px) calc(var(--cut) * -1),
+    calc(100% + var(--cut)) calc(var(--s) - var(--e) + 35px),
+    var(--se),
+    var(--sw)
+  );
+}
+
+.peel-tr::after {
+  right: calc(var(--e) * -1);
+  top: calc(var(--e) * -1);
+  background: linear-gradient(45deg, #fff 0%, #ecebe4 42%, #d6d5cc 50%, transparent 50%);
+  filter: drop-shadow(-2px 2px 2px rgba(29, 29, 31, 0.2));
+}
+
+.peel-tl {
+  clip-path: polygon(
+    calc(var(--s) - var(--e) + 35px) calc(var(--cut) * -1),
+    var(--ne),
+    var(--se),
+    var(--sw),
+    calc(var(--cut) * -1) calc(var(--s) - var(--e) + 35px)
+  );
+}
+
+.peel-tl::after {
+  left: calc(var(--e) * -1);
+  top: calc(var(--e) * -1);
+  background: linear-gradient(315deg, #fff 0%, #ecebe4 42%, #d6d5cc 50%, transparent 50%);
+  filter: drop-shadow(2px 2px 2px rgba(29, 29, 31, 0.2));
+}

@@ -35,7 +35,8 @@ describe('feeding Max with stickers', () => {
       { id: 4, name: 'oats', plant: true },
       { id: 5, name: 'white toast', plant: false },
     ]);
-    expect(fed.map(foodClass)).toEqual(['c0', 'c1 meh']);
+    expect(fed.map(foodClass)).toEqual(['c0 peel-bl curl-big', 'c1 meh peel-tr curl-big']);
+    expect(foodClass({ id: 7, name: 'oats', plant: true })).toBe('c3 peel-br curl-small');
   });
 
   it('shows a tired Max until the first meal, then a happy one', () => {
@@ -46,8 +47,12 @@ describe('feeding Max with stickers', () => {
   });
 
   it('keeps a dragged sticker where it was dropped', () => {
-    const view = decalView(decal('talk'), { fed: false, held: 'talk', offset: { x: 30, y: -12 } });
-    expect(view.text).toBe('Talk, don’t type');
+    const view = decalView(decal('thirty'), {
+      fed: false,
+      held: 'thirty',
+      offset: { x: 30, y: -12 },
+    });
+    expect(view.text).toBe('30 plants a week');
     expect(view.className).toContain('held');
     expect(view.vars['--dx']).toBe('30px');
     expect(view.vars['--dy']).toBe('-12px');
@@ -57,8 +62,13 @@ describe('feeding Max with stickers', () => {
     const spots = [0, 1, 2, 3, 4, 5, 6, 7].map((id) => foodSpot({ id, name: 'pear', plant: true }));
     expect(new Set(spots.map((spot) => spot['--x'] + spot['--y'])).size).toBe(8);
     expect(foodSpot({ id: 8, name: 'pear', plant: true })).toEqual(spots[0]);
-    expect(plateSpot({ id: 1, src: 'a' })).not.toEqual(plateSpot({ id: 2, src: 'b' }));
-    expect(plateSpot({ id: 3, src: 'c' })).toEqual(plateSpot({ id: 1, src: 'a' }));
+    const plate = (id: number) => ({
+      id,
+      src: 'plate',
+      from: { left: 0, top: 0, width: 1, height: 1 },
+    });
+    expect(plateSpot(plate(1))).not.toEqual(plateSpot(plate(2)));
+    expect(plateSpot(plate(3))).toEqual(plateSpot(plate(1)));
   });
 
   it('puts a sticker in the nearest free slot, or nowhere when the page is full', () => {

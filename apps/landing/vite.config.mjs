@@ -3,12 +3,13 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { GARDEN_MOTION } from './garden-motion.mjs';
+import { STATUS_BAR, STATUS_STYLE } from './status-bar.mjs';
 
 const PROTOTYPE_BUILD = fileURLToPath(new URL('../../prototype/build.py', import.meta.url));
 const PROTOTYPE_PAGE = fileURLToPath(new URL('../../prototype/dist/index.html', import.meta.url));
 const COPY_NAME = 'app.html';
 const LANDING_STYLE =
-  '<style data-landing>.brief,.cap{opacity:.001!important;pointer-events:none!important}@media (max-width:1120px){.brief{display:none!important}}</style>';
+  '<style data-landing>.brief,.cap{opacity:.001!important;pointer-events:none!important}@media (max-width:1120px){.brief{display:none!important}}';
 const HIDDEN_PARTS = [
   ['<aside class="brief">', '<aside class="brief" inert aria-hidden="true">'],
   ['<p class="cap" id="cap">', '<p class="cap" id="cap" inert aria-hidden="true">'],
@@ -22,11 +23,11 @@ function once(page, from, to) {
 function buildPrototypeCopy() {
   execFileSync('python3', [PROTOTYPE_BUILD], { stdio: ['ignore', 'ignore', 'inherit'] });
   const page = readFileSync(PROTOTYPE_PAGE, 'utf8');
-  const hidden = [...HIDDEN_PARTS, ...GARDEN_MOTION].reduce(
+  const hidden = [...HIDDEN_PARTS, ...GARDEN_MOTION, ...STATUS_BAR].reduce(
     (copy, [from, to]) => once(copy, from, to),
     page,
   );
-  return once(hidden, '</head>', `${LANDING_STYLE}</head>`);
+  return once(hidden, '</head>', `${LANDING_STYLE}${STATUS_STYLE}</style></head>`);
 }
 
 function prototypeCopy() {

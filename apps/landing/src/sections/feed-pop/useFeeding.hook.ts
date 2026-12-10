@@ -27,6 +27,11 @@ export function useFeeding({ link, controls }: PhoneProps) {
     if (!link) return undefined;
     return listenTo(link, (event) => {
       if (event.type === 'goal') setFull(true);
+      if (event.type === 'plate') {
+        plateIdRef.current += 1;
+        const plate = { id: plateIdRef.current, src: event.src, from: event.from };
+        setPlates((shown) => [...shown, plate].slice(-PLATES_SHOWN));
+      }
       if (event.type !== 'logged') return;
       clearTimeout(giveUpRef.current);
       setFeeding(false);
@@ -59,14 +64,8 @@ export function useFeeding({ link, controls }: PhoneProps) {
   };
 
   const snap = () => {
-    if (feeding || !controls) return;
+    if (feeding || !controls?.snapPlate()) return;
     busy();
-    void controls.snapPlate().then((src) => {
-      if (!src) return;
-      plateIdRef.current += 1;
-      const plate = { id: plateIdRef.current, src };
-      setPlates((shown) => [...shown, plate].slice(-PLATES_SHOWN));
-    });
   };
 
   return { fed, plates, meals, full, feeding, burst, plants: plants.size, feed, snap };

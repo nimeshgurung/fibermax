@@ -1,4 +1,5 @@
 import { applyCssVars, sharedVarNames } from '../theme';
+import { plateFrom } from './phone-plate.utils';
 import { watchPhone } from './phone-watch.utils';
 import type { PhoneEvent } from './phone-watch.utils';
 
@@ -22,6 +23,10 @@ export class PhoneLink {
       this.emit(event);
     };
     watchPhone(win.document, emit);
+    bus.on('logged', (detail) => {
+      const plate = plateFrom(win, detail);
+      if (plate) emit(plate);
+    });
     bus.on('theme', (detail) => {
       if (typeof detail === 'number') emit({ type: 'theme', index: detail });
     });

@@ -1,6 +1,7 @@
 import { foodClass, foodSpot } from './feed-pop.data';
 import type { Fed } from './feed-pop.data';
 import './stickers.styles.css';
+import './peel.styles.css';
 
 export function FoodStickers({ fed }: { fed: readonly Fed[] }) {
   return (

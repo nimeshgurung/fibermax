@@ -1,5 +1,5 @@
 import { AppFrame } from './sections/app-frame';
-import { FeedPop, GetFiberMax } from './sections/feed-pop';
+import { FeedPop, StoreBadges } from './sections/feed-pop';
 import { usePhone } from './shared/phone';
 
 export function LandingPage() {
@@ -11,7 +11,7 @@ export function LandingPage() {
         <FeedPop link={link} controls={controls} />
         <AppFrame frameRef={frameRef} />
       </main>
-      <GetFiberMax controls={controls} />
+      <StoreBadges controls={controls} />
     </>
   );
 }

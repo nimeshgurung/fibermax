@@ -34,14 +34,6 @@
   white-space: nowrap;
 }
 
-.d-talk {
-  background: var(--c0);
-}
-
-.d-fibre {
-  background: var(--c1);
-}
-
 .d-thirty {
   background: var(--c2);
 }
@@ -68,8 +60,8 @@
 .fp-food {
   position: absolute;
   z-index: 4;
-  left: 18px;
-  top: calc(100% + 14px);
+  right: 16px;
+  top: calc(100% - 8px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -121,8 +113,8 @@
 .fp-plate {
   position: absolute;
   z-index: 4;
-  right: 12px;
-  top: calc(100% + 150px);
+  right: 8px;
+  top: calc(100% + 92px);
   width: 64px;
   height: 64px;
   overflow: hidden;
@@ -133,7 +125,6 @@
     0 8px 16px rgba(29, 29, 31, 0.28);
   pointer-events: none;
   rotate: var(--turn);
-  animation: fp-plate-out 0.9s var(--pop) both;
 }
 
 .fp-plate img {
@@ -165,15 +156,6 @@
 
 .fp-plate:not(:last-of-type) {
   display: none;
-}
-
-@keyframes fp-plate-out {
-  from {
-    opacity: 0;
-    translate: -120px 60px;
-    scale: 0.3;
-    rotate: 0deg;
-  }
 }
 
 @keyframes fp-in {
@@ -212,6 +194,7 @@
 
   .fp-decal.words {
     --sticker-edge: 0 0 0 5px #fff, 0 12px 22px rgba(29, 29, 31, 0.2);
+    --edge-w: 5px;
     padding: 14px 22px 15px;
     font-size: clamp(20px, 1.7vw, 28px);
   }
@@ -227,6 +210,7 @@
     left: var(--px, var(--x));
     top: var(--py, var(--y));
     --sticker-edge: 0 0 0 5px #fff, 0 12px 22px rgba(29, 29, 31, 0.2);
+    --edge-w: 5px;
     display: flex;
     padding: 13px 20px 14px;
     border-radius: 14px;
@@ -256,17 +240,6 @@
     right: auto;
     width: clamp(84px, 6.4vw, 104px);
     height: clamp(84px, 6.4vw, 104px);
-    animation-name: fp-plate-fly;
-    animation-duration: 1.1s;
-  }
-}
-
-@keyframes fp-plate-fly {
-  from {
-    opacity: 0.4;
-    translate: calc(50vw - var(--px, var(--x)) - 46px) calc(36vh - var(--py, var(--y)));
-    scale: 0.35;
-    rotate: 0deg;
   }
 }
 

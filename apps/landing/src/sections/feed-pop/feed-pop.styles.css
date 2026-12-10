@@ -1,10 +1,10 @@
 .fp {
   --pop: cubic-bezier(0.3, 1.6, 0.5, 1);
   --column: calc(50vw - 203px * var(--stage-s, 1));
-  --feed: #ff4b2b;
-  --feed-edge: #c4301a;
-  --snap: #1f2552;
-  --snap-edge: #0b0e2b;
+  --feed: #1fae5b;
+  --feed-edge: #168a47;
+  --snap: #ff9ec0;
+  --snap-edge: #e0789e;
   --c0: #ffd84d;
   --c1: #ff9ec0;
   --c2: #8ee6bd;
@@ -110,7 +110,7 @@
 .fp-actions .fp-second {
   --edge: var(--snap-edge);
   background: var(--snap);
-  color: #fff;
+  color: var(--ink);
 }
 
 .fp-chip {
@@ -125,7 +125,7 @@
 }
 
 .fp-second .fp-chip {
-  color: var(--snap);
+  color: var(--ink);
 }
 
 .fp-icon {

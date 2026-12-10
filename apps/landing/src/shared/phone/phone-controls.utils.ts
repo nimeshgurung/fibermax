@@ -13,11 +13,10 @@ type PhoneWindow = Window & {
 
 const SAY_FOR_MS = 4500;
 const SNAP_AFTER_MS = 1900;
-const CUTOUT_AFTER_MS = 450;
 
 export type PhoneControls = {
   speak: () => boolean;
-  snapPlate: () => Promise<string | null>;
+  snapPlate: () => boolean;
   paint: (index: number) => void;
   invite: (text: string) => void;
 };
@@ -38,16 +37,13 @@ const call = (frame: HTMLIFrameElement, action: 'photo' | 'snap') => {
   void apiOf(frame)?.[action]?.();
 };
 
-const cutoutOf = (frame: HTMLIFrameElement) =>
-  frame.contentDocument?.getElementById('stkimg')?.getAttribute('src') ?? null;
-
-async function snapPlate(frame: HTMLIFrameElement) {
-  if (!atHome(apiOf(frame))) return null;
+function snapPlate(frame: HTMLIFrameElement) {
+  if (!atHome(apiOf(frame))) return false;
   call(frame, 'photo');
-  await pause(SNAP_AFTER_MS);
-  call(frame, 'snap');
-  await pause(CUTOUT_AFTER_MS);
-  return cutoutOf(frame);
+  void pause(SNAP_AFTER_MS).then(() => {
+    call(frame, 'snap');
+  });
+  return true;
 }
 
 export function phoneControls(frame: HTMLIFrameElement): PhoneControls {

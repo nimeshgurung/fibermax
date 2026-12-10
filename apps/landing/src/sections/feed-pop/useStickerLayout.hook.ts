@@ -83,6 +83,29 @@ function layout(spots: Spots) {
   placeNew(stickers, spots, blockedBoxes(stickers, spots, phone));
 }
 
+const FLIGHT = { duration: 1000, easing: 'cubic-bezier(0.3, 1.2, 0.4, 1)' };
+
+function flyIn(plate: HTMLElement) {
+  const [left = 0, top = 0, width = 0] = (plate.dataset.from ?? '').split(',').map(Number);
+  delete plate.dataset.from;
+  const end = plate.getBoundingClientRect();
+  if (!end.width || !width) return;
+  const dx = left + width / 2 - (end.left + end.width / 2);
+  const dy = top + width / 2 - (end.top + end.height / 2);
+  plate.animate(
+    [
+      { translate: `${String(dx)}px ${String(dy)}px`, scale: String(width / end.width) },
+      { translate: '0px 0px', scale: '1' },
+    ],
+    FLIGHT,
+  );
+}
+
+function flyPlates() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll<HTMLElement>('.fp-plate[data-from]').forEach(flyIn);
+}
+
 function forget() {
   for (const element of document.querySelectorAll<HTMLElement>(STICKERS)) {
     element.style.removeProperty('--px');
@@ -96,6 +119,7 @@ export function useStickerLayout() {
 
   useLayoutEffect(() => {
     layout(spotsRef.current);
+    flyPlates();
   });
 
   useEffect(() => {

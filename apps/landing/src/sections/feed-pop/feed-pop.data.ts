@@ -1,22 +1,28 @@
-import type { LoggedFood } from '../../shared/phone';
+import type { LoggedFood, Rect } from '../../shared/phone';
 
 export type Fed = { id: number; name: string; plant: boolean };
 
-export type Plate = { id: number; src: string };
+export type Plate = { id: number; src: string; from: Rect };
+
+const PEELS = ['br', 'bl', 'tr', 'tl'] as const;
+
+const CURLS = ['', ' curl-big', ' curl-small'] as const;
+
+const peelOf = (n: number) =>
+  `peel-${PEELS[n % PEELS.length] ?? 'br'}${CURLS[Math.floor(n / PEELS.length) % CURLS.length] ?? ''}`;
 
 type Spot = readonly [x: number, y: number, turn: number];
 
 type Decal = {
   id: string;
+  peel?: number;
   x: number;
   y: number;
   turn: number;
 } & ({ text: string } | { pose: 'open' | 'mood'; size: number });
 
 export const decals: readonly Decal[] = [
-  { id: 'talk', text: 'Talk, don’t type', x: 68, y: 9, turn: 5 },
-  { id: 'fibre', text: 'Fibre, not calories', x: 19, y: 17, turn: -5 },
-  { id: 'thirty', text: '30 plants a week', x: 75, y: 85, turn: -4 },
+  { id: 'thirty', peel: 0, text: '30 plants a week', x: 75, y: 85, turn: -4 },
   { id: 'mood', pose: 'mood', size: 160, x: 87, y: 18, turn: 8 },
   { id: 'open', pose: 'open', size: 130, x: 61, y: 66, turn: -8 },
 ];
@@ -73,7 +79,7 @@ export function fedFrom(foods: readonly LoggedFood[], firstId: number): Fed[] {
 }
 
 export function foodClass(item: Fed) {
-  return `c${String(item.id % FOOD_COLOURS)}${item.plant ? '' : ' meh'}`;
+  return `c${String(item.id % FOOD_COLOURS)}${item.plant ? '' : ' meh'} ${peelOf(item.id + 1)}`;
 }
 
 type Offset = { x: number; y: number };
@@ -90,7 +96,7 @@ export function decalView(decal: Decal, state: { fed: boolean; held: string; off
     '--size': words ? 'auto' : `${String(decal.size)}px`,
   };
   return {
-    className: `fp-decal d-${decal.id} ${words ? 'words' : 'figure'}${state.held === decal.id ? ' held' : ''}`,
+    className: `fp-decal d-${decal.id} ${words ? `words ${peelOf(decal.peel ?? 0)}` : 'figure'}${state.held === decal.id ? ' held' : ''}`,
     vars,
     text: words ? decal.text : null,
     pose: !words && decal.pose === 'mood' ? mood : 'open',

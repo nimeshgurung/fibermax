@@ -1,12 +1,15 @@
 export type LoggedFood = { name: string; plant: boolean };
 
+export type Rect = { left: number; top: number; width: number; height: number };
+
 export type PhoneEvent =
   | { type: 'logged'; foods: readonly LoggedFood[] }
   | { type: 'goal'; grams: number }
   | { type: 'tab'; tab: string }
   | { type: 'said'; text: string }
   | { type: 'theme'; index: number }
-  | { type: 'camera' };
+  | { type: 'camera' }
+  | { type: 'plate'; src: string; from: Rect };
 
 type Emit = (event: PhoneEvent) => void;
 
