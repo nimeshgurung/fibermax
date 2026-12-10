@@ -1,7 +1,7 @@
 import type { TallyFood, Tweak } from '@fibermax/api-contract';
-import { fallbackGramsPerTweak } from './onboarding.constants';
+import { typicalTweakGrams } from './onboarding.constants';
 
-export type SaidPiece = {
+type SaidPiece = {
   key: string;
   text: string;
   food: number | null;
@@ -59,6 +59,21 @@ export function splitSaid(said: string, foods: readonly TallyFood[]): SaidPiece[
   }));
 }
 
+export function liveWords(said: string): SaidPiece[] {
+  return wordSpans(said, 0, said.length).map((span) => ({
+    key: `${span.start}`,
+    text: said.slice(span.start, span.end),
+    food: null,
+    spaceBefore: span.start > 0,
+  }));
+}
+
+export function sourceFood(foods: readonly TallyFood[], tweak: Tweak, index: number): number {
+  const named = foods.findIndex((food) => food.label === tweak.replaces);
+  if (named >= 0) return named;
+  return foods.length ? index % foods.length : -1;
+}
+
 export function sumGrams(items: readonly { grams: number }[]): number {
   return items.reduce((total, item) => total + item.grams, 0);
 }
@@ -89,19 +104,15 @@ export function plusTheseLabel(count: number): string {
 type WeeksInput = {
   baseGrams: number;
   goalGrams: number;
-  tweakGrams: readonly number[];
   pace: number;
 };
 
 const ROUND_UP_WITHIN = 0.3;
 
-export function weeksToGoal({ baseGrams, goalGrams, tweakGrams, pace }: WeeksInput): string {
+export function weeksToGoal({ baseGrams, goalGrams, pace }: WeeksInput): string {
   const need = goalGrams - baseGrams;
   if (need <= 0) return 'this week';
-  const perTweak = tweakGrams.length
-    ? tweakGrams.reduce((total, grams) => total + grams, 0) / tweakGrams.length
-    : fallbackGramsPerTweak;
-  const weeks = need / (perTweak * Math.max(1, pace));
+  const weeks = need / (typicalTweakGrams * Math.max(1, pace));
   const low = Math.max(1, Math.floor(weeks));
   const high = Math.max(1, Math.ceil(weeks));
   if (high - weeks < ROUND_UP_WITHIN || low === high) {

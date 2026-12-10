@@ -32,6 +32,7 @@ export const easingDurations: Record<EasingToken, DurationToken> = {
   lensOpen: 'long',
   lensClose: 'moderate',
   guide: 'long',
+  popStrong: 'long',
 };
 
 export const reduceMotionModes: readonly { label: string; value: boolean | null }[] = [

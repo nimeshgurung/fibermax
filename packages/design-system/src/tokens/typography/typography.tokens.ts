@@ -1,5 +1,6 @@
 import { role } from './type-role.utils';
 import type { TypeStyle } from './type-role.utils';
+import { onboardingTypeScale } from './onboarding-type.tokens';
 import { sceneTypeScale } from './scene-type.tokens';
 
 export { fontFamily } from './font-family.tokens';
@@ -9,6 +10,7 @@ export type { TypeStyle } from './type-role.utils';
 
 export const typeScale = {
   ...sceneTypeScale,
+  ...onboardingTypeScale,
   jumbo: role({
     size: 66,
     leading: 57,

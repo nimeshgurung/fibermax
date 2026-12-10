@@ -48,8 +48,13 @@ function useSquash(reduceMotion: boolean) {
   return { voices: [first, second, third] as const, kick };
 }
 
-function useHop(reduceMotion: boolean, kick: (impulse: number, delayMs?: number) => void) {
-  const height = useSharedValue(0);
+function useHop(
+  reduceMotion: boolean,
+  kick: (impulse: number, delayMs?: number) => void,
+  external: SharedValue<number> | undefined,
+) {
+  const own = useSharedValue(0);
+  const height = external ?? own;
 
   const hop = useCallback(
     (...launchVelocities: number[]) => {
@@ -73,7 +78,12 @@ function useHop(reduceMotion: boolean, kick: (impulse: number, delayMs?: number)
   return { height, hop };
 }
 
-type MascotMotionOptions = { tired?: boolean; tilt?: number; loudness?: SharedValue<number> };
+type MascotMotionOptions = {
+  tired?: boolean;
+  tilt?: number;
+  loudness?: SharedValue<number>;
+  hopHeight?: SharedValue<number>;
+};
 
 const LOUDNESS_STRETCH = 0.03;
 
@@ -89,11 +99,12 @@ export function useMascotMotion({
   tired = false,
   tilt: leaning = 0,
   loudness,
+  hopHeight,
 }: MascotMotionOptions = {}) {
   const reduceMotion = usePrefersReducedMotion();
   const phase = useBreathPhase(tired, reduceMotion);
   const { voices, kick } = useSquash(reduceMotion);
-  const { height, hop } = useHop(reduceMotion, kick);
+  const { height, hop } = useHop(reduceMotion, kick, hopHeight);
   const [first, second, third] = voices;
   const tilt = useTilt(leaning);
 

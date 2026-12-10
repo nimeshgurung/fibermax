@@ -1,6 +1,6 @@
 import type { TallyResponse, Tweak } from '@fibermax/api-contract';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { sampleProfile } from '@/shared/profile';
+import { exampleFoods, exampleSaid, exampleTweaks } from './onboarding.constants';
 import {
   choosePace,
   fillExampleDay,
@@ -9,7 +9,6 @@ import {
   loadTweaks,
   onboardingState,
   resetOnboarding,
-  skipOnboarding,
   submitDay,
   toggleTweak,
 } from '.';
@@ -28,10 +27,15 @@ vi.mock('@/shared/profile', async (original) => ({
   updateProfile: profile.updateProfile,
 }));
 vi.mock('@fibermax/design-system', () => import('@fibermax/design-system/tokens'));
-vi.mock('react-native-reanimated', () => ({}));
+vi.mock('react-native-reanimated', () => ({
+  default: { createAnimatedComponent: (component: unknown) => component },
+}));
 vi.mock('react-native-worklets', () => ({}));
 vi.mock('expo-router', () => ({}));
 vi.mock('@siteed/audio-studio', () => ({}));
+vi.mock('expo-blur', () => ({}));
+vi.mock('react-native-svg', () => ({ Path: 'Path' }));
+vi.mock('react-native-safe-area-context', () => ({}));
 
 const lentilDay: TallyResponse = {
   foods: [
@@ -110,6 +114,23 @@ describe('onboarding flow', () => {
     );
   });
 
+  it('deals only the first two tweaks when more come back', async () => {
+    api.requestTally.mockResolvedValue(lentilDay);
+    const third: Tweak = {
+      id: 'oat-bar',
+      title: 'An oat bar',
+      why: 'Easy.',
+      grams: 2,
+      group: 'grains',
+      replaces: null,
+    };
+    api.requestTweaks.mockResolvedValue([...lentilTweaks, third]);
+    await submitDay(said);
+    await loadTweaks();
+
+    expect(onboardingState().draft.tweaks).toEqual(lentilTweaks);
+  });
+
   it('recovers from a failed tally with the example day', async () => {
     api.requestTally.mockRejectedValue(new Error('offline'));
 
@@ -125,10 +146,10 @@ describe('onboarding flow', () => {
     expect(profile.updateProfile).toHaveBeenCalledWith(
       expect.objectContaining({
         onboarded: true,
-        said: sampleProfile.said,
-        foods: sampleProfile.foods,
-        baseGrams: sampleProfile.baseGrams,
-        tweaks: sampleProfile.tweaks,
+        said: exampleSaid,
+        foods: exampleFoods,
+        baseGrams: 13,
+        tweaks: exampleTweaks,
       }),
     );
   });
@@ -148,7 +169,7 @@ describe('onboarding flow', () => {
     finishOnboarding();
 
     expect(profile.updateProfile).toHaveBeenCalledWith(
-      expect.objectContaining({ foods: lentilDay.foods, tweaks: sampleProfile.tweaks }),
+      expect.objectContaining({ foods: lentilDay.foods, tweaks: exampleTweaks }),
     );
   });
 
@@ -165,12 +186,6 @@ describe('onboarding flow', () => {
     answer(lentilDay);
 
     expect(await pending).toBe(false);
-    expect(onboardingState().draft.foods).toEqual(sampleProfile.foods);
-  });
-
-  it('skips straight to the sample profile', () => {
-    skipOnboarding();
-
-    expect(profile.updateProfile).toHaveBeenCalledWith({ ...sampleProfile, onboarded: true });
+    expect(onboardingState().draft.foods).toEqual(exampleFoods);
   });
 });

@@ -1,5 +1,7 @@
 import { Redirect } from 'expo-router';
+import { useProfile } from '@/shared/profile';
 
 export default function OnboardingRoute() {
-  return <Redirect href="/onboarding/ask" />;
+  const { onboarded } = useProfile();
+  return <Redirect href={onboarded ? '/today' : '/onboarding/ask'} />;
 }

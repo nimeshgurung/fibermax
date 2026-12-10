@@ -1,7 +1,12 @@
-import { stackPresets, useStackOptions } from '@/shared/navigation';
-import { Stack } from 'expo-router';
+import { Slot } from 'expo-router';
+import { View } from 'react-native';
+import { OnboardingSceneScreen } from '@/features/onboarding';
 
 export default function OnboardingLayout() {
-  const screenOptions = useStackOptions(stackPresets.push);
-  return <Stack screenOptions={screenOptions} />;
+  return (
+    <View style={{ flex: 1 }}>
+      <OnboardingSceneScreen />
+      <Slot />
+    </View>
+  );
 }

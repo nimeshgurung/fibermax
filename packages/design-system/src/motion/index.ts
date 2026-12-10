@@ -9,3 +9,5 @@ export * from './reduced-motion';
 export * from './frame-physics';
 export * from './sticker-landing';
 export * from './keyframes';
+export type { Point } from './curves';
+export { backOut, cubicOut, quadInOut, quadraticPoint, sinePulse } from './curves';

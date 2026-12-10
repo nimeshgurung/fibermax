@@ -107,6 +107,7 @@ export const easing = {
   lensOpen: [0.3, 1.25, 0.4, 1],
   lensClose: [0.5, 0, 0.7, 0.4],
   guide: [0.3, 1.5, 0.4, 1],
+  popStrong: [0.3, 1.7, 0.45, 1],
 } as const satisfies Record<string, CubicBezier>;
 
 export const spring = {

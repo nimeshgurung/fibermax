@@ -5,3 +5,4 @@ export type { Food, Plate } from './meals.types';
 export { colonyFoods, microbeKind, plantsIn, toMealRow } from './meals.utils';
 export { useFibreTheme, useMeals } from './useMeals.hook';
 export type { MealsView } from './useMeals.hook';
+export { microbeKindByWord } from './microbe-kinds.data';

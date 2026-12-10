@@ -19,7 +19,7 @@ import {
 } from './voice-session.utils';
 import type { VoiceSession } from './voice-session.utils';
 
-export type VoicePhase = 'idle' | 'connecting' | 'listening' | 'finishing';
+type VoicePhase = 'idle' | 'connecting' | 'listening' | 'finishing';
 
 type LiveVoiceOptions = {
   onFinished: (transcript: string) => void;

@@ -24,3 +24,5 @@ export type {
   SpringSteppingName,
   SpringToken,
 } from './motion.tokens';
+export { sceneChoreography, sceneChoreographyArc } from './choreography.tokens';
+export type { SceneChoreographyToken } from './choreography.tokens';

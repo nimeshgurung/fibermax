@@ -27,6 +27,7 @@ type MascotProps = {
   blinking?: boolean;
   tilt?: number;
   loudness?: SharedValue<number>;
+  hopHeight?: SharedValue<number>;
 };
 
 const styles = StyleSheet.create({
@@ -80,6 +81,7 @@ export function Mascot({
   blinking = false,
   tilt = 0,
   loudness,
+  hopHeight,
 }: MascotProps) {
   const theme = useTheme();
   const dimension = mascotSize[size];
@@ -87,6 +89,7 @@ export function Mascot({
     tired: pose === 'tired',
     tilt,
     loudness,
+    hopHeight,
   });
   const lidStyle = useMascotBlink(blinking);
   const tint = useMemo(() => mascotTint(theme.palette), [theme.palette]);

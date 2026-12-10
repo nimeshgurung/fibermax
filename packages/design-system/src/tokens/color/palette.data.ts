@@ -128,4 +128,12 @@ export const defaultPaletteName: PaletteName = 'tidePool';
 export const fixedColors = {
   white: '#FFFFFF',
   black: '#000000',
+  treatChip: '#BD801F',
+  plumShadow: '#5A192D',
+  plantBrown: '#A9825A',
+  plantRed: '#E0524C',
+  plantGreen: '#4FAF5B',
+  plantOrange: '#EF953B',
+  plantYellow: '#EDC33F',
+  plantPurple: '#8A55C2',
 } as const;

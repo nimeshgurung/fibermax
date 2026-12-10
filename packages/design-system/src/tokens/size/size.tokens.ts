@@ -10,6 +10,7 @@ export const iconSize = {
   md: 20,
   lg: 24,
   xl: 28,
+  mic: 36,
   tab: 26,
   action: 29,
   gear: 21,

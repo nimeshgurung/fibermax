@@ -2,9 +2,9 @@ import type { TallyFood, Tweak } from '@fibermax/api-contract';
 import { useSyncExternalStore } from 'react';
 import { requestTally, requestTweaks } from '@/shared/api';
 import { sampleProfile, updateProfile } from '@/shared/profile';
-import { maxLines } from './onboarding.constants';
+import { exampleFoods, exampleReply, exampleSaid, exampleTweaks } from './onboarding.constants';
 import type { Pace } from './onboarding.constants';
-import { keptTweaks } from './onboarding.utils';
+import { keptTweaks, sumGrams } from './onboarding.utils';
 
 type OnboardingDraft = {
   said: string;
@@ -25,11 +25,11 @@ type OnboardingState = {
 };
 
 const exampleDraft: OnboardingDraft = {
-  said: sampleProfile.said,
-  foods: sampleProfile.foods,
-  baseGrams: sampleProfile.baseGrams,
-  reply: maxLines.exampleReply,
-  tweaks: sampleProfile.tweaks,
+  said: exampleSaid,
+  foods: exampleFoods,
+  baseGrams: sumGrams(exampleFoods),
+  reply: exampleReply,
+  tweaks: exampleTweaks,
   skipped: [],
   pace: sampleProfile.pace,
 };
@@ -39,6 +39,7 @@ const initialState: OnboardingState = { draft: exampleDraft, tally: 'idle', twea
 let state = initialState;
 let tallyAttempt = 0;
 let tweaksAttempt = 0;
+const DEALT_TWEAKS = 2;
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void) {
@@ -112,7 +113,7 @@ export async function loadTweaks(): Promise<void> {
   const attempt = ++tweaksAttempt;
   setState({ tweaks: 'loading' });
   try {
-    const tweaks = await requestTweaks(state.draft.foods);
+    const tweaks = (await requestTweaks(state.draft.foods)).slice(0, DEALT_TWEAKS);
     if (attempt !== tweaksAttempt) return;
     setState({ tweaks: 'idle', draft: { ...state.draft, tweaks, skipped: [] } });
   } catch {
@@ -124,7 +125,7 @@ export function fillExampleTweaks() {
   tweaksAttempt += 1;
   setState({
     tweaks: 'idle',
-    draft: { ...state.draft, tweaks: sampleProfile.tweaks, skipped: [] },
+    draft: { ...state.draft, tweaks: exampleTweaks, skipped: [] },
   });
 }
 
@@ -146,13 +147,7 @@ export function finishOnboarding() {
     said: draft.said,
     foods: draft.foods,
     baseGrams: draft.baseGrams,
-    tweaks: keptTweaks(draft.tweaks ?? sampleProfile.tweaks, draft.skipped),
+    tweaks: keptTweaks(draft.tweaks ?? exampleTweaks, draft.skipped),
     pace: draft.pace,
   });
-}
-
-export function skipOnboarding() {
-  tallyAttempt += 1;
-  tweaksAttempt += 1;
-  updateProfile({ ...sampleProfile, onboarded: true });
 }
