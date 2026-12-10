@@ -10,6 +10,7 @@ import { usePlanInk } from '../usePlanInk.hook';
 import { YayPill } from './YayPill.component';
 
 const LABEL_LEFT = 146;
+const LABEL_BAND = 160;
 
 type LabelBoxProps = {
   y: number;
@@ -20,13 +21,14 @@ type LabelBoxProps = {
 export function LabelBox({ y, children, style }: LabelBoxProps) {
   return (
     <Animated.View
+      pointerEvents="box-none"
       style={[
         {
           position: 'absolute',
           left: LABEL_LEFT,
           right: 0,
-          top: y,
-          height: 0,
+          top: y - LABEL_BAND / 2,
+          height: LABEL_BAND,
           justifyContent: 'center',
         },
         style,

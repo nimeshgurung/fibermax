@@ -44,18 +44,21 @@ export function Text({
   ...rest
 }: TextProps) {
   const theme = useTheme();
-  const type = useTypeStyle(variant, { emphasized, tabularNumbers, size, leading, tracking });
+  const type = useTypeStyle(variant, {
+    emphasized,
+    tabularNumbers,
+    italic,
+    size,
+    leading,
+    tracking,
+  });
   return (
     <NativeText
       {...rest}
       accessibilityRole={accessibilityRole ?? (type.heading ? 'header' : undefined)}
       allowFontScaling={type.allowFontScaling}
       maxFontSizeMultiplier={type.maxFontSizeMultiplier}
-      style={[
-        type.style,
-        { color: ink ?? theme.color[color], textAlign: align },
-        italic ? { fontStyle: 'italic' } : null,
-      ]}
+      style={[type.style, { color: ink ?? theme.color[color], textAlign: align }]}
     />
   );
 }
