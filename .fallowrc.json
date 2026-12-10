@@ -35,6 +35,50 @@
       {
         "name": "repo-check-core",
         "patterns": ["tools/repo-checks/src/*.ts"]
+      },
+      {
+        "name": "ds-tokens",
+        "patterns": ["packages/design-system/src/tokens/**"]
+      },
+      {
+        "name": "ds-theme",
+        "patterns": ["packages/design-system/src/theme/**"]
+      },
+      {
+        "name": "ds-motion",
+        "patterns": ["packages/design-system/src/motion/**"]
+      },
+      {
+        "name": "ds-interactions",
+        "patterns": ["packages/design-system/src/interactions/**"]
+      },
+      {
+        "name": "ds-icons",
+        "patterns": ["packages/design-system/src/icons/**"]
+      },
+      {
+        "name": "ds-primitives",
+        "patterns": ["packages/design-system/src/primitives/**"]
+      },
+      {
+        "name": "ds-components",
+        "patterns": ["packages/design-system/src/components/**"]
+      },
+      {
+        "name": "ds-entry",
+        "patterns": ["packages/design-system/src/index.ts"]
+      },
+      {
+        "name": "app-routes",
+        "patterns": ["apps/mobile/app/**"]
+      },
+      {
+        "name": "app-shared",
+        "patterns": ["apps/mobile/src/shared/**"]
+      },
+      {
+        "name": "app-features",
+        "patterns": ["apps/mobile/src/features/**"]
       }
     ],
     "rules": [
@@ -49,6 +93,95 @@
       {
         "from": "repo-check-comments",
         "allow": []
+      },
+      {
+        "from": "ds-tokens",
+        "allow": []
+      },
+      {
+        "from": "ds-theme",
+        "allow": ["ds-tokens"]
+      },
+      {
+        "from": "ds-motion",
+        "allow": ["ds-tokens", "ds-theme"]
+      },
+      {
+        "from": "ds-interactions",
+        "allow": ["ds-tokens", "ds-theme", "ds-motion"]
+      },
+      {
+        "from": "ds-icons",
+        "allow": ["ds-tokens", "ds-theme"]
+      },
+      {
+        "from": "ds-primitives",
+        "allow": ["ds-tokens", "ds-theme", "ds-motion", "ds-interactions", "ds-icons"]
+      },
+      {
+        "from": "ds-components",
+        "allow": [
+          "ds-tokens",
+          "ds-theme",
+          "ds-motion",
+          "ds-interactions",
+          "ds-icons",
+          "ds-primitives"
+        ]
+      },
+      {
+        "from": "ds-entry",
+        "allow": [
+          "ds-tokens",
+          "ds-theme",
+          "ds-motion",
+          "ds-interactions",
+          "ds-icons",
+          "ds-primitives",
+          "ds-components"
+        ]
+      },
+      {
+        "from": "app-routes",
+        "allow": [
+          "app-features",
+          "app-shared",
+          "ds-entry",
+          "ds-tokens",
+          "ds-theme",
+          "ds-motion",
+          "ds-interactions",
+          "ds-icons",
+          "ds-primitives",
+          "ds-components"
+        ]
+      },
+      {
+        "from": "app-features",
+        "allow": [
+          "app-shared",
+          "ds-entry",
+          "ds-tokens",
+          "ds-theme",
+          "ds-motion",
+          "ds-interactions",
+          "ds-icons",
+          "ds-primitives",
+          "ds-components"
+        ]
+      },
+      {
+        "from": "app-shared",
+        "allow": [
+          "ds-entry",
+          "ds-tokens",
+          "ds-theme",
+          "ds-motion",
+          "ds-interactions",
+          "ds-icons",
+          "ds-primitives",
+          "ds-components"
+        ]
       }
     ]
   }

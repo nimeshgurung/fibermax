@@ -14,3 +14,5 @@ prototype/.cache/
 prototype/dist/
 coverage/
 .claude/
+apps/mobile/.expo/
+apps/mobile/expo-env.d.ts

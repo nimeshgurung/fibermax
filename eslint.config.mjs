@@ -60,6 +60,12 @@ export default tseslint.config(
               message: 'Use the design-system primitives and components.',
             },
           ],
+          patterns: [
+            {
+              group: ['@fibermax/design-system/*'],
+              message: 'Import from the design-system entry, not its internals.',
+            },
+          ],
         },
       ],
     },
@@ -70,7 +76,7 @@ export default tseslint.config(
   },
   {
     files: ['**/*.test.ts', '**/*.test.tsx'],
-    rules: { 'max-lines-per-function': 'off' },
+    rules: { 'max-lines-per-function': 'off', 'no-restricted-syntax': 'off' },
   },
   {
     files: ['**/*.{js,mjs,cjs}'],
