@@ -5,6 +5,7 @@ import type {
   ManifestAsset,
   ManifestInput,
 } from './manifest.types';
+import { placeLoadingScreen } from './loading-screen.utils';
 
 const CONTENT_TYPES: Record<string, string> = {
   png: 'image/png',
@@ -67,6 +68,10 @@ export function placeManifest(manifest: AppManifest, origin: string): AppManifes
     ...manifest,
     launchAsset: placeAsset(manifest.launchAsset, origin),
     assets: manifest.assets.map((asset) => placeAsset(asset, origin)),
+    extra: {
+      ...manifest.extra,
+      expoClient: placeLoadingScreen(manifest.extra.expoClient, origin),
+    },
   };
 }
 

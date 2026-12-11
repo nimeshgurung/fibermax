@@ -1,9 +1,14 @@
 import { execFileSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildManifest, manifestPlatforms } from '../src/manifest';
+import {
+  buildManifest,
+  manifestPlatforms,
+  splashSettingsOf,
+  withLoadingScreen,
+} from '../src/manifest';
 import type { ExportedFile } from '../src/manifest';
 
 type ExportedEntry = { path: string; ext: string };
@@ -37,6 +42,13 @@ function exportedFile(entry: ExportedEntry): ExportedFile {
   };
 }
 
+function brandFile(source: unknown, name: string): string {
+  if (typeof source !== 'string') throw new Error(`The app config has no image for ${name}.`);
+  mkdirSync(join(outDir, 'brand'), { recursive: true });
+  copyFileSync(resolve(mobileRoot, source), join(outDir, 'brand', name));
+  return `/brand/${name}`;
+}
+
 rmSync(outDir, { recursive: true, force: true });
 expo([
   'export',
@@ -53,6 +65,10 @@ const appConfig = JSON.parse(expo(['config', '--type', 'public', '--json'])) as 
   unknown
 >;
 const sdkVersion = String(appConfig.sdkVersion);
+const expoClient = withLoadingScreen(appConfig, {
+  splash: brandFile(splashSettingsOf(appConfig).image, 'splash.png'),
+  icon: brandFile(appConfig.icon, 'icon.png'),
+});
 const metadata = JSON.parse(readFileSync(join(outDir, 'metadata.json'), 'utf8')) as ExportMetadata;
 const id = randomUUID();
 const createdAt = new Date().toISOString();
@@ -66,7 +82,7 @@ for (const platform of manifestPlatforms) {
     createdAt,
     sdkVersion,
     scopeKey: SCOPE_KEY,
-    appConfig,
+    appConfig: expoClient,
     bundle: exportedFile({ path: files.bundle, ext: 'js' }),
     assets: files.assets.map(exportedFile),
   });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildManifest, manifestHeaders, placeManifest, platformOf } from '.';
+import { buildManifest, manifestHeaders, placeManifest, platformOf, withLoadingScreen } from '.';
 import type { ExportedFile } from '.';
 
 const bundle: ExportedFile = {
@@ -18,7 +18,7 @@ const picture: ExportedFile = {
 
 const font: ExportedFile = { path: 'assets/9a0c', ext: 'TTF', sha256: 'font-sha', md5: '9a0c' };
 
-const manifest = buildManifest({
+const input = {
   id: '7f6c1d64-0000-4000-8000-000000000000',
   createdAt: '2026-12-11T12:00:00.000Z',
   sdkVersion: '58.0.0',
@@ -26,7 +26,9 @@ const manifest = buildManifest({
   appConfig: { name: 'FiberMax', sdkVersion: '58.0.0' },
   bundle,
   assets: [picture, font, { path: 'assets/77aa', ext: 'bin', sha256: 'x', md5: '77aa' }],
-});
+};
+
+const manifest = buildManifest(input);
 
 describe('app manifest', () => {
   it('targets the Expo Go runtime for the SDK', () => {
@@ -73,5 +75,26 @@ describe('app manifest', () => {
     expect(headers.get('content-type')).toBe('application/expo+json');
     expect(headers.get('expo-protocol-version')).toBe('0');
     expect(headers.get('expo-sfv-version')).toBe('0');
+  });
+
+  it('shows the app splash while Expo Go loads it', () => {
+    const appConfig = withLoadingScreen(
+      {
+        name: 'FiberMax',
+        plugins: [
+          'expo-router',
+          ['expo-splash-screen', { image: './splash-max.png', backgroundColor: '#CEEBF8' }],
+        ],
+      },
+      { splash: '/brand/splash.png', icon: '/brand/icon.png' },
+    );
+    const placed = placeManifest(buildManifest({ ...input, appConfig }), 'https://app.example.dev');
+    expect(placed.extra.expoClient.iconUrl).toBe('https://app.example.dev/brand/icon.png');
+    expect(placed.extra.expoClient.splash).toEqual({
+      image: './splash-max.png',
+      imageUrl: 'https://app.example.dev/brand/splash.png',
+      backgroundColor: '#CEEBF8',
+      resizeMode: 'contain',
+    });
   });
 });
