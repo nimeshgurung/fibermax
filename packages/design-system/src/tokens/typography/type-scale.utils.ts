@@ -1,3 +1,4 @@
+import { fontLineBoxEm } from './font-family.tokens';
 import type { TypeStyle } from './typography.tokens';
 
 export type ScaledTypeSize = {
@@ -35,4 +36,13 @@ export function resizedType(
     letterSpacing: roundToHundredths(size * trackingEm),
     maxFontSize: roundToHundredths(style.maxFontSize * ratio),
   };
+}
+
+export function glyphRoom({ fontSize, lineHeight }: ScaledTypeSize): {
+  lineHeight?: number;
+  marginVertical?: number;
+} {
+  const lineBox = roundToHundredths(fontSize * fontLineBoxEm);
+  if (lineHeight >= lineBox) return {};
+  return { lineHeight: lineBox, marginVertical: roundToHundredths((lineHeight - lineBox) / 2) };
 }

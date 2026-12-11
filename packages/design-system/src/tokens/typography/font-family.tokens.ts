@@ -7,3 +7,5 @@ export const fontFamily = {
 } as const;
 
 export type FontWeightToken = keyof typeof fontFamily;
+
+export const fontLineBoxEm = 1.2;

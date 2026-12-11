@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   contentSizeCategories,
+  glyphRoom,
   maxFontSizeMultiplier,
   resizedType,
   scaledTypeSize,
@@ -36,5 +37,20 @@ describe('typography', () => {
     expect(resizedType(typeScale.subheadline, 30).lineHeight).toBe(40);
     expect(resizedType(typeScale.caption1, 13, 13).letterSpacing).toBe(0);
     expect(resizedType(typeScale.hero, 54, 48.6, -0.04).letterSpacing).toBe(-2.16);
+  });
+
+  it('gives tight leading room for the glyphs without moving the lines around it', () => {
+    expect(glyphRoom({ fontSize: 46, lineHeight: 41.4, letterSpacing: 0 })).toEqual({
+      lineHeight: 55.2,
+      marginVertical: -6.9,
+    });
+    expect(glyphRoom({ fontSize: 17, lineHeight: 22, letterSpacing: 0 })).toEqual({});
+    const failures = Object.entries(typeScale).flatMap(([role, style]) => {
+      const scaled = scaledTypeSize(style, 1);
+      const room = glyphRoom(scaled);
+      const slot = (room.lineHeight ?? scaled.lineHeight) + 2 * (room.marginVertical ?? 0);
+      return Math.abs(slot - scaled.lineHeight) < 0.02 ? [] : [role];
+    });
+    expect(failures).toEqual([]);
   });
 });

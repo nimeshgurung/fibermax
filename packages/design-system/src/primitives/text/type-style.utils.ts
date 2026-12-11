@@ -1,6 +1,7 @@
 import type { TextStyle } from 'react-native';
 import {
   fontFamily,
+  glyphRoom,
   italicFontFamily,
   maxFontSizeMultiplier,
   resizedType,
@@ -42,9 +43,11 @@ export function resolveTypeStyle(
   const role = typeScale[variant];
   const type = size === undefined ? role : resizedType(role, size, leading, tracking);
   const weight = emphasized ? type.emphasizedWeight : type.weight;
+  const scaled = scaledTypeSize(type, simulatedScale ?? 1);
   return {
     style: {
-      ...scaledTypeSize(type, simulatedScale ?? 1),
+      ...scaled,
+      ...glyphRoom(scaled),
       ...faceFor(weight, italic),
       fontVariant: tabularNumbers || type.numeric ? TABULAR_NUMBERS : undefined,
     },
