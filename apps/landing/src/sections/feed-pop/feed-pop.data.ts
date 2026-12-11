@@ -27,17 +27,6 @@ export const decals: readonly Decal[] = [
   { id: 'open', pose: 'open', size: 130, x: 61, y: 66, turn: -8 },
 ];
 
-export const BURST = [
-  [180, -120],
-  [240, -40],
-  [210, 60],
-  [140, 140],
-  [300, -90],
-  [320, 20],
-  [260, 120],
-  [120, -60],
-] as const;
-
 const FOOD_COLOURS = 4;
 
 const FOOD_SPOTS: readonly Spot[] = [

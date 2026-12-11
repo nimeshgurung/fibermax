@@ -56,7 +56,6 @@
   margin: 0;
   font: 700 22px/0.9 var(--display);
   letter-spacing: -0.04em;
-  animation: fp-wobble 0.6s var(--pop) both;
 }
 
 .fp h1 strong {
@@ -178,33 +177,6 @@
   cursor: progress;
 }
 
-.fp-burst {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  pointer-events: none;
-}
-
-.fp-burst i {
-  position: absolute;
-  width: 12px;
-  height: 26px;
-  margin: -13px 0 0 -6px;
-  border-radius: 8px;
-  background: var(--c2);
-  opacity: 0;
-  animation: fp-fly 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) both;
-  animation-delay: calc(var(--n) * 30ms);
-}
-
-.fp-burst i:nth-child(3n) {
-  background: var(--c0);
-}
-
-.fp-burst i:nth-child(3n + 1) {
-  background: var(--c1);
-}
-
 .fp-score {
   margin-top: 8px;
   font: 600 13px/1 var(--display);
@@ -212,33 +184,7 @@
 }
 
 .fp-score b {
-  display: inline-block;
   color: var(--ink);
-  animation: fp-bump 0.4s var(--pop);
-}
-
-@keyframes fp-wobble {
-  from {
-    opacity: 0;
-    transform: scale(0.82) rotate(-3deg);
-  }
-}
-
-@keyframes fp-fly {
-  0% {
-    opacity: 1;
-    transform: translate(0, 0) rotate(0deg) scale(0.6);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(var(--x), var(--y)) rotate(200deg) scale(1);
-  }
-}
-
-@keyframes fp-bump {
-  50% {
-    transform: scale(1.5);
-  }
 }
 
 @media (min-width: 960px) {
@@ -326,11 +272,6 @@
     height: 28px;
   }
 
-  .fp-burst i {
-    width: 16px;
-    height: 34px;
-  }
-
   .fp-score {
     margin-top: 26px;
     font-size: 18px;
@@ -342,9 +283,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fp h1,
-  .fp-burst i,
-  .fp-score b,
   .fp-decal,
   .fp-food li {
     animation: none;

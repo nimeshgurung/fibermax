@@ -17,7 +17,6 @@ export function useFeeding({ link, controls }: PhoneProps) {
   const [meals, setMeals] = useState(0);
   const [full, setFull] = useState(false);
   const [feeding, setFeeding] = useState(false);
-  const [burst, setBurst] = useState(0);
   const [plants, setPlants] = useState<ReadonlySet<string>>(() => new Set());
   const idRef = useRef(0);
   const plateIdRef = useRef(0);
@@ -60,7 +59,6 @@ export function useFeeding({ link, controls }: PhoneProps) {
   const feed = () => {
     if (feeding || !controls?.speak()) return;
     busy();
-    setBurst((count) => count + 1);
   };
 
   const snap = () => {
@@ -68,5 +66,5 @@ export function useFeeding({ link, controls }: PhoneProps) {
     busy();
   };
 
-  return { fed, plates, meals, full, feeding, burst, plants: plants.size, feed, snap };
+  return { fed, plates, meals, full, feeding, plants: plants.size, feed, snap };
 }

@@ -12,7 +12,7 @@ import { useStickerLayout } from './useStickerLayout.hook';
 import './feed-pop.styles.css';
 
 export function FeedPop(phone: PhoneProps) {
-  const { fed, plates, meals, full, feeding, burst, plants, feed, snap } = useFeeding(phone);
+  const { fed, plates, meals, full, feeding, plants, feed, snap } = useFeeding(phone);
   const [first, second] = headlineFor(meals, full);
   useStickerLayout();
 
@@ -23,22 +23,22 @@ export function FeedPop(phone: PhoneProps) {
         <Swatches onPaint={(index) => phone.controls?.paint(index)} />
       </header>
       <section className="fp-hero">
-        <h1 key={second}>
+        <h1>
           <span>{first}</span> <strong>{second}</strong>
         </h1>
         <p className="fp-sub">
           Tell Max what you ate. He counts the fibre, and his gut microbes multiply.
         </p>
         <div className="fp-actions">
-          <FeedButton feeding={feeding} burst={burst} onFeed={feed} />
+          <FeedButton feeding={feeding} onFeed={feed} />
           <button type="button" className="fp-second" disabled={feeding} onClick={snap}>
             <ButtonIcon name="camera" />
             Snap a plate
           </button>
         </div>
         <p className="fp-score">
-          <b key={`m${String(meals)}`}>{meals}</b> {meals === 1 ? 'meal' : 'meals'} ·{' '}
-          <b key={`p${String(plants)}`}>{plants}</b> {plants === 1 ? 'plant' : 'plants'}
+          <b>{meals}</b> {meals === 1 ? 'meal' : 'meals'} · <b>{plants}</b>{' '}
+          {plants === 1 ? 'plant' : 'plants'}
         </p>
       </section>
       <Decals fed={meals > 0} />

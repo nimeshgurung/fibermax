@@ -16,8 +16,11 @@
 }
 .chv .phead,
 .chv .cl-bar.glass {
-  height: 152px;
+  height: 106px;
   padding: 0;
+}
+.chv .cl-mini {
+  top: 66px;
 }
 .chv .cl-large p {
   margin-top: 6px;
