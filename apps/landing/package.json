@@ -11,7 +11,8 @@
   "dependencies": {
     "@fibermax/design-system": "workspace:*",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "toqr": "0.1.1"
   },
   "devDependencies": {
     "@types/react": "19.3.3",
