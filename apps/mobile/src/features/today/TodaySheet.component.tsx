@@ -11,10 +11,11 @@ import { useState } from 'react';
 import type { ComponentRef, RefObject } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
-import Animated from 'react-native-reanimated';
+import Animated, { useScrollOffset } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
 import { resetToday } from '@/shared/meals';
 import type { MealsView } from '@/shared/meals';
+import { useAskPillCollapse } from '@/shared/navigation';
 import { TodayCalendar } from './TodayCalendar.component';
 import { TodayMealRow } from './TodayMealRow.component';
 import { TodaySheetHead } from './TodaySheetHead.component';
@@ -182,6 +183,7 @@ export function TodaySheet(props: TodaySheetProps) {
         onSnap(next);
       },
     });
+  useAskPillCollapse(useScrollOffset(scrollRef));
   const expanded = index === 0;
   const toggleMonth = () => {
     if (locked) return;

@@ -23,6 +23,7 @@ export type TabScreenProps = {
   bottomFade?: boolean;
   miniRise?: boolean;
   scrollRef?: AnimatedRef<Animated.ScrollView>;
+  backdrop?: ReactNode;
 };
 
 function useHeaderStyles(offset: SharedValue<number>, miniRise: boolean) {
@@ -44,12 +45,12 @@ function useHeaderStyles(offset: SharedValue<number>, miniRise: boolean) {
   return { large, bar, mini };
 }
 
-type HeaderProps = Pick<TabScreenProps, 'title' | 'trailing' | 'segments'> & {
+type HeaderProps = Pick<TabScreenProps, 'title' | 'trailing' | 'segments' | 'backdrop'> & {
   styles: ReturnType<typeof useHeaderStyles>;
   top: (value: number) => number;
 };
 
-function TabHeader({ title, trailing, segments, styles, top }: HeaderProps) {
+function TabHeader({ title, trailing, segments, backdrop, styles, top }: HeaderProps) {
   const { color } = useTheme();
   return (
     <View pointerEvents="box-none" style={[headerStyles.head, { height: top(tabHeader.height) }]}>
@@ -58,7 +59,6 @@ function TabHeader({ title, trailing, segments, styles, top }: HeaderProps) {
         style={[
           headerStyles.fill,
           {
-            backgroundColor: withAlpha(color.surfaceRaised, tabHeader.glassAlpha),
             boxShadow: [
               {
                 offsetX: 0,
@@ -70,7 +70,15 @@ function TabHeader({ title, trailing, segments, styles, top }: HeaderProps) {
           },
           styles.bar,
         ]}
-      />
+      >
+        {backdrop}
+        <View
+          style={[
+            StyleSheet.absoluteFill,
+            { backgroundColor: withAlpha(color.surfaceRaised, tabHeader.glassAlpha) },
+          ]}
+        />
+      </Animated.View>
       <Animated.View
         pointerEvents="none"
         style={[headerStyles.large, { top: top(tabHeader.titleTop) }, styles.large]}
@@ -128,6 +136,7 @@ export function TabScreen({
   bottomFade = false,
   miniRise = true,
   scrollRef,
+  backdrop,
 }: TabScreenProps) {
   const { color } = useTheme();
   const insets = useSafeAreaInsets();
@@ -160,7 +169,14 @@ export function TabScreen({
         {children}
       </Animated.ScrollView>
       {bottomFade ? <BottomFade /> : null}
-      <TabHeader title={title} trailing={trailing} segments={segments} styles={styles} top={top} />
+      <TabHeader
+        title={title}
+        trailing={trailing}
+        segments={segments}
+        backdrop={backdrop}
+        styles={styles}
+        top={top}
+      />
     </View>
   );
 }

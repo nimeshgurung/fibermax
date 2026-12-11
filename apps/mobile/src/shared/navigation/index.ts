@@ -9,4 +9,6 @@ export { closeScreen } from './navigation.utils';
 export { MicGlyph } from './MicGlyph.component';
 export { askMicDisc, askPillGlass } from './ask-pill.styles';
 export { setTabChromeHidden } from './tab-chrome.store';
+export { useAskPillCollapse } from './useAskPillCollapse.hook';
 export { GlassBackdrop } from './GlassBackdrop.component';
+export { HeaderBlur } from './HeaderBlur.component';

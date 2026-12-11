@@ -125,6 +125,8 @@ export const spring = {
   islandMorph: { stiffness: 320, damping: 27, mass: 1 },
   pillListen: { stiffness: 340, damping: 24, mass: 1 },
   pillRest: { stiffness: 380, damping: 30, mass: 1 },
+  pillMini: { stiffness: 420, damping: 30, mass: 1 },
+  pillUnmini: { stiffness: 340, damping: 25, mass: 1 },
   collapse: { stiffness: 320, damping: 36, mass: 1 },
 } as const satisfies Record<string, SpringToken>;
 

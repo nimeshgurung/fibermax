@@ -13,7 +13,14 @@ export const tabChrome = {
   slide: makeMutable(0),
   fade: makeMutable(1),
   pill: makeMutable(1),
+  mini: makeMutable(0),
 };
+
+export function setAskPillMini(next: boolean) {
+  'worklet';
+  const target = next ? 1 : 0;
+  if (tabChrome.mini.get() !== target) tabChrome.mini.set(target);
+}
 
 function subscribe(listener: () => void) {
   listeners.add(listener);

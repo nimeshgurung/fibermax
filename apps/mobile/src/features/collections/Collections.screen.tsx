@@ -13,10 +13,11 @@ import { View } from 'react-native';
 import Animated, {
   useAnimatedRef,
   useAnimatedStyle,
+  useScrollOffset,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { SettingsButton } from '@/shared/navigation';
+import { HeaderBlur, SettingsButton, useAskPillCollapse } from '@/shared/navigation';
 import { useWeekPlants } from '@/shared/plants';
 import { collectionSets, collectionsCopy } from './collections.data';
 import { paneSlide } from './collections.motion';
@@ -90,6 +91,7 @@ export function CollectionsScreen() {
   const { pane } = slide;
   const [openKey, setOpenKey] = useState<string | null>(null);
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
+  useAskPillCollapse(useScrollOffset(scrollRef));
   const popDelays = useNewSincePreviousVisit(collected, collectedAtStart);
   const choose = (next: CollectionsPane) => {
     if (next === pane) return;
@@ -102,6 +104,7 @@ export function CollectionsScreen() {
       <TabScreen
         title="Collections"
         trailing={<SettingsButton />}
+        backdrop={<HeaderBlur />}
         contentTop={CONTENT_TOP}
         scrollRef={scrollRef}
         segments={

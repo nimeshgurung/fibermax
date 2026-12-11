@@ -32,5 +32,5 @@ export function useSurfaceRoot() {
     }, 0);
     return false;
   };
-  return { scrollRef, surface, onPressCapture };
+  return { scrollRef, offset, surface, onPressCapture };
 }

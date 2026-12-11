@@ -3,7 +3,7 @@ import type { SegmentOption } from '@fibermax/design-system';
 import { useCallback, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { SettingsButton } from '@/shared/navigation';
+import { HeaderBlur, SettingsButton, useAskPillCollapse } from '@/shared/navigation';
 import { useWeekPlants } from '@/shared/plants';
 import { useProfile } from '@/shared/profile';
 import { PlanSurfaceContext } from './plan-surface.context';
@@ -35,6 +35,7 @@ function useFresh<Item>(items: readonly Item[]): ReadonlySet<Item> {
 
 export function PlanScreen() {
   const root = useSurfaceRoot();
+  useAskPillCollapse(root.offset);
   const profile = useProfile();
   const { week: plants, now } = useWeekPlants();
   const todayIndex = todayIndexOf(now);
@@ -64,6 +65,7 @@ export function PlanScreen() {
           title="Plan"
           scrollRef={root.scrollRef}
           trailing={<SettingsButton />}
+          backdrop={<HeaderBlur />}
           contentTop={CONTENT_TOP}
           bottomFade
           segments={
