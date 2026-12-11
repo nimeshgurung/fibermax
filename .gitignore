@@ -18,3 +18,4 @@ apps/mobile/expo-env.d.ts
 out/
 .dev.vars
 .wrangler/
+.argent/
