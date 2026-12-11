@@ -7,10 +7,10 @@ import { GARDEN_MOTION } from './garden-motion.mjs';
 import { STATUS_BAR, STATUS_STYLE } from './status-bar.mjs';
 
 const PROTOTYPE_BUILD = fileURLToPath(
-  new URL('../../explorations/challenges/build.py', import.meta.url),
+  new URL('../../prototype/challenges/build.py', import.meta.url),
 );
 const PROTOTYPE_PAGE = fileURLToPath(
-  new URL('../../explorations/challenges/dist/index.html', import.meta.url),
+  new URL('../../prototype/challenges/dist/index.html', import.meta.url),
 );
 const COPY_NAME = 'app.html';
 const LANDING_STYLE =

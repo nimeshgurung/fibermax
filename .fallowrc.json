@@ -10,7 +10,7 @@
     "apps/marketing-assets/src/worker/index.ts",
     "apps/app-host/src/worker/index.ts"
   ],
-  "ignorePatterns": ["prototype/**", "explorations/**"],
+  "ignorePatterns": ["prototype/**"],
   "rules": {
     "unused-dev-dependencies": "error",
     "circular-dependencies": "error",
