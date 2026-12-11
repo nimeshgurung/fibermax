@@ -1,3 +1,4 @@
+import { tallySaidLength } from '@fibermax/api-contract';
 import { cornerCurve, fontFamily, typeScale, useTheme } from '@fibermax/design-system';
 import { useEffect, useRef } from 'react';
 import type { ComponentRef } from 'react';
@@ -78,6 +79,7 @@ export function Composer(props: ComposerProps) {
           if (!look.typing) props.onType();
         }}
         editable={!busy && !listening}
+        maxLength={tallySaidLength.max}
         submitBehavior="submit"
         returnKeyType="done"
         onSubmitEditing={submit}

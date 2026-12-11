@@ -1,6 +1,8 @@
+import { tallyRequestSchema } from '@fibermax/api-contract';
 import type { TallyResponse, Tweak } from '@fibermax/api-contract';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { exampleFoods, exampleSaid, exampleTweaks } from './onboarding.constants';
+import { liveWords, splitSaid } from './onboarding.utils';
 import {
   choosePace,
   fillExampleDay,
@@ -125,6 +127,54 @@ describe('onboarding flow', () => {
 
     rewindDay(1);
     expect(onboardingState().draft).toMatchObject({ said, foods: lentilDay.foods, baseGrams: 9 });
+  });
+
+  it('highlights the food that was named, even after a letter whose lower case is longer', () => {
+    const oats = { words: 'OATS', label: 'Oats', grams: 4, group: 'grains' } as const;
+    const nuts = { words: 'nuts', label: 'Nuts', grams: 2, group: 'nuts-seeds' } as const;
+
+    const pieces = splitSaid('İn İzmir I had oats, and nuts.', [oats, nuts]);
+
+    expect(pieces.filter((piece) => piece.food !== null)).toMatchObject([
+      { text: 'oats', food: 0 },
+      { text: 'nuts', food: 1 },
+    ]);
+    expect(pieces.map((piece) => piece.text).join(' ')).toBe('İn İzmir I had oats and nuts');
+  });
+
+  it('shows only as many spoken words as the stage has room for, never losing a food', () => {
+    const letters = (pieces: readonly { text: string }[]) =>
+      pieces.reduce((sum, piece) => sum + piece.text.length + 1, 0);
+    const ramble = 'and then some more of the same thing again '.repeat(12);
+    const oats = { words: 'oats', label: 'Oats', grams: 4, group: 'grains' } as const;
+    const figs = { words: 'figs', label: 'Figs', grams: 3, group: 'fruit' } as const;
+
+    const live = liveWords(`${ramble}and figs`);
+    const round = splitSaid(`oats ${ramble}and figs`, [oats, figs]);
+
+    expect(letters(live)).toBeLessThanOrEqual(88);
+    expect(live.at(-1)?.text).toBe('figs');
+    expect(live.length).toBeGreaterThan(10);
+    expect(letters(round)).toBeLessThanOrEqual(88);
+    expect(round.filter((piece) => piece.food !== null).map((piece) => piece.text)).toEqual([
+      'oats',
+      'figs',
+    ]);
+    expect(round.length).toBeGreaterThan(10);
+  });
+
+  it('counts a meal longer than the tally accepts by sending as many whole words as fit', async () => {
+    api.requestTally.mockResolvedValue(lentilDay);
+    const rambling = `${said} ${'and then some more porridge '.repeat(30)}`;
+
+    const answer = await submitMeal(rambling, 0);
+
+    const sent = api.requestTally.mock.calls[0]?.[0] ?? '';
+    expect(tallyRequestSchema.safeParse({ said: sent }).success).toBe(true);
+    expect(rambling.startsWith(`${sent} `)).toBe(true);
+    expect(sent.length).toBeGreaterThan(560);
+    expect(answer).toEqual({ said: sent, foods: lentilDay.foods });
+    expect(onboardingState().tally).toBe('idle');
   });
 
   it('keeps a tweak that was skipped and then kept again', async () => {

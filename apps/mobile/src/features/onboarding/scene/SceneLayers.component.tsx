@@ -5,6 +5,7 @@ import {
   mascotSize,
   useTheme,
 } from '@fibermax/design-system';
+import type { TallyFood } from '@fibermax/api-contract';
 import { useEffect, useMemo, useState } from 'react';
 import { View, useWindowDimensions } from 'react-native';
 import { Easing, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -31,13 +32,24 @@ export function SceneColony() {
   );
 }
 
+function chipKeys(foods: readonly TallyFood[]): string[] {
+  const seen = new Map<string, number>();
+  return foods.map((food) => {
+    const name = `${food.words}-${food.label}`;
+    const count = seen.get(name) ?? 0;
+    seen.set(name, count + 1);
+    return `${name}-${count}`;
+  });
+}
+
 export function ChipLayer() {
   const { look, chips } = useScene();
+  const keys = chipKeys(look.chips);
   return (
     <View pointerEvents="none" style={{ position: 'absolute', inset: 0 }}>
       {look.chips.map((food, index) => (
         <LiftChip
-          key={`${food.words}-${food.label}`}
+          key={keys[index]}
           food={food}
           ref={(handle) => {
             chips.current[index] = handle;

@@ -5,3 +5,5 @@ export const onboardingRoutes = {
 } as const;
 
 export const dailyGoalGrams = 30;
+
+export const tallySaidLength = { min: 3, max: 600 } as const;

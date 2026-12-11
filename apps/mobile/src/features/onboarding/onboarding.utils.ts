@@ -1,4 +1,4 @@
-import { dailyGoalGrams } from '@fibermax/api-contract';
+import { dailyGoalGrams, tallySaidLength } from '@fibermax/api-contract';
 import type { TallyFood, Tweak } from '@fibermax/api-contract';
 
 type SaidPiece = {
@@ -12,23 +12,38 @@ type Span = { start: number; end: number; food: number | null };
 
 const NUMBER_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
 
+function findWords(said: string, words: string, from: number): number {
+  const needle = words.toLowerCase();
+  for (let start = from; start + words.length <= said.length; start += 1) {
+    if (said.slice(start, start + words.length).toLowerCase() === needle) return start;
+  }
+  return -1;
+}
+
 function foodSpans(said: string, foods: readonly TallyFood[]): Span[] {
-  const lower = said.toLocaleLowerCase();
   const taken: Span[] = [];
   foods.forEach((food, index) => {
-    const needle = food.words.trim().toLocaleLowerCase();
-    if (!needle) return;
-    let from = lower.indexOf(needle);
+    const words = food.words.trim();
+    if (!words) return;
+    let from = findWords(said, words, 0);
     while (from >= 0) {
-      const span = { start: from, end: from + needle.length, food: index };
+      const span = { start: from, end: from + words.length, food: index };
       if (!taken.some((other) => span.start < other.end && other.start < span.end)) {
         taken.push(span);
         return;
       }
-      from = lower.indexOf(needle, from + 1);
+      from = findWords(said, words, from + 1);
     }
   });
   return taken.sort((a, b) => a.start - b.start);
+}
+
+export function capSaid(said: string): string {
+  const spoken = said.trim();
+  if (spoken.length <= tallySaidLength.max) return spoken;
+  const cut = spoken.slice(0, tallySaidLength.max + 1);
+  const lastGap = cut.search(/\s\S*$/);
+  return (lastGap > 0 ? cut.slice(0, lastGap) : cut.slice(0, tallySaidLength.max)).trimEnd();
 }
 
 function wordSpans(said: string, start: number, end: number): Span[] {
@@ -43,6 +58,41 @@ function wordSpans(said: string, start: number, end: number): Span[] {
   return spans;
 }
 
+const STAGE_LETTERS = 88;
+const ONLY_MARKS = /^\p{P}+$/u;
+
+function room(piece: SaidPiece): number {
+  return piece.text.length + 1;
+}
+
+function nearestFood(pieces: readonly SaidPiece[], index: number): number {
+  let nearest = pieces.length;
+  pieces.forEach((piece, at) => {
+    if (piece.food !== null) nearest = Math.min(nearest, Math.abs(at - index));
+  });
+  return nearest;
+}
+
+function fitStage(pieces: SaidPiece[]): SaidPiece[] {
+  let left = STAGE_LETTERS - pieces.reduce((sum, piece) => sum + room(piece), 0);
+  if (left >= 0) return pieces;
+  const named = pieces.some((piece) => piece.food !== null);
+  const order = pieces
+    .map((piece, index) => ({
+      index,
+      piece,
+      far: named ? nearestFood(pieces, index) : pieces.length - index,
+    }))
+    .sort((a, b) => b.far - a.far || b.index - a.index);
+  const dropped = new Set<number>();
+  for (const { index, piece, far } of order) {
+    if (left >= 0 || (named ? far === 0 : index === pieces.length - 1)) break;
+    dropped.add(index);
+    left += room(piece);
+  }
+  return pieces.filter((_, index) => !dropped.has(index));
+}
+
 export function splitSaid(said: string, foods: readonly TallyFood[]): SaidPiece[] {
   const spans: Span[] = [];
   let cursor = 0;
@@ -51,21 +101,28 @@ export function splitSaid(said: string, foods: readonly TallyFood[]): SaidPiece[
     cursor = food.end;
   }
   spans.push(...wordSpans(said, cursor, said.length));
-  return spans.map((span) => ({
+  const pieces = spans.map((span) => ({
     key: `${span.start}`,
     text: said.slice(span.start, span.end),
     food: span.food,
     spaceBefore: span.start > 0 && /\s/.test(said.charAt(span.start - 1)),
   }));
+  return fitStage(pieces.filter((piece) => piece.food !== null || !ONLY_MARKS.test(piece.text)));
 }
 
 export function liveWords(said: string): SaidPiece[] {
-  return wordSpans(said, 0, said.length).map((span) => ({
-    key: `${span.start}`,
-    text: said.slice(span.start, span.end),
-    food: null,
-    spaceBefore: span.start > 0,
-  }));
+  return fitStage(
+    wordSpans(said, 0, said.length).map((span) => ({
+      key: `${span.start}`,
+      text: said.slice(span.start, span.end),
+      food: null,
+      spaceBefore: span.start > 0,
+    })),
+  );
+}
+
+export function wordCount(said: string): number {
+  return said.match(/\S+/g)?.length ?? 0;
 }
 
 export function sumGrams(items: readonly { grams: number }[]): number {

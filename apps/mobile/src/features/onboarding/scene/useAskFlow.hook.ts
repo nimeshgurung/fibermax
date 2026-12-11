@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAnimatedReaction, withSequence, withTiming } from 'react-native-reanimated';
 import { maxLines, mealStep } from '../onboarding.constants';
+import { wordCount } from '../onboarding.utils';
 import { askBeats } from '../onboarding.motion';
 import { useLiveVoice } from '../voice/useLiveVoice.hook';
 import { kick } from './cue.utils';
@@ -29,8 +30,9 @@ function useVoiceEcho(scene: SceneNow, voice: Voice) {
       return;
     }
     const next = spokenWords(voice.words);
-    if (next.length > heardRef.current) kick({ maxRef }, KEY_PULSE.wordKick);
-    heardRef.current = next.length;
+    const heard = wordCount(voice.words);
+    if (heard > heardRef.current) kick({ maxRef }, KEY_PULSE.wordKick);
+    heardRef.current = heard;
     patch(next.length ? { words: next, line: '' } : { words: next });
   }, [live, maxRef, patch, voice.words]);
 
@@ -55,8 +57,9 @@ function useTypingPulse(scene: SceneNow) {
       ),
     );
     const next = spokenWords(said);
-    if (next.length > wordsRef.current) kick(scene, KEY_PULSE.wordKick);
-    wordsRef.current = next.length;
+    const count = wordCount(said);
+    if (count > wordsRef.current) kick(scene, KEY_PULSE.wordKick);
+    wordsRef.current = count;
     scene.patch(next.length ? { words: next, line: '' } : { words: next });
   };
   const clear = () => {

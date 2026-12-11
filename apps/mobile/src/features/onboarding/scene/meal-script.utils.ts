@@ -67,7 +67,7 @@ async function answerMeal(cue: Cue, said: string, asked: Asked): Promise<Outcome
     showTrouble(cue);
     return 'stop';
   }
-  return afterAnswer(cue, { said, foods: answer.foods, before }, asked);
+  return afterAnswer(cue, { said: answer.said, foods: answer.foods, before }, asked);
 }
 
 type Heard = { said: string; foods: readonly TallyFood[]; before: Parameters<typeof playRound>[2] };

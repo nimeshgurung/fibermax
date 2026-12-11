@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { tallySaidLength } from './onboarding.constants';
 
 export const foodGroups = [
   'grains',
@@ -12,7 +13,7 @@ export const foodGroups = [
 export const foodGroupSchema = z.enum(foodGroups);
 
 export const tallyRequestSchema = z.object({
-  said: z.string().trim().min(3).max(600),
+  said: z.string().trim().min(tallySaidLength.min).max(tallySaidLength.max),
 });
 
 export const tallyFoodSchema = z.object({

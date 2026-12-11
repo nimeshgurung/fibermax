@@ -1,10 +1,11 @@
+import { tallySaidLength } from '@fibermax/api-contract';
 import type { TallyFood, Tweak } from '@fibermax/api-contract';
 import { useSyncExternalStore } from 'react';
 import { requestTally, requestTweaks } from '@/shared/api';
 import { sampleProfile, updateProfile } from '@/shared/profile';
 import { exampleFoods, exampleReply, exampleSaid, exampleTweaks } from './onboarding.constants';
 import type { Pace } from './onboarding.constants';
-import { keptTweaks, sumGrams } from './onboarding.utils';
+import { capSaid, keptTweaks, sumGrams } from './onboarding.utils';
 
 type OnboardingDraft = {
   said: string;
@@ -29,7 +30,6 @@ type OnboardingState = {
 
 const MOST_FOODS = 24;
 const MOST_TWEAK_FOODS = 8;
-const SHORTEST_ANSWER = 3;
 
 function dayOf(answers: readonly MealAnswer[]) {
   const foods = answers.flatMap((answer) => answer.foods).slice(0, MOST_FOODS);
@@ -96,11 +96,11 @@ const nothingHeard = { foods: [] as readonly TallyFood[], reply: '' };
 
 export async function submitMeal(said: string, meal: number): Promise<MealAnswer | null> {
   const attempt = ++tallyAttempt;
-  const spoken = said.trim();
+  const spoken = capSaid(said);
   const earlier = state.draft.answers.slice(0, meal);
   setState({ tally: 'loading' });
   try {
-    const tally = spoken.length < SHORTEST_ANSWER ? nothingHeard : await requestTally(spoken);
+    const tally = spoken.length < tallySaidLength.min ? nothingHeard : await requestTally(spoken);
     if (attempt !== tallyAttempt) return null;
     tweaksAttempt += 1;
     const answer = { said: spoken, foods: tally.foods };

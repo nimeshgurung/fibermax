@@ -7,7 +7,7 @@ export {
   tweaksRequestSchema,
   tweaksResponseSchema,
 } from './onboarding.schema';
-export { dailyGoalGrams, onboardingRoutes } from './onboarding.constants';
+export { dailyGoalGrams, onboardingRoutes, tallySaidLength } from './onboarding.constants';
 export { roundGrams, totalGrams } from './onboarding.utils';
 export type {
   FoodGroup,
