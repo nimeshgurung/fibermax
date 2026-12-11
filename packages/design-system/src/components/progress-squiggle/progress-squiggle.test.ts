@@ -1,3 +1,4 @@
+import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { fillRatio, runDashOffset, squiggleGeometry, squiggleRuns } from '.';
 
@@ -34,5 +35,32 @@ describe('progress squiggle', () => {
   it('fills against the goal, hiding a sliver too small to read', () => {
     expect([0.1, 15, 40].map((grams) => fillRatio(grams, 30))).toEqual([0, 0.5, 1]);
     expect(fillRatio(5, 0)).toBe(0);
+  });
+});
+
+describe('progress squiggle under any amounts', () => {
+  it('keeps the fill and every run end between 0 and 1, rising, even past the goal', () => {
+    const anyNumber = fc.oneof(
+      fc.double({ noDefaultInfinity: true }),
+      fc.constantFrom(Number.NaN, -1, 0),
+    );
+    const entry = fc.record({ grams: anyNumber, family: fc.constant('grain' as const) });
+    fc.assert(
+      fc.property(
+        anyNumber,
+        anyNumber,
+        fc.array(entry, { maxLength: 12 }),
+        (grams, goal, entries) => {
+          const ratio = fillRatio(grams, goal);
+          expect(ratio >= 0 && ratio <= 1).toBe(true);
+          const ends = squiggleRuns(entries as never, goal).map((run) => run.end);
+          for (const [index, end] of ends.entries()) {
+            expect(end >= 0 && end <= 1).toBe(true);
+            expect(end).toBeGreaterThanOrEqual(ends[index - 1] ?? 0);
+          }
+        },
+      ),
+      { seed: 20261211, numRuns: 500 },
+    );
   });
 });

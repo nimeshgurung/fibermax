@@ -52,7 +52,7 @@ export function squiggleGeometry(width: number, shape: SquiggleShape): SquiggleG
 }
 
 export function fillRatio(grams: number, goal: number): number {
-  if (goal <= 0) return 0;
+  if (!(goal > 0) || !(grams > 0)) return 0;
   const ratio = Math.min(1, Math.max(0, grams / goal));
   return ratio < HIDDEN_BELOW_RATIO ? 0 : ratio;
 }
@@ -60,8 +60,9 @@ export function fillRatio(grams: number, goal: number): number {
 export function squiggleRuns(entries: readonly FibreEntry[], goal: number): SquiggleRun[] {
   const runs: SquiggleRun[] = [];
   let eaten = 0;
+  if (!(goal > 0)) return runs;
   for (const [index, entry] of entries.entries()) {
-    if (entry.grams <= 0) continue;
+    if (!(entry.grams > 0)) continue;
     eaten += entry.grams;
     runs.push({ key: String(index), end: Math.min(1, eaten / goal), family: entry.family });
     if (eaten >= goal) break;
