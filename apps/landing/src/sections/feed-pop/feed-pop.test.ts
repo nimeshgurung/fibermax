@@ -4,6 +4,7 @@ import {
   decalView,
   fedFrom,
   foodClass,
+  foodPic,
   foodSpot,
   headlineFor,
   plateSpot,
@@ -35,8 +36,10 @@ describe('feeding Max with stickers', () => {
       { id: 4, name: 'oats', plant: true },
       { id: 5, name: 'white toast', plant: false },
     ]);
-    expect(fed.map(foodClass)).toEqual(['c0 peel-bl curl-big', 'c1 meh peel-tr curl-big']);
-    expect(foodClass({ id: 7, name: 'oats', plant: true })).toBe('c3 peel-br curl-small');
+    expect(fed.map(foodClass)).toEqual(['c0 pic', 'c1 meh peel-tr curl-big']);
+    expect(foodClass({ id: 7, name: 'kale', plant: true })).toBe('c3 peel-br curl-small');
+    expect(foodPic('Brown Rice')).toBe('/foods/brown-rice.webp');
+    expect(foodPic('kale')).toBeNull();
   });
 
   it('shows a tired Max until the first meal, then a happy one', () => {

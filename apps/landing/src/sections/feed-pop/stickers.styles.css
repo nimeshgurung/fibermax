@@ -61,7 +61,7 @@
   position: absolute;
   z-index: 4;
   right: 16px;
-  top: calc(100% - 8px);
+  top: calc(100% - 14px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -73,7 +73,7 @@
   gap: 8px;
   padding: 9px 14px 10px;
   border-radius: 12px;
-  background: var(--c0);
+  background: var(--bg, var(--c0));
   color: #1d1d1f;
   box-shadow: var(--sticker-edge);
   rotate: var(--turn);
@@ -85,19 +85,19 @@
 }
 
 .fp-food li.c1 {
-  background: var(--c1);
+  --bg: var(--c1);
 }
 
 .fp-food li.c2 {
-  background: var(--c2);
+  --bg: var(--c2);
 }
 
 .fp-food li.c3 {
-  background: var(--c3);
+  --bg: var(--c3);
 }
 
 .fp-food li.meh {
-  background: #e4e4e0;
+  --bg: #e4e4e0;
 }
 
 .fp-food b {

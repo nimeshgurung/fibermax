@@ -78,8 +78,32 @@ export function fedFrom(foods: readonly LoggedFood[], firstId: number): Fed[] {
   return foods.map((food, index) => ({ id: firstId + index, name: food.name, plant: food.plant }));
 }
 
+const PICTURED = new Set([
+  'oats',
+  'raspberries',
+  'flaxseed',
+  'pear',
+  'almonds',
+  'chickpeas',
+  'carrots',
+  'lentils',
+  'spinach',
+  'brown rice',
+  'beans',
+  'avocado',
+  'sweetcorn',
+  'cheese',
+  'white bread',
+]);
+
+export function foodPic(name: string) {
+  const key = name.toLowerCase();
+  return PICTURED.has(key) ? `/foods/${key.replace(' ', '-')}.webp` : null;
+}
+
 export function foodClass(item: Fed) {
-  return `c${String(item.id % FOOD_COLOURS)}${item.plant ? '' : ' meh'} ${peelOf(item.id + 1)}`;
+  const look = foodPic(item.name) ? 'pic' : peelOf(item.id + 1);
+  return `c${String(item.id % FOOD_COLOURS)}${item.plant ? '' : ' meh'} ${look}`;
 }
 
 type Offset = { x: number; y: number };
