@@ -1,4 +1,5 @@
 import { mediaUrl, posterFile, videoFile, type Story } from '../../shared/catalogue';
+import { takeStage } from './film-stage.utils';
 import { usePlayer } from './usePlayer.hook';
 
 function PlayMark({ hidden }: { hidden: boolean }) {
@@ -10,8 +11,8 @@ function PlayMark({ hidden }: { hidden: boolean }) {
   );
 }
 
-export function FilmPlayer({ story }: { story: Story }) {
-  const { videoRef, barRef, reducedMotion, playing, setPlaying, toggle } = usePlayer();
+export function FilmPlayer({ story, autoplay }: { story: Story; autoplay: boolean }) {
+  const { videoRef, barRef, reducedMotion, playing, setPlaying, toggle } = usePlayer(autoplay);
   return (
     <>
       <video
@@ -24,7 +25,8 @@ export function FilmPlayer({ story }: { story: Story }) {
         muted
         loop
         playsInline
-        onPlay={() => {
+        onPlay={(event) => {
+          takeStage(event.currentTarget);
           setPlaying(true);
         }}
         onPause={() => {

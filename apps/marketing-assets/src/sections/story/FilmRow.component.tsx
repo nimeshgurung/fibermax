@@ -3,12 +3,14 @@ import type { Story } from '../../shared/catalogue';
 import { FilmPlayer } from './FilmPlayer.component';
 import './story.styles.css';
 
-function FilmCard({ film, safeZones }: { film: Story; safeZones: boolean }) {
+type FilmCardProps = { film: Story; safeZones: boolean; lead: boolean };
+
+function FilmCard({ film, safeZones, lead }: FilmCardProps) {
   return (
     <li className="item">
       <Phone tone="dark" label={`${film.title} in a 9:16 short-video feed`}>
         <ShortFeed caption={film.video ?? film.title} safeZones={safeZones}>
-          <FilmPlayer story={film} />
+          <FilmPlayer story={film} autoplay={lead} />
         </ShortFeed>
       </Phone>
       <h3>{film.title}</h3>
@@ -25,8 +27,8 @@ export function FilmRow({ films, safeZones }: FilmRowProps) {
         <h2 id="films-title">Films</h2>
       </div>
       <ol className="items items--shelf" tabIndex={0} aria-labelledby="films-title">
-        {films.map((film) => (
-          <FilmCard key={film.id} film={film} safeZones={safeZones} />
+        {films.map((film, index) => (
+          <FilmCard key={film.id} film={film} safeZones={safeZones} lead={index === 0} />
         ))}
       </ol>
     </section>
