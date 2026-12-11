@@ -66,7 +66,8 @@ export function plantsIn(meals: readonly LoggedMeal[]): readonly Food[] {
   const byLabel = new Map<string, Food>();
   meals.forEach((meal) => {
     meal.foods.filter(isPlant).forEach((food) => {
-      if (!byLabel.has(food.label)) byLabel.set(food.label, food);
+      const key = food.label.trim().toLocaleLowerCase();
+      if (!byLabel.has(key)) byLabel.set(key, food);
     });
   });
   return [...byLabel.values()];

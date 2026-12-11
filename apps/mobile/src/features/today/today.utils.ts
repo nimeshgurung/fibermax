@@ -57,12 +57,15 @@ function ateWell(mealGrams: number): boolean {
 
 export type MaxMove = { kick: number; hops: readonly { at: number; height: number }[] };
 
+const plantKey = (food: Food) => food.label.trim().toLocaleLowerCase();
+
 function newPlantCount(before: readonly Food[], foods: readonly Food[]): number {
-  const known = new Set(before.map((food) => food.label));
+  const known = new Set(before.map(plantKey));
   const fresh = new Set(
     foods
-      .filter((food) => food.group !== 'not-plant' && !known.has(food.label))
-      .map((food) => food.label),
+      .filter((food) => food.group !== 'not-plant')
+      .map(plantKey)
+      .filter((key) => !known.has(key)),
   );
   return fresh.size;
 }

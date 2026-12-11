@@ -1,3 +1,4 @@
+import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   greeting,
@@ -87,5 +88,35 @@ describe('how Max reacts', () => {
     const listening = sceneLook('listen', 'listen', false);
     expect(listening).toMatchObject({ busy: true, dimmed: true, lineVisible: false });
     expect(sceneLook('eat', 'joy', true)).toMatchObject({ dimmed: false, lineVisible: true });
+  });
+});
+
+const runs = { seed: 20261211, numRuns: 300 };
+describe('the calendar and meals on any day', () => {
+  it('counts a plant as new only once, whatever its case', () => {
+    const label = fc.constantFrom('Pear', 'pear', 'PEAR', ' Pear', 'Oats');
+    fc.assert(
+      fc.property(
+        fc.array(label, { maxLength: 6 }),
+        fc.array(label, { maxLength: 6 }),
+        (had, ate) => {
+          const key = (text: string) => text.trim().toLowerCase();
+          const known = new Set(had.map(key));
+          const fresh = new Set(ate.map(key).filter((each) => !known.has(each)));
+          const reaction = mealReaction(
+            ate.map((each) => food(each, 3)),
+            { grams: 0, goal: 30, plants: had.map((each) => food(each)) },
+          );
+          const expected =
+            fresh.size > 1
+              ? `Mmm. ${fresh.size} new crowds moved in.`
+              : fresh.size === 1
+                ? 'Mmm. A new crowd moved in.'
+                : undefined;
+          if (expected && ate.length * 3 < 30) expect(reaction.line).toBe(expected);
+        },
+      ),
+      runs,
+    );
   });
 });

@@ -3,7 +3,14 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { foodCatalogue, pastWeekMenus } from './meals.data';
 import { getMealsState, logMeal, resetToday } from './meals.store';
-import { dayKey, microbeKind, pastWeekMeals, summariseMeals, toMealRow } from './meals.utils';
+import {
+  dayKey,
+  microbeKind,
+  pastWeekMeals,
+  plantsIn,
+  summariseMeals,
+  toMealRow,
+} from './meals.utils';
 import { microbeKindCount } from './microbe-kinds.data';
 
 const usualFoods = [
@@ -100,6 +107,18 @@ describe('meal maths', () => {
           }
         },
       ),
+      runs,
+    );
+  });
+
+  it('counts each plant once, whatever its case or spacing', () => {
+    fc.assert(
+      fc.property(fc.array(anyFood, { maxLength: 30 }), (foods) => {
+        const plants = plantsIn([{ id: 'one', day: '2026-12-11', minute: 0, foods }]);
+        const keys = plants.map((food) => food.label.trim().toLowerCase());
+        expect(new Set(keys).size).toBe(keys.length);
+        expect(plants.every((food) => food.group !== 'not-plant')).toBe(true);
+      }),
       runs,
     );
   });
