@@ -1,3 +1,4 @@
+import { roundGrams, totalGrams } from '@fibermax/api-contract';
 import { colonyKinds } from '@fibermax/design-system';
 import { useMemo } from 'react';
 import { colonyFoods, microbeKind } from '@/shared/meals';
@@ -7,8 +8,7 @@ import type { TodayRun } from './useTodayRun.hook';
 
 export function useTodayScene(run: TodayRun, day: SelectedDay) {
   const { feeding, speech, meals, override } = run;
-  const eatenGrams = feeding.eaten.reduce((sum, food) => sum + food.grams, 0);
-  const grams = day.grams + (day.isToday ? eatenGrams : 0);
+  const grams = roundGrams(day.grams + (day.isToday ? totalGrams(feeding.eaten) : 0));
   const kinds = useMemo(() => {
     const growing = day.isToday ? run.growing : [];
     return colonyKinds([

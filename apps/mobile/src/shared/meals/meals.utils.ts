@@ -1,3 +1,4 @@
+import { roundGrams, totalGrams } from '@fibermax/api-contract';
 import type { FoodGroup, TallyFood } from '@fibermax/api-contract';
 import type { Meal } from '@fibermax/design-system';
 import { groupEmoji, pastWeekMenus, usualMealMinutes } from './meals.data';
@@ -58,10 +59,7 @@ function isPlant(food: Food): boolean {
 }
 
 function mealGrams(meals: readonly LoggedMeal[]): number {
-  return meals.reduce(
-    (total, meal) => total + meal.foods.reduce((sum, food) => sum + food.grams, 0),
-    0,
-  );
+  return totalGrams(meals.flatMap((meal) => meal.foods));
 }
 
 export function plantsIn(meals: readonly LoggedMeal[]): readonly Food[] {
@@ -110,7 +108,7 @@ function weekDayKeys(today: Date): readonly string[] {
 function gramsByDay(meals: readonly LoggedMeal[]): Record<string, number> {
   const byDay: Record<string, number> = {};
   meals.forEach((meal) => {
-    byDay[meal.day] = (byDay[meal.day] ?? 0) + mealGrams([meal]);
+    byDay[meal.day] = roundGrams((byDay[meal.day] ?? 0) + mealGrams([meal]));
   });
   return byDay;
 }

@@ -1,3 +1,4 @@
+import { totalGrams } from '@fibermax/api-contract';
 import {
   MicrobeGlyph,
   Pressable,
@@ -125,7 +126,7 @@ export function TodayMealRow({
   const ink = useSceneInk();
   const [open, setOpen] = useState(false);
   const arrival = useArrival(fresh);
-  const grams = meal.foods.reduce((sum, food) => sum + food.grams, 0);
+  const grams = totalGrams(meal.foods);
   const row = toMealRow(meal);
   return (
     <Animated.View style={[first ? null : { borderTopWidth: 1.5, borderColor: ink.tint }, arrival]}>

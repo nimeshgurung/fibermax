@@ -1,5 +1,6 @@
+import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { jumpedBase, paceHint } from './settings.utils';
+import { jumpedBase, paceHint, usualDayGrams } from './settings.utils';
 
 describe('settings', () => {
   it('estimates the weeks to the goal at the chosen pace', () => {
@@ -17,5 +18,32 @@ describe('settings', () => {
   it('jumps the usual day forward to at least the goal', () => {
     expect(jumpedBase(21, 30)).toBeGreaterThanOrEqual(30);
     expect(jumpedBase(35, 30)).toBe(35);
+  });
+
+  it('words the pace hint without float noise for any usual day', () => {
+    const tenth = fc.integer({ min: 0, max: 150 }).map((value) => value / 10);
+    const tweak = tenth.map((grams) => ({
+      id: 'tweak',
+      title: 'Tweak',
+      why: 'Because.',
+      grams,
+      group: 'fruit' as const,
+      replaces: null,
+    }));
+    fc.assert(
+      fc.property(
+        tenth,
+        fc.array(tweak, { maxLength: 8 }),
+        fc.integer({ min: 25, max: 40 }),
+        fc.constantFrom(1, 2, 3),
+        (base, tweaks, goal, pace) => {
+          const usual = usualDayGrams(base, tweaks);
+          const hint = paceHint(usual, goal, pace);
+          expect(`${hint.lead}${hint.bold}${hint.tail}`).not.toMatch(/\d\.\d{2,}|NaN|Infinity/);
+          expect(jumpedBase(usual, goal)).toBeGreaterThanOrEqual(Math.min(usual, goal));
+        },
+      ),
+      { seed: 20261211, numRuns: 400 },
+    );
   });
 });

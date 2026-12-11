@@ -1,3 +1,4 @@
+import { roundGrams, totalGrams } from '@fibermax/api-contract';
 import type { Tweak } from '@fibermax/api-contract';
 import type { LayoutChangeEvent } from 'react-native';
 
@@ -20,7 +21,7 @@ const jumpHabitGrams: readonly number[] = [5, 4, 3, 5, 4, 9, 8];
 type PaceHint = { lead: string; bold: string; tail: string };
 
 export function usualDayGrams(baseGrams: number, tweaks: readonly Tweak[]): number {
-  return baseGrams + tweaks.reduce((sum, tweak) => sum + tweak.grams, 0);
+  return roundGrams(baseGrams + totalGrams(tweaks));
 }
 
 export function paceHint(usualGrams: number, goalGrams: number, pace: number): PaceHint {

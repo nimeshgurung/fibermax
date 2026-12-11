@@ -1,3 +1,4 @@
+import { roundGrams, totalGrams } from '@fibermax/api-contract';
 import { feedingBeats } from '@fibermax/design-system/tokens';
 import type { MascotPose } from '@fibermax/design-system';
 import type { Food } from '@/shared/meals';
@@ -70,10 +71,10 @@ export function mealReaction(
   foods: readonly Food[],
   day: { grams: number; goal: number; plants: readonly Food[] },
 ) {
-  const mealGrams = foods.reduce((sum, food) => sum + food.grams, 0);
+  const mealGrams = totalGrams(foods);
   const line = mealLine({
     mealGrams,
-    dayGrams: day.grams + mealGrams,
+    dayGrams: roundGrams(day.grams + mealGrams),
     goal: day.goal,
     newPlants: newPlantCount(day.plants, foods),
   });

@@ -1,7 +1,10 @@
+import { foodGroups } from '@fibermax/api-contract';
+import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { foodCatalogue } from './meals.data';
+import { foodCatalogue, pastWeekMenus } from './meals.data';
 import { getMealsState, logMeal, resetToday } from './meals.store';
-import { summariseMeals } from './meals.utils';
+import { dayKey, microbeKind, pastWeekMeals, summariseMeals, toMealRow } from './meals.utils';
+import { microbeKindCount } from './microbe-kinds.data';
 
 const usualFoods = [
   { words: 'porridge', label: 'Porridge', grams: 4, group: 'grains' as const },
@@ -28,5 +31,115 @@ describe('meals store', () => {
 
     resetToday();
     expect(today().todayGrams).toBe(before.todayGrams);
+  });
+});
+
+const runs = { seed: 20261211, numRuns: 400 };
+const zones = ['Europe/London', 'America/Sao_Paulo', 'Australia/Lord_Howe', 'America/Havana'];
+const anyDate = fc.date({
+  min: new Date(2000, 0, 1),
+  max: new Date(2099, 11, 31),
+  noInvalidDate: true,
+});
+const tenths = fc.integer({ min: 0, max: 400 }).map((tenth) => tenth / 10);
+const groups = fc.constantFrom(...foodGroups);
+const anyLabel = fc.oneof(
+  fc.constantFrom('Pear', 'pear', ' Pear ', 'PEAR', 'פרי', 'حمص', '🥦', '', '   '),
+  fc.string({ unit: 'grapheme', maxLength: 300 }),
+);
+const anyFood = fc.record({
+  label: anyLabel,
+  grams: tenths,
+  group: groups,
+  emoji: fc.constant(''),
+});
+
+function inZones(check: () => void) {
+  const before = process.env.TZ;
+  try {
+    for (const zone of zones) {
+      process.env.TZ = zone;
+      check();
+    }
+  } finally {
+    process.env.TZ = before;
+  }
+}
+
+const loggedDays = (now: Date) =>
+  fc
+    .array(
+      fc.record({
+        back: fc.integer({ min: 0, max: 20 }),
+        minute: fc.integer({ min: 0, max: 1439 }),
+        foods: fc.array(anyFood, { maxLength: 6 }),
+      }),
+      { maxLength: 12 },
+    )
+    .map((rows) =>
+      rows.map((row, index) => ({
+        id: `meal-${index}`,
+        day: dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - row.back)),
+        minute: row.minute,
+        foods: row.foods,
+      })),
+    );
+
+describe('meal maths', () => {
+  it('keeps totals finite, never negative and free of float noise', () => {
+    fc.assert(
+      fc.property(
+        anyDate.chain((now) => fc.tuple(fc.constant(now), loggedDays(now))),
+        ([now, meals]) => {
+          const view = summariseMeals({ added: meals, past: meals }, [], now);
+          const totals = [view.todayGrams, ...Object.values(view.fibreByDay)];
+          for (const grams of totals) {
+            expect(Number.isFinite(grams)).toBe(true);
+            expect(grams).toBeGreaterThanOrEqual(0);
+            expect(String(grams)).toMatch(/^\d+(\.\d)?$/);
+          }
+        },
+      ),
+      runs,
+    );
+  });
+
+  it('builds the past days from the days just before today in any time zone', () => {
+    inZones(() => {
+      fc.assert(
+        fc.property(anyDate, (now) => {
+          const days = [...new Set(pastWeekMeals(now).map((meal) => meal.day))];
+          const expected = Array.from({ length: pastWeekMenus.length }, (_, back) =>
+            dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - back - 1)),
+          );
+          expect(days.sort()).toEqual(expected.sort());
+          expect(days).not.toContain(dayKey(now));
+        }),
+        { ...runs, numRuns: 150 },
+      );
+    });
+  });
+
+  it('gives every food a microbe kind and every meal a clock time', () => {
+    fc.assert(
+      fc.property(anyFood, fc.integer({ min: 0, max: 1439 }), (food, minute) => {
+        const kind = microbeKind(food);
+        expect(Number.isInteger(kind)).toBe(true);
+        expect(kind).toBeGreaterThanOrEqual(-1);
+        expect(kind).toBeLessThan(microbeKindCount);
+        const row = toMealRow({ id: 'one', day: '2026-12-11', minute, foods: [food] });
+        expect(row.time).toMatch(/^([01]\d|2[0-3]):[0-5]\d$/);
+      }),
+      runs,
+    );
+  });
+
+  it('keeps the food data inside the contract', () => {
+    const menus = pastWeekMenus.flatMap((menu) => menu.flatMap((meal) => meal.foods));
+    for (const food of [...foodCatalogue, ...menus]) {
+      expect(food.label.trim().length).toBeGreaterThan(0);
+      expect(foodGroups).toContain(food.group);
+      expect(Number.isFinite(food.grams) && food.grams >= 0).toBe(true);
+    }
   });
 });

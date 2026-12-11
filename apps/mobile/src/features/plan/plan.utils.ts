@@ -1,3 +1,4 @@
+import { roundGrams, totalGrams } from '@fibermax/api-contract';
 import type { FoodColourName } from '@fibermax/design-system';
 import { capitalise, orList } from '@/shared/plants';
 import type { Board, PlanState, PlanTweak, Rung, RungKind } from './plan.types';
@@ -18,8 +19,7 @@ const column = { you: 74, goal: 76, start: 62, left: 58, right: 98 } as const;
 const YOU_LIFT = 34;
 const GOAL_DROP = 10;
 
-export const usualGrams = (plan: PlanState) =>
-  plan.base + plan.habits.reduce((sum, habit) => sum + habit.grams, 0);
+export const usualGrams = (plan: PlanState) => roundGrams(plan.base + totalGrams(plan.habits));
 
 export const doneCount = (tweak: PlanTweak) => tweak.days.filter(Boolean).length;
 
@@ -29,7 +29,7 @@ function steps(plan: PlanState): Step[] {
   const out: Step[] = [{ kind: 'start', grams: plan.base, pastGoal: false, order: 0 }];
   let grams = plan.base;
   for (const habit of plan.habits) {
-    grams += habit.grams;
+    grams = roundGrams(grams + habit.grams);
     out.push({
       kind: 'habit',
       grams,
@@ -40,7 +40,7 @@ function steps(plan: PlanState): Step[] {
   }
   out.push({ kind: 'you', grams, pastGoal: false, order: out.length });
   for (const tweak of plan.tweaks.filter((each) => each.state === 'active')) {
-    grams += tweak.grams;
+    grams = roundGrams(grams + tweak.grams);
     out.push({ kind: 'ghost', grams, tweak, pastGoal: grams >= plan.goal, order: out.length });
   }
   out.push({ kind: 'goal', grams: plan.goal, reach: grams, pastGoal: false, order: out.length });
@@ -108,7 +108,7 @@ const COUNT_WORDS = ['three', 'four', 'five', 'six', 'seven'];
 export function projection(plan: PlanState) {
   const active = plan.tweaks.filter((tweak) => tweak.state === 'active');
   if (!active.length) return null;
-  const grams = usualGrams(plan) + active.reduce((sum, tweak) => sum + tweak.grams, 0);
+  const grams = roundGrams(usualGrams(plan) + totalGrams(active));
   const count = active.length;
   const lead =
     count === 1

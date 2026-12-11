@@ -1,6 +1,5 @@
+import { roundGrams, totalGrams } from '@fibermax/api-contract';
 import type { TallyFood, TallyRequest, TallyResponse } from '@fibermax/api-contract';
-
-const roundToTenth = (grams: number) => Math.round(grams * 10) / 10;
 
 function liftWords(food: TallyFood, said: string): TallyFood | undefined {
   if (said.includes(food.words)) return food;
@@ -13,9 +12,9 @@ export function settleTally(output: TallyResponse, body: TallyRequest): TallyRes
   const foods = output.foods
     .map((food) => liftWords(food, body.said))
     .filter((food) => food !== undefined)
-    .map((food) => ({ ...food, grams: roundToTenth(food.grams) }));
-  const totalGrams = roundToTenth(foods.reduce((sum, food) => sum + food.grams, 0));
-  return { ...output, foods, totalGrams };
+    .map((food) => ({ ...food, grams: roundGrams(food.grams) }));
+
+  return { ...output, foods, totalGrams: totalGrams(foods) };
 }
 
 export function tallyUserMessage(body: TallyRequest): string {

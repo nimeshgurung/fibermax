@@ -1,3 +1,4 @@
+import fc from 'fast-check';
 import { describe, expect, it, vi } from 'vitest';
 import { sampleProfile } from '@/shared/profile';
 import { seedPlan } from './plan.store';
@@ -14,6 +15,7 @@ import {
   projection,
   scrollToReveal,
   splitItalics,
+  todayIndexOf,
   tweakRungWords,
   usualGrams,
   varietyWords,
@@ -131,5 +133,69 @@ describe('the plan', () => {
     expect(scrollToReveal(379, 207)).toBe(0);
     expect(scrollToReveal(600, 207)).toBe(129);
     expect(scrollToReveal(100, 207)).toBe(-64);
+  });
+});
+
+const runs = { seed: 20261211, numRuns: 400 };
+const tenths = (min: number, max: number) =>
+  fc.integer({ min: min * 10, max: max * 10 }).map((tenth) => tenth / 10);
+const anyTweak = fc.record({
+  id: fc.string({ minLength: 1, maxLength: 12 }),
+  title: fc.string({ unit: 'grapheme', minLength: 1, maxLength: 40 }),
+  why: fc.string({ minLength: 1, maxLength: 90 }),
+  grams: tenths(1, 15),
+  group: fc.constantFrom('grains', 'legumes', 'vegetables', 'fruit', 'nuts-seeds'),
+  replaces: fc.constant(null),
+});
+const anyProfile = fc.record({
+  baseGrams: tenths(0, 40),
+  goalGrams: fc.integer({ min: 25, max: 40 }),
+  tweaks: fc.array(anyTweak, { maxLength: 8 }),
+});
+const noFloatNoise = /\d\.\d{2,}/;
+
+describe('the plan under any profile', () => {
+  it('lays out a finite board whose labels never show float noise', () => {
+    fc.assert(
+      fc.property(anyProfile, fc.integer({ min: 0, max: 6 }), (picked, today) => {
+        const seeded = seedPlan({ ...sampleProfile, ...picked }, today);
+        const board = layoutBoard(seeded);
+        expect(Number.isFinite(board.height)).toBe(true);
+        expect(board.road).not.toMatch(/NaN|Infinity/);
+        for (const rung of board.rungs) {
+          expect(Number.isFinite(rung.x) && Number.isFinite(rung.y)).toBe(true);
+          if (rung.kind === 'habit' || rung.kind === 'ghost') {
+            const words = tweakRungWords(rung, seeded.goal, seeded.week);
+            expect(`${words.strong}${words.rest}`).not.toMatch(noFloatNoise);
+          }
+        }
+        expect(String(usualGrams(seeded))).not.toMatch(noFloatNoise);
+        expect(String(projection(seeded)?.grams ?? 0)).not.toMatch(noFloatNoise);
+      }),
+      runs,
+    );
+  });
+
+  it('keeps fur saturation and habit counts in range for any day and goal', () => {
+    fc.assert(
+      fc.property(
+        fc.double({ min: 0, max: 200, noNaN: true }),
+        fc.double({ min: 0, max: 200, noNaN: true }),
+        fc.array(fc.boolean(), { minLength: 7, maxLength: 7 }),
+        fc.date({ noInvalidDate: true }),
+        (usual, goal, days, date) => {
+          const saturation = furSaturationFor(usual, goal);
+          expect(saturation).toBeGreaterThanOrEqual(0);
+          expect(saturation).toBeLessThanOrEqual(1);
+          const todayIndex = todayIndexOf(date);
+          expect(todayIndex).toBeGreaterThanOrEqual(0);
+          expect(todayIndex).toBeLessThan(7);
+          const tweak = { ...seedPlan(sampleProfile, todayIndex).tweaks[0], days };
+          const line = habitLine(tweak as Parameters<typeof habitLine>[0], todayIndex);
+          expect(line.strong ?? '').not.toMatch(/^-|^0 /);
+        },
+      ),
+      runs,
+    );
   });
 });
