@@ -123,6 +123,21 @@ describe('meal maths', () => {
     );
   });
 
+  it('lists every meal newest first across days', () => {
+    fc.assert(
+      fc.property(
+        anyDate.chain((now) => fc.tuple(fc.constant(now), loggedDays(now))),
+        ([now, meals]) => {
+          const order = summariseMeals({ added: [], past: meals }, [], now).allMeals.map(
+            (meal) => `${meal.day} ${String(meal.minute).padStart(4, '0')}`,
+          );
+          expect(order).toEqual([...order].sort().reverse());
+        },
+      ),
+      runs,
+    );
+  });
+
   it('builds the past days from the days just before today in any time zone', () => {
     inZones(() => {
       fc.assert(

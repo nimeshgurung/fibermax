@@ -129,7 +129,9 @@ export function toMealRow(meal: LoggedMeal): Meal {
 }
 
 function newestFirst(meals: readonly LoggedMeal[]): LoggedMeal[] {
-  return [...meals].reverse().sort((first, second) => second.minute - first.minute);
+  return [...meals]
+    .reverse()
+    .sort((first, second) => second.day.localeCompare(first.day) || second.minute - first.minute);
 }
 
 type LoggedDays = {
