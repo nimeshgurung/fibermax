@@ -1,7 +1,6 @@
 import {
   SegmentedControl,
   nextFrame,
-  TabScreen,
   ThemeScope,
   Text,
   timingConfig,
@@ -17,7 +16,8 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { HeaderBlur, SettingsButton, useAskPillCollapse } from '@/shared/navigation';
+import { HeaderScreen } from '@/shared/header';
+import { SettingsButton, useAskPillCollapse } from '@/shared/navigation';
 import { useWeekPlants } from '@/shared/plants';
 import { collectionSets, collectionsCopy } from './collections.data';
 import { paneSlide } from './collections.motion';
@@ -31,7 +31,6 @@ const paneOptions: readonly SegmentOption<CollectionsPane>[] = [
   { value: 'foods', label: 'Foods' },
   { value: 'sets', label: 'Sets' },
 ];
-const CONTENT_TOP = 150;
 
 function usePaneSlide() {
   const reduceMotion = usePrefersReducedMotion();
@@ -101,13 +100,11 @@ export function CollectionsScreen() {
   };
   return (
     <ThemeScope scheme="light">
-      <TabScreen
+      <HeaderScreen
         title="Collections"
         trailing={<SettingsButton />}
-        backdrop={<HeaderBlur />}
-        contentTop={CONTENT_TOP}
         scrollRef={scrollRef}
-        segments={
+        accessory={
           <SegmentedControl
             appearance="plain"
             options={paneOptions}
@@ -117,12 +114,7 @@ export function CollectionsScreen() {
           />
         }
       >
-        <Animated.View
-          style={[
-            { paddingTop: 6, paddingHorizontal: 16, paddingBottom: 24, gap: 16 },
-            slide.style,
-          ]}
-        >
+        <Animated.View style={[{ paddingHorizontal: 16, paddingBottom: 24, gap: 16 }, slide.style]}>
           {pane === 'foods' ? (
             <FoodsHero
               collected={collected}
@@ -139,7 +131,7 @@ export function CollectionsScreen() {
             />
           )}
         </Animated.View>
-      </TabScreen>
+      </HeaderScreen>
     </ThemeScope>
   );
 }

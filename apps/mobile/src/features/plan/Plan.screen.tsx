@@ -1,9 +1,10 @@
-import { SegmentedControl, TabScreen, ThemeScope } from '@fibermax/design-system';
+import { SegmentedControl, ThemeScope } from '@fibermax/design-system';
 import type { SegmentOption } from '@fibermax/design-system';
 import { useCallback, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { HeaderBlur, SettingsButton, useAskPillCollapse } from '@/shared/navigation';
+import { HeaderScreen } from '@/shared/header';
+import { SettingsButton, useAskPillCollapse } from '@/shared/navigation';
 import { useWeekPlants } from '@/shared/plants';
 import { useProfile } from '@/shared/profile';
 import { PlanSurfaceContext } from './plan-surface.context';
@@ -20,8 +21,7 @@ const paneOptions: readonly SegmentOption<PlanPane>[] = [
   { value: 'progress', label: 'Progress' },
   { value: 'week', label: 'Week' },
 ];
-const CONTENT_TOP = 142;
-const PANE_PADDING = { paddingTop: 14, paddingHorizontal: 16, paddingBottom: 24 } as const;
+const PANE_PADDING = { paddingHorizontal: 16, paddingBottom: 24 } as const;
 
 function useFresh<Item>(items: readonly Item[]): ReadonlySet<Item> {
   const [seen, setSeen] = useState(items);
@@ -61,14 +61,12 @@ export function PlanScreen() {
   return (
     <ThemeScope scheme="light">
       <View style={{ flex: 1 }} onStartShouldSetResponderCapture={root.onPressCapture}>
-        <TabScreen
+        <HeaderScreen
           title="Plan"
           scrollRef={root.scrollRef}
           trailing={<SettingsButton />}
-          backdrop={<HeaderBlur />}
-          contentTop={CONTENT_TOP}
           bottomFade
-          segments={
+          accessory={
             <SegmentedControl
               appearance="plain"
               options={paneOptions}
@@ -107,7 +105,7 @@ export function PlanScreen() {
               </View>
             </PlanSurfaceContext>
           </ThemeScope>
-        </TabScreen>
+        </HeaderScreen>
       </View>
     </ThemeScope>
   );

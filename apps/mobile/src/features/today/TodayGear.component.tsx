@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { StyleSheet, useWindowDimensions } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
+import { headerLayout, useHeaderTop } from '@/shared/header';
 import { GlassBackdrop } from '@/shared/navigation';
 import { sceneLayout } from './today-scene.utils';
 import { useCssTransition } from './useCssTransition.hook';
@@ -10,7 +11,6 @@ import { useSceneInk } from './useSceneInk.hook';
 
 const SIZE = 40;
 const RIGHT = 16;
-const TOP = 58;
 const SHEET_FADE = 3;
 const HIDDEN_SCALE = 0.6;
 const FADE_MS = 250;
@@ -23,6 +23,12 @@ type TodayGearProps = { sheetTop: SharedValue<number>; busy: SharedValue<number>
 export function TodayGear({ sheetTop, busy }: TodayGearProps) {
   const { width } = useWindowDimensions();
   const ink = useSceneInk();
+  const top = headerLayout({
+    top: useHeaderTop(),
+    back: false,
+    subtitle: false,
+    accessory: false,
+  }).buttonTop;
   const lastFade = useSharedValue(1);
   const opacity = useCssTransition(
     () => {
@@ -47,7 +53,7 @@ export function TodayGear({ sheetTop, busy }: TodayGearProps) {
     pointerEvents: busy.get() || sceneLayout(sheetTop.get(), width).eased > 0.3 ? 'none' : 'auto',
   }));
   return (
-    <Animated.View style={[styles.anchor, style]}>
+    <Animated.View style={[styles.anchor, { top }, style]}>
       <Pressable
         feedback="icon"
         accessibilityLabel="Settings"
@@ -64,7 +70,7 @@ export function TodayGear({ sheetTop, busy }: TodayGearProps) {
 }
 
 const styles = StyleSheet.create({
-  anchor: { position: 'absolute', right: RIGHT, top: TOP, width: SIZE, height: SIZE },
+  anchor: { position: 'absolute', right: RIGHT, width: SIZE, height: SIZE },
   disc: {
     width: SIZE,
     height: SIZE,

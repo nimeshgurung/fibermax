@@ -6,7 +6,6 @@ export const sheetGeometry = {
   corner: 38,
   handleWidth: 38,
   handleHeight: 5,
-  closeSize: 38,
   rowMinHeight: 58,
   iconTile: 30,
   iconCorner: 9,
@@ -43,7 +42,6 @@ function lightTones({ color }: Theme) {
     group: withAlpha(fixedColors.white, 0.64),
     groupQuiet: withAlpha(fixedColors.white, 0.42),
     groupSheen: withAlpha(fixedColors.white, 0.85),
-    closeFill: withAlpha(fixedColors.white, 0.62),
   };
 }
 
@@ -52,7 +50,6 @@ export function settingsPaint(theme: Theme) {
   return {
     ...lightTones(theme),
     separator: withAlpha(color.ink, 0.13),
-    hairline: withAlpha(color.ink, 0.12),
     handle: withAlpha(color.ink, 0.2),
     track: withAlpha(color.ink, 0.07),
     trackPressed: withAlpha(color.ink, 0.09),

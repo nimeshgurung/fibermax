@@ -1,23 +1,15 @@
 import { Pressable, Text, layout, radius, space, useTheme } from '@fibermax/design-system';
 import { router } from 'expo-router';
-import { ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View } from 'react-native';
+import { HeaderScreen } from '@/shared/header';
 import { previewSections } from './preview-sections.data';
+
+const INDEX_CONTENT = { paddingHorizontal: layout.screenGutter, gap: space.md } as const;
 
 export function PreviewIndexScreen() {
   const { color } = useTheme();
-  const insets = useSafeAreaInsets();
   return (
-    <ScrollView
-      style={{ backgroundColor: color.background }}
-      contentContainerStyle={{
-        paddingTop: insets.top + space.xxl,
-        paddingBottom: insets.bottom + space.xxl,
-        paddingHorizontal: layout.screenGutter,
-        gap: space.md,
-      }}
-    >
-      <Text variant="largeTitle">Design system</Text>
+    <HeaderScreen title="Design system" back="Back" contentStyle={INDEX_CONTENT}>
       {previewSections.map((section) => (
         <Pressable
           key={section.key}
@@ -40,6 +32,6 @@ export function PreviewIndexScreen() {
           </View>
         </Pressable>
       ))}
-    </ScrollView>
+    </HeaderScreen>
   );
 }

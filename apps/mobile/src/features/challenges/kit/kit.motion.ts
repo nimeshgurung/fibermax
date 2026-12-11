@@ -17,9 +17,3 @@ export const sparkMotion = {
   length: 560,
   size: 7,
 } as const;
-
-export const pageMotion = {
-  largeFade: [8, 44],
-  barFade: [40, 80],
-  miniFade: [54, 80],
-} as const;

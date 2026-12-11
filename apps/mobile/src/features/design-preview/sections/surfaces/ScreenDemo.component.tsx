@@ -11,7 +11,7 @@ export function ScreenDemo() {
   return (
     <SurfaceDemo
       title="Screen and large title"
-      caption="The safe-area screen shell with the page gradient, scrolling or static, and the Plan style large title that collapses to an inline title with a trailing action."
+      caption="The shared screen header: a large title on the left that slides under a slim blurred bar as you scroll, where a small centred title takes over."
       actions={[
         {
           label: 'Open a screen',

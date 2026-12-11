@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
+import { CloseButton, ScreenHeader, headerLayout, headerMetrics } from '@/shared/header';
 import { DemoSettings } from './DemoSettings.component';
 import { ThemeSettings } from './ThemeSettings.component';
 import { PlanSettings } from './PlanSettings.component';
@@ -10,11 +11,17 @@ import { useSettingsSheet } from './useSettingsSheet.hook';
 import { settingsPaint, sheetGeometry } from './settings.styles';
 import type { SettingsPaint } from './settings.styles';
 import { SignOut } from './SignOut.component';
-import { SheetHeader } from './SheetHeader.component';
 
 const SHEET_OVERHANG = 60;
-const LINED_AFTER = 2;
 const GLASS_STOP = 240;
+const HANDLE_TOP = 7;
+const HANDLE_ZONE = 21;
+const sheetHeader = headerLayout({
+  top: HANDLE_ZONE,
+  back: false,
+  subtitle: false,
+  accessory: false,
+});
 
 function sheetFill(paint: SettingsPaint) {
   return {
@@ -32,11 +39,11 @@ function Footer() {
   );
 }
 
-type SheetBodyProps = { lined: SharedValue<number>; closeThen: (next: () => void) => void };
+type SheetBodyProps = { offset: SharedValue<number>; closeThen: (next: () => void) => void };
 
-function SheetBody({ lined, closeThen }: SheetBodyProps) {
+function SheetBody({ offset, closeThen }: SheetBodyProps) {
   const onScroll = useAnimatedScrollHandler((event) => {
-    lined.set(event.contentOffset.y > LINED_AFTER ? 1 : 0);
+    offset.set(event.contentOffset.y);
   });
   return (
     <Animated.ScrollView
@@ -44,7 +51,7 @@ function SheetBody({ lined, closeThen }: SheetBodyProps) {
       scrollEventThrottle={16}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{
-        paddingTop: 2,
+        paddingTop: sheetHeader.contentTop,
         paddingHorizontal: 16,
         paddingBottom: sheetGeometry.bodyBottom,
       }}
@@ -62,7 +69,7 @@ export function SettingsScreen() {
   const theme = useTheme();
   const paint = settingsPaint(theme);
   const sheet = useSettingsSheet();
-  const lined = useSharedValue(0);
+  const offset = useSharedValue(0);
   return (
     <View testID="settings-screen" style={StyleSheet.absoluteFill}>
       <Animated.View
@@ -105,13 +112,32 @@ export function SettingsScreen() {
           sheet.sheetStyle,
         ]}
       >
+        <SheetBody offset={offset} closeThen={sheet.closeThen} />
         <GestureDetector gesture={sheet.gesture}>
-          <View>
-            <SheetHeader lined={lined} onClose={sheet.dismiss} />
-          </View>
+          <View style={[styles.dragZone, { height: HANDLE_ZONE + headerMetrics.rowHeight }]} />
         </GestureDetector>
-        <SheetBody lined={lined} closeThen={sheet.closeThen} />
+        <ScreenHeader
+          title="Settings"
+          offset={offset}
+          layout={sheetHeader}
+          barRadius={sheetGeometry.corner}
+          trailing={<CloseButton label="Close settings" onPress={sheet.dismiss} />}
+        />
+        <View pointerEvents="none" style={[styles.handle, { backgroundColor: paint.handle }]} />
       </Animated.View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  dragZone: { position: 'absolute', left: 0, right: 0, top: 0 },
+  handle: {
+    position: 'absolute',
+    top: HANDLE_TOP,
+    alignSelf: 'center',
+    width: sheetGeometry.handleWidth,
+    height: sheetGeometry.handleHeight,
+    borderRadius: sheetGeometry.handleHeight / 2,
+    zIndex: 4,
+  },
+});

@@ -1,19 +1,19 @@
-import { TabScreen, Text, ThemeScope } from '@fibermax/design-system';
+import { ThemeScope } from '@fibermax/design-system';
 import { router } from 'expo-router';
 import type { Href } from 'expo-router';
 import { View } from 'react-native';
+import { HeaderScreen } from '@/shared/header';
 import { SettingsButton } from '@/shared/navigation';
 import { useChallenges } from '../challenges.store';
 import type { ChallengeId, ChallengesState } from '../challenges.types';
 import { MiniColony } from '../gut/MiniColony.component';
+import { PageSub } from '../kit/ChallengePage.component';
 import { useChallengeWeek } from '../useChallengeWeek.hook';
 import type { ChallengeWeek } from '../week.utils';
 import { useSteadyDays } from '../steady/useSteadyDays.hook';
 import { hubItems } from './hub.data';
 import { HubCard } from './HubCard.component';
 import { Beads, CreatorSlots, WeekDots } from './HubPreviews.component';
-
-const CONTENT_TOP = 102;
 
 const routes: Readonly<Record<ChallengeId, Href>> = {
   gut: '/challenges/gut',
@@ -48,13 +48,12 @@ export function ChallengesScreen() {
   const week = useChallengeWeek();
   return (
     <ThemeScope scheme="light">
-      <TabScreen title="Challenges" trailing={<SettingsButton />} contentTop={CONTENT_TOP}>
+      <HeaderScreen
+        title="Challenges"
+        trailing={<SettingsButton />}
+        subtitle={<PageSub text={week.label} />}
+      >
         <View style={{ paddingHorizontal: 16, paddingBottom: 24, gap: 16 }}>
-          <View style={{ marginHorizontal: 6, marginBottom: 8 }}>
-            <Text variant="footnote" color="textMuted" emphasized size={13} leading={15.6}>
-              {week.label}
-            </Text>
-          </View>
           {hubItems.map((item) => (
             <HubCard
               key={item.id}
@@ -67,7 +66,7 @@ export function ChallengesScreen() {
             />
           ))}
         </View>
-      </TabScreen>
+      </HeaderScreen>
     </ThemeScope>
   );
 }

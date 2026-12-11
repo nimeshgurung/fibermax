@@ -1,10 +1,4 @@
-import {
-  Mascot,
-  Text,
-  VerticalGradient,
-  tabHeader,
-  usePrefersReducedMotion,
-} from '@fibermax/design-system';
+import { Mascot, Text, VerticalGradient, usePrefersReducedMotion } from '@fibermax/design-system';
 import type { MascotHandle } from '@fibermax/design-system';
 import { useEffect, useMemo, useRef } from 'react';
 import { View, useWindowDimensions } from 'react-native';
@@ -15,7 +9,7 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { headerMetrics, useHeaderTop } from '@/shared/header';
 import { gutFollowers } from '../challenges.data';
 import { thousands } from '../challenges.utils';
 import { ChallengePage } from '../kit/ChallengePage.component';
@@ -132,8 +126,7 @@ function GutBackdrop({
 
 export function GutScreen() {
   const { width, height } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
-  const shift = Math.max(0, insets.top - tabHeader.statusAllowance);
+  const shift = useHeaderTop() - headerMetrics.statusAllowance;
   const focused = useFocused();
   const box = useMemo(
     () => ({
