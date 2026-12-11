@@ -3,7 +3,8 @@ import { readSavedProfile, saveProfile } from './profile-file.client';
 import { sampleProfile } from './profile.data';
 import type { Profile } from './profile.types';
 
-let current: Profile = readSavedProfile() ?? { ...sampleProfile, onboarded: false };
+const freshProfile: Profile = { ...sampleProfile, onboarded: false };
+let current: Profile = readSavedProfile(freshProfile) ?? freshProfile;
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void) {
