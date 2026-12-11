@@ -9,7 +9,7 @@ import { PlanSettings } from './PlanSettings.component';
 import { useSettingsSheet } from './useSettingsSheet.hook';
 import { settingsPaint, sheetGeometry } from './settings.styles';
 import type { SettingsPaint } from './settings.styles';
-import { MoreOptions } from './MoreOptions.component';
+import { SignOut } from './SignOut.component';
 import { SheetHeader } from './SheetHeader.component';
 
 const SHEET_OVERHANG = 60;
@@ -52,8 +52,8 @@ function SheetBody({ lined, closeThen }: SheetBodyProps) {
       <PlanSettings />
       <ThemeSettings />
       <DemoSettings closeThen={closeThen} />
+      <SignOut closeThen={closeThen} />
       <Footer />
-      <MoreOptions />
     </Animated.ScrollView>
   );
 }
