@@ -11,6 +11,7 @@ type PanelActions = {
   ask: Omit<Parameters<typeof AskPanel>[0], 'shown'>;
   viewPlan: () => void;
   enter: () => void;
+  join: (how: 'up' | 'in') => void;
   planReady: boolean;
   retry: () => void;
   example: () => void;
@@ -61,8 +62,22 @@ export function ScenePanel({ actions }: { actions: PanelActions }) {
         />
       </SceneStep>
       <SceneStep on={at === 'plan'}>
-        <SceneButton label="Sign up" gap={0} onPress={actions.enter} />
-        <SignInRow onPress={actions.enter} />
+        <SceneButton
+          label="Sign up"
+          gap={0}
+          onPress={() => {
+            actions.join('up');
+          }}
+        />
+        <SignInRow
+          onPress={() => {
+            actions.join('in');
+          }}
+        />
+      </SceneStep>
+      <SceneStep on={at === 'join'}>
+        <SceneButton label="Continue with Apple" gap={0} onPress={actions.enter} />
+        <SceneButton label="Continue with email" gap={12} quiet onPress={actions.enter} />
       </SceneStep>
       <SceneStep on={at === 'trouble'}>
         <SceneButton label="Try again" gap={0} onPress={actions.retry} />

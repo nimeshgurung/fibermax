@@ -141,9 +141,14 @@ function RungView({ rung, plan, onNext, fresh }: RungViewProps) {
   return <TweakRung rung={rung} plan={plan} fresh={fresh} />;
 }
 
-type UsualDayBoardProps = { plan: PlanState; onNext: () => void; freshHabit: string | null };
+type UsualDayBoardProps = {
+  plan: PlanState;
+  onNext: () => void;
+  freshHabit: string | null;
+  footnote?: boolean;
+};
 
-export function UsualDayBoard({ plan, onNext, freshHabit }: UsualDayBoardProps) {
+export function UsualDayBoard({ plan, onNext, freshHabit, footnote = true }: UsualDayBoardProps) {
   const ink = usePlanInk();
   const board = useMemo(() => layoutBoard(plan), [plan]);
   return (
@@ -164,11 +169,16 @@ export function UsualDayBoard({ plan, onNext, freshHabit }: UsualDayBoardProps) 
           />
         ))}
       </View>
-      <View style={{ marginTop: 6, paddingTop: 14, borderTopWidth: 1.5, borderTopColor: ink.tint }}>
-        <Text variant="footnote" color="mute" size={12.5} leading={16.88}>
-          Each tweak you keep for five days becomes a habit and adds a rung. Figures are estimates.
-        </Text>
-      </View>
+      {footnote ? (
+        <View
+          style={{ marginTop: 6, paddingTop: 14, borderTopWidth: 1.5, borderTopColor: ink.tint }}
+        >
+          <Text variant="footnote" color="mute" size={12.5} leading={16.88}>
+            Each tweak you keep for five days becomes a habit and adds a rung. Figures are
+            estimates.
+          </Text>
+        </View>
+      ) : null}
     </Card>
   );
 }

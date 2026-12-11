@@ -7,7 +7,7 @@ import { foodKind } from '../food-kinds.utils';
 import { maxMoves, sceneLayout, tallyBeats } from '../onboarding.motion';
 import { kick } from './cue.utils';
 import type { Cue } from './cue.utils';
-import type { ScenePoint } from './scene.types';
+import type { ScenePlus, ScenePoint } from './scene.types';
 
 const CHEW_MS = feedingBeats.swallow + feedingBeats.chew + feedingBeats.rest;
 
@@ -31,14 +31,33 @@ async function munch(cue: Cue): Promise<boolean> {
   return cue.nap(feedingBeats.rest);
 }
 
+type Fed = { colony: readonly ColonyMeal[]; total: number; pluses: readonly ScenePlus[] };
+
+async function land(cue: Cue, fed: Fed, food: TallyFood): Promise<boolean> {
+  const before = Math.round(fed.total);
+  const after = Math.round(tenth(fed.total + food.grams));
+  fed.pluses = [
+    ...fed.pluses,
+    { key: Date.now() + fed.pluses.length, grams: after - before || food.grams },
+  ];
+  cue.patch({ pluses: fed.pluses });
+  if (!(await cue.nap(feedingBeats.plusFlight))) return false;
+  fed.total = tenth(fed.total + food.grams);
+  cue.patch({
+    tallyGrams: fed.total,
+    progress: Math.max(emptyDayProgress, fed.total / dailyGoalGrams),
+  });
+  return true;
+}
+
 export async function feedMax(
   cue: Cue,
   foods: readonly TallyFood[],
-  meals: readonly ColonyMeal[],
+  before: { meals: readonly ColonyMeal[]; grams: number },
 ): Promise<boolean> {
-  let colony = meals;
-  let total = 0;
-  cue.patch({ pose: 'open' });
+  const fed: Fed = { colony: before.meals, total: before.grams, pluses: [] };
+  const landings: Promise<boolean>[] = [];
+  cue.patch({ pose: 'open', pluses: [] });
   if (!(await cue.nap(feedingBeats.mouthOpen))) return false;
   const mouth = maxPoint(cue, sceneLayout.mouthShare);
   const eaten = await Promise.all(
@@ -46,17 +65,15 @@ export async function feedMax(
       if (!(await cue.nap(index * tallyBeats.betweenBites))) return false;
       await cue.chips.current[index]?.eat(mouth);
       if (!cue.alive()) return false;
-      total = tenth(total + food.grams);
-      colony = [...colony, { grams: food.grams, kind: foodKind(food) }];
-      cue.patch({
-        tallyGrams: total,
-        progress: Math.max(emptyDayProgress, total / dailyGoalGrams),
-        colony,
-        burst: maxPoint(cue, sceneLayout.forkShare),
-      });
+      fed.colony = [...fed.colony, { grams: food.grams, kind: foodKind(food) }];
+      cue.patch({ colony: fed.colony, burst: maxPoint(cue, sceneLayout.forkShare) });
       kick(cue, maxMoves.biteKick);
+      landings.push(land(cue, fed, food));
       return true;
     }),
   );
-  return eaten.every(Boolean) && munch(cue);
+  if (!eaten.every(Boolean) || !(await munch(cue))) return false;
+  const landed = await Promise.all(landings);
+  cue.patch({ pluses: [] });
+  return landed.every(Boolean);
 }

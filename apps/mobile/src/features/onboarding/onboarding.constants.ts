@@ -8,15 +8,50 @@ export type ColonyMeal = { grams: number; kind: number };
 export const maxLines = {
   wellFed: 'Hi, I’m Max. This is me well fed.',
   onToast: 'And this is me on toast.',
-  ask: 'What do you eat on a normal day?',
   thinking: 'Hmm, let me count that up.',
   missed: 'I didn’t catch that. Shall we try again?',
+  noFood: 'I haven’t heard any food yet. Let’s start again with breakfast.',
   noMic: 'No mic? No problem. Type it instead.',
   tallyTrouble: 'Sorry, I lost count for a moment. Try again, or use an example?',
   tweaksTrouble: 'My ideas went a bit fuzzy. Try again, or use an example?',
   findingWins: 'Looking for easy wins on your plate…',
+  signUp: 'Save your plan and I’ll remember it.',
+  signIn: 'Welcome back. Sign in and I’ll save this plan.',
   keepOne: 'Keep at least one and we’re off.',
 } as const;
+
+export const dayMeals = [
+  {
+    name: 'Breakfast',
+    ask: 'First, what’s for breakfast?',
+    again: 'I didn’t catch any food. What’s for breakfast?',
+    hint: 'Porridge, toast, a banana…',
+  },
+  {
+    name: 'Lunch',
+    ask: 'And what do you have for lunch?',
+    again: 'I didn’t catch any food. What’s for lunch?',
+    hint: 'A sandwich, soup, leftovers…',
+  },
+  {
+    name: 'Dinner',
+    ask: 'What about dinner?',
+    again: 'I didn’t catch any food. What’s for dinner?',
+    hint: 'Pasta, curry, fish and chips…',
+  },
+  {
+    name: 'Extras',
+    ask: 'Anything else? Snacks, drinks, pudding?',
+    again: 'I didn’t catch any food. Any snacks or drinks?',
+    hint: 'Crisps, fruit, a biscuit, or nothing',
+  },
+] as const;
+
+export const flowSteps = [...dayMeals.map((meal) => meal.name), 'Swaps', 'Plan'] as const;
+
+export function mealStep(meal: number): string {
+  return `${flowSteps[meal] ?? ''} · ${meal + 1} of ${flowSteps.length}`;
+}
 
 export const exampleSaid =
   'Usually porridge for breakfast, a ham sandwich at lunch, pasta for tea, and crisps in the afternoon.';

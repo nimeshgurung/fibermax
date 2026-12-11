@@ -1,16 +1,11 @@
 import { duration } from '@fibermax/design-system';
 import { AudioStudioModule, useAudioRecorder } from '@siteed/audio-studio';
 import type { AudioDataEvent } from '@siteed/audio-studio';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSharedValue, withTiming } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
 import { requestVoiceToken } from '@/shared/api';
-import {
-  awaitOpen,
-  isUtteranceEnd,
-  openDeepgramSocket,
-  streamingRecording,
-} from './deepgram.client';
+import { awaitOpen, openDeepgramSocket, streamingRecording } from './deepgram.client';
 import { pcmLevel, toPcmBuffer } from './pcm.utils';
 import {
   closeVoiceSession,
@@ -19,6 +14,7 @@ import {
   hearWords,
   isEnded,
   newVoiceSession,
+  pauseBeforeDone,
   sessionTranscript,
   writeAudio,
 } from './voice-session.utils';
@@ -65,6 +61,35 @@ async function connect(
   return isEnded(session) ? null : socket;
 }
 
+type Heard = (words: string, changed: boolean) => void;
+
+function listenTo(session: VoiceSession, socket: WebSocket, heard: Heard) {
+  let last = '';
+  socket.onmessage = (event: MessageEvent) => {
+    if (!hearWords(session, event.data)) return;
+    const now = sessionTranscript(session);
+    const changed = now !== last;
+    last = now;
+    heard(now, changed);
+  };
+}
+
+function usePause() {
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clear = useCallback(() => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = null;
+  }, []);
+  const arm = useCallback(
+    (ms: number, then: () => void) => {
+      clear();
+      timerRef.current = setTimeout(then, ms);
+    },
+    [clear],
+  );
+  return useMemo(() => ({ arm, clear }), [arm, clear]);
+}
+
 export function useLiveVoice(options: LiveVoiceOptions) {
   const latestRecorder = useAudioRecorder();
   const recorderRef = useRef(latestRecorder);
@@ -73,6 +98,7 @@ export function useLiveVoice(options: LiveVoiceOptions) {
   const level = useSharedValue(0);
   const sessionRef = useRef<VoiceSession | null>(null);
   const optionsRef = useRef(options);
+  const pause = usePause();
 
   useEffect(() => {
     optionsRef.current = options;
@@ -81,12 +107,13 @@ export function useLiveVoice(options: LiveVoiceOptions) {
 
   const abandon = useCallback(
     (session: VoiceSession) => {
+      pause.clear();
       closeVoiceSession(session);
       if (sessionRef.current === session) sessionRef.current = null;
       level.set(0);
       void recorderRef.current.stopRecording().catch(() => undefined);
     },
-    [level],
+    [level, pause],
   );
 
   const finish = useCallback(async () => {
@@ -116,14 +143,18 @@ export function useLiveVoice(options: LiveVoiceOptions) {
         abandon(session);
         return;
       }
-      socket.onmessage = (event: MessageEvent) => {
-        if (hearWords(session, event.data)) setWords(sessionTranscript(session));
-        else if (isUtteranceEnd(event.data) && sessionTranscript(session)) void finish();
+      const wait = (words: string) => {
+        pause.arm(pauseBeforeDone(words), () => void finish());
       };
+      listenTo(session, socket, (now, changed) => {
+        setWords(now);
+        if (changed) wait(now);
+      });
       socket.onclose = socket.onerror = () => {
         void finish();
       };
       goLive(session, socket);
+      wait('');
       setPhase('listening');
     } catch {
       const cancelled = isEnded(session);
@@ -132,7 +163,7 @@ export function useLiveVoice(options: LiveVoiceOptions) {
       setPhase('idle');
       optionsRef.current.onUnavailable();
     }
-  }, [abandon, finish, level]);
+  }, [abandon, finish, level, pause]);
 
   useEffect(
     () => () => {

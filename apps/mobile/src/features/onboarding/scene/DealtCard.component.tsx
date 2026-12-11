@@ -8,7 +8,7 @@ import {
 } from '@fibermax/design-system';
 import { useImperativeHandle, useRef } from 'react';
 import type { Ref } from 'react';
-import { View, useWindowDimensions } from 'react-native';
+import { useWindowDimensions } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useDerivedValue,
@@ -33,7 +33,6 @@ type DealtCardProps = {
 
 const CARD = { width: 350, radius: 26, mini: 44, miniRadius: 22, chip: 36 } as const;
 const MS = { deal: 720, shrink: 620, up: 120, fly: 450, fade: 300 } as const;
-const SKIPPED_FADE = 0.45;
 
 function useCardSize() {
   const sizeRef = useRef({ full: 0, mini: 0 });
@@ -165,10 +164,7 @@ export function DealtCard({ tweak, skipped, toggleable, showMini, onToggle, ref 
       <Pressable
         haptic={hapticForInteraction.selectionChange}
         disabled={!toggleable}
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: !skipped, disabled: !toggleable }}
-        accessibilityLabel={tweak.title}
-        accessibilityHint="Keeps or skips this one"
+        accessible={false}
         onPress={onToggle}
         style={{ flex: 1 }}
       >
@@ -178,9 +174,13 @@ export function DealtCard({ tweak, skipped, toggleable, showMini, onToggle, ref 
           }}
           style={[{ position: 'absolute', left: 0, top: 0 }, fullStyle]}
         >
-          <View style={{ opacity: skipped ? SKIPPED_FADE : 1 }}>
-            <FullFace tweak={tweak} ink={ink} skipped={skipped} />
-          </View>
+          <FullFace
+            tweak={tweak}
+            ink={ink}
+            skipped={skipped}
+            toggleable={toggleable}
+            onToggle={onToggle}
+          />
         </Animated.View>
         {showMini ? (
           <Animated.View

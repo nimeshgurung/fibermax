@@ -9,7 +9,8 @@ import {
   loadTweaks,
   onboardingState,
   resetOnboarding,
-  submitDay,
+  rewindDay,
+  submitMeal,
   toggleTweak,
 } from '.';
 
@@ -31,8 +32,10 @@ vi.mock('react-native-reanimated', () => ({
   default: { createAnimatedComponent: (component: unknown) => component },
 }));
 vi.mock('react-native-worklets', () => ({}));
+vi.mock('react-native-gesture-handler', () => ({}));
 vi.mock('expo-router', () => ({}));
 vi.mock('@/features/plan', () => ({}));
+vi.mock('@/features/today', () => ({}));
 vi.mock('@siteed/audio-studio', () => ({}));
 vi.mock('expo-blur', () => ({}));
 vi.mock('react-native-svg', () => ({ Path: 'Path' }));
@@ -78,7 +81,7 @@ describe('onboarding flow', () => {
     api.requestTally.mockResolvedValue(lentilDay);
     api.requestTweaks.mockResolvedValue(lentilTweaks);
 
-    expect(await submitDay(`  ${said}  `)).toBe(true);
+    expect(await submitMeal(`  ${said}  `, 0)).toEqual({ said, foods: lentilDay.foods });
     expect(api.requestTally).toHaveBeenCalledWith(said);
     expect(onboardingState().draft).toMatchObject({ said, baseGrams: 9, reply: 'Lentils! Nice.' });
 
@@ -100,10 +103,34 @@ describe('onboarding flow', () => {
     });
   });
 
+  it('adds each meal to the day and counts a short no as nothing eaten', async () => {
+    const pasta = { words: 'pasta', label: 'Pasta', grams: 3.5, group: 'grains' } as const;
+    api.requestTally
+      .mockResolvedValueOnce(lentilDay)
+      .mockResolvedValueOnce({ foods: [pasta], totalGrams: 3.5, reply: 'Tasty.' });
+
+    await submitMeal(said, 0);
+    expect(await submitMeal('Then pasta for tea.', 1)).toEqual({
+      said: 'Then pasta for tea.',
+      foods: [pasta],
+    });
+    expect(await submitMeal('no', 2)).toEqual({ said: 'no', foods: [] });
+
+    expect(api.requestTally).toHaveBeenCalledTimes(2);
+    expect(onboardingState().draft).toMatchObject({
+      said: `${said} Then pasta for tea.`,
+      foods: [...lentilDay.foods, pasta],
+      baseGrams: 13,
+    });
+
+    rewindDay(1);
+    expect(onboardingState().draft).toMatchObject({ said, foods: lentilDay.foods, baseGrams: 9 });
+  });
+
   it('keeps a tweak that was skipped and then kept again', async () => {
     api.requestTally.mockResolvedValue(lentilDay);
     api.requestTweaks.mockResolvedValue(lentilTweaks);
-    await submitDay(said);
+    await submitMeal(said, 0);
     await loadTweaks();
 
     toggleTweak('seeded-toast');
@@ -126,7 +153,7 @@ describe('onboarding flow', () => {
       replaces: null,
     };
     api.requestTweaks.mockResolvedValue([...lentilTweaks, third]);
-    await submitDay(said);
+    await submitMeal(said, 0);
     await loadTweaks();
 
     expect(onboardingState().draft.tweaks).toEqual(lentilTweaks);
@@ -135,7 +162,7 @@ describe('onboarding flow', () => {
   it('recovers from a failed tally with the example day', async () => {
     api.requestTally.mockRejectedValue(new Error('offline'));
 
-    expect(await submitDay(said)).toBe(false);
+    expect(await submitMeal(said, 0)).toBeNull();
     expect(onboardingState().tally).toBe('failed');
 
     fillExampleDay();
@@ -158,7 +185,7 @@ describe('onboarding flow', () => {
   it('retries failed tweaks, then falls back to the example tweaks', async () => {
     api.requestTally.mockResolvedValue(lentilDay);
     api.requestTweaks.mockRejectedValue(new Error('timeout'));
-    await submitDay(said);
+    await submitMeal(said, 0);
 
     await loadTweaks();
     expect(onboardingState().tweaks).toBe('failed');
@@ -182,11 +209,11 @@ describe('onboarding flow', () => {
       }),
     );
 
-    const pending = submitDay(said);
+    const pending = submitMeal(said, 0);
     resetOnboarding();
     answer(lentilDay);
 
-    expect(await pending).toBe(false);
+    expect(await pending).toBeNull();
     expect(onboardingState().draft.foods).toEqual(exampleFoods);
   });
 });

@@ -11,6 +11,7 @@ type SceneButtonProps = {
   onPress: () => void;
   disabled?: boolean;
   gap?: number;
+  quiet?: boolean;
 };
 
 const GO = {
@@ -23,7 +24,13 @@ const GO = {
 } as const;
 const DISABLED_FADE = 0.4;
 
-export function SceneButton({ label, onPress, disabled = false, gap = 16 }: SceneButtonProps) {
+export function SceneButton({
+  label,
+  onPress,
+  disabled = false,
+  gap = 16,
+  quiet = false,
+}: SceneButtonProps) {
   const { color } = useTheme();
   return (
     <Pressable
@@ -39,19 +46,21 @@ export function SceneButton({ label, onPress, disabled = false, gap = 16 }: Scen
         borderRadius: GO.height / 2,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: color.text,
+        backgroundColor: quiet ? color.surfaceVariant : color.text,
         opacity: disabled ? DISABLED_FADE : 1,
-        boxShadow: [
-          {
-            offsetX: 0,
-            offsetY: GO.shadowY,
-            blurRadius: GO.shadowBlur,
-            color: withAlpha(color.text, GO.shadowAlpha),
-          },
-        ],
+        boxShadow: quiet
+          ? undefined
+          : [
+              {
+                offsetX: 0,
+                offsetY: GO.shadowY,
+                blurRadius: GO.shadowBlur,
+                color: withAlpha(color.text, GO.shadowAlpha),
+              },
+            ],
       }}
     >
-      <Text variant="sceneAction" ink={color.surfaceRaised}>
+      <Text variant="sceneAction" ink={quiet ? color.text : color.surfaceRaised}>
         {label}
       </Text>
     </Pressable>

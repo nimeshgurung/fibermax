@@ -6,6 +6,7 @@ import type { RigKick, RigState } from './mascot-rig.utils';
 
 type RigOptions = {
   pose: number;
+  energy: number;
   blinking: boolean;
   height: SharedValue<number>;
   reduceMotion: boolean;
@@ -25,19 +26,21 @@ function dueImpulse(queue: readonly RigKick[], from: number, to: number) {
   return { impulse, waiting };
 }
 
-export function useMascotRig({ pose, blinking, height, reduceMotion }: RigOptions) {
+export function useMascotRig({ pose, energy, blinking, height, reduceMotion }: RigOptions) {
   const state = useSharedValue<RigState>(restingRig(pose));
   const kicks = useSharedValue<RigKick[]>([]);
   const chew = useSharedValue({ id: 0, seconds: 0 });
   const target = useSharedValue(pose);
+  const lively = useSharedValue(energy);
   const blinks = useSharedValue(blinking);
   const chewIdRef = useRef(0);
 
   useEffect(() => {
     target.set(pose);
+    lively.set(energy);
     blinks.set(blinking);
     if (reduceMotion) state.set(restingRig(pose));
-  }, [blinking, blinks, pose, reduceMotion, state, target]);
+  }, [blinking, blinks, energy, lively, pose, reduceMotion, state, target]);
 
   useFrameCallback((frame) => {
     const dt = Math.min(LONGEST_FRAME, (frame.timeSincePreviousFrame ?? 16) / 1000);
@@ -50,6 +53,7 @@ export function useMascotRig({ pose, blinking, height, reduceMotion }: RigOption
         now,
         {
           pose: target.get(),
+          energy: lively.get(),
           height: height.get(),
           impulse,
           blinking: blinks.get(),

@@ -5,7 +5,9 @@ import type { RefObject } from 'react';
 import type { SharedValue } from 'react-native-reanimated';
 import type { SheetStop } from '../onboarding.motion';
 
-type StepName = 'ask' | 'tally' | 'tweaks' | 'plan' | 'pace' | 'trouble';
+type StepName = 'ask' | 'tally' | 'tweaks' | 'plan' | 'join' | 'pace' | 'trouble';
+
+export type ScenePlus = { key: number; grams: number };
 
 type HeadName = 'none' | 'tally';
 
@@ -42,6 +44,10 @@ export type SceneLook = {
   progress: number;
   chips: readonly TallyFood[];
   tallyGrams: number;
+  pluses: readonly ScenePlus[];
+  dayKnown: boolean;
+  meal: number;
+  guide: boolean;
   cards: readonly Tweak[];
 };
 

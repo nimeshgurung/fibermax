@@ -15,16 +15,25 @@ import { chewBeats, mascotKick, mascotTransformOrigin } from './mascot.motion';
 import { hopArc, hopShadow, mascotScale } from './mascot.utils';
 import { useMascotRig } from './useMascotRig.hook';
 
-const BREATH_RATE = 2;
-const BREATH_RATE_TIRED = 1.3;
+const BREATH = { tired: 1.3, calm: 1.6, range: 0.8 } as const;
+const BOB = { from: 0.4, lift: 5 } as const;
 
-function useBreathPhase(tired: boolean, reduceMotion: boolean): SharedValue<number> {
+function useBreathPhase(rate: number): SharedValue<number> {
   const phase = useSharedValue(0);
-  const rate = reduceMotion ? 0 : tired ? BREATH_RATE_TIRED : BREATH_RATE;
+  const pace = useSharedValue(rate);
+  useEffect(() => {
+    pace.set(rate);
+  }, [pace, rate]);
   useFrameCallback((frame) => {
-    phase.set((frame.timestamp / 1000) * rate);
+    const dt = (frame.timeSincePreviousFrame ?? 16) / 1000;
+    phase.set(phase.get() + dt * pace.get());
   });
   return phase;
+}
+
+function bobLift(phase: number, bubbly: number) {
+  'worklet';
+  return BOB.lift * bubbly * (0.5 + 0.5 * Math.sin(phase));
 }
 
 function useHop(
@@ -57,6 +66,7 @@ function useHop(
 type MascotMotionOptions = {
   tired?: boolean;
   pose?: number;
+  energy?: number;
   blinking?: boolean;
   tilt?: number;
   loudness?: SharedValue<number>;
@@ -76,16 +86,24 @@ function useTilt(target: number) {
 export function useMascotMotion({
   tired = false,
   pose = 0,
+  energy = 0.5,
   blinking = false,
   tilt: leaning = 0,
   loudness,
   hopHeight,
 }: MascotMotionOptions = {}) {
   const reduceMotion = usePrefersReducedMotion();
-  const phase = useBreathPhase(tired, reduceMotion);
+  const calm = tired || reduceMotion;
+  const breathRate = tired ? BREATH.tired : BREATH.calm + BREATH.range * energy;
+  const phase = useBreathPhase(reduceMotion ? 0 : breathRate);
+  const bubbly = calm ? 0 : Math.max(0, energy - BOB.from) / (1 - BOB.from);
   const ownHeight = useSharedValue(0);
   const height = hopHeight ?? ownHeight;
-  const { state: rig, kick, munch } = useMascotRig({ pose, blinking, height, reduceMotion });
+  const {
+    state: rig,
+    kick,
+    munch,
+  } = useMascotRig({ pose, energy, blinking, height, reduceMotion });
   const { hop } = useHop(reduceMotion, kick, height);
   const tilt = useTilt(leaning);
 
@@ -94,7 +112,7 @@ export function useMascotMotion({
     return {
       transformOrigin: mascotTransformOrigin,
       transform: [
-        { translateY: -height.get() },
+        { translateY: -height.get() - bobLift(phase.get(), bubbly) },
         { rotate: `${tilt.get()}deg` },
         { scaleX },
         { scaleY: scaleY + (loudness?.get() ?? 0) * LOUDNESS_STRETCH },

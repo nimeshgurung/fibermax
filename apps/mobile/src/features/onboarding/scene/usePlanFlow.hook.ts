@@ -12,6 +12,7 @@ import { dealCards, keptLine } from './plan-script.utils';
 import { findWins } from './wins-script.utils';
 
 type Play = (script: (cue: Cue) => Promise<void>) => void;
+type Turner = Pick<Cue, 'patch' | 'moveSheet'>;
 
 export function usePlanFlow(play: Play) {
   const router = useRouter();
@@ -19,7 +20,7 @@ export function usePlanFlow(play: Play) {
   return {
     retryWins: () => {
       play(async (cue) => {
-        cue.patch({ step: null, thinking: true, line: maxLines.findingWins, pose: 'idle' });
+        cue.patch({ step: null, thinking: true, line: maxLines.findingWins });
         await findWins(cue, Date.now());
       });
     },
@@ -31,11 +32,18 @@ export function usePlanFlow(play: Play) {
       toggleTweak(id);
       patch({ line: keptLine(onboardingState().draft) });
     },
-    viewPlan: (patch: Cue['patch']) => {
-      patch({ step: 'plan' });
+    viewPlan: ({ patch, moveSheet }: Turner) => {
+      playHaptic(hapticForInteraction.selectionChange);
+      moveSheet('plan');
+      patch({ step: 'plan', line: '' });
     },
-    backToSwaps: (patch: Cue['patch']) => {
-      patch({ step: 'tweaks' });
+    backToSwaps: ({ patch, moveSheet }: Turner) => {
+      moveSheet('ask');
+      patch({ step: 'tweaks', line: keptLine(onboardingState().draft) });
+    },
+    join: ({ patch, moveSheet }: Turner, how: 'up' | 'in') => {
+      moveSheet('join');
+      patch({ step: 'join', pose: 'joy', line: how === 'up' ? maxLines.signUp : maxLines.signIn });
     },
     enter: () => {
       finishOnboarding();

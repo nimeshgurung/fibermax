@@ -21,6 +21,7 @@ export type RigState = {
   nextBlink: number;
   nextFlick: number;
   pose: number;
+  energy: number;
   chewFrom: number;
   chewTo: number;
   chewSeen: number;
@@ -29,6 +30,7 @@ export type RigState = {
 
 type RigInput = {
   pose: number;
+  energy: number;
   height: number;
   impulse: number;
   blinking: boolean;
@@ -65,6 +67,9 @@ const CHEW = { rate: 4.1, mouth: 0.32, puff: 0.8, puffDip: 0.35, gulp: 0.3 } as 
 const POSE = { idle: 0, tired: 3 } as const;
 const STEP = 1 / 120;
 
+const RESTING_ENERGY = 0.5;
+const LIVELY = { tired: 0.45, calm: 0.6, range: 0.8 } as const;
+
 export function restingRig(pose: number): RigState {
   return {
     clock: 0,
@@ -87,6 +92,7 @@ export function restingRig(pose: number): RigState {
     nextBlink: 1.1,
     nextFlick: 4.9,
     pose,
+    energy: RESTING_ENERGY,
     chewFrom: -1,
     chewTo: -1,
     chewSeen: 0,
@@ -117,14 +123,14 @@ function chewing(s: RigState): { bite: number; hold: number; gulp: number } {
   return { bite: 0.5 - 0.5 * Math.cos(2 * Math.PI * since * CHEW.rate), hold, gulp };
 }
 
-function liveliness(pose: number): number {
+function liveliness(s: RigState): number {
   'worklet';
-  return pose === POSE.tired ? 0.45 : 1;
+  return s.pose === POSE.tired ? LIVELY.tired : LIVELY.calm + LIVELY.range * s.energy;
 }
 
 function springs(s: RigState): RigState {
   'worklet';
-  const lively = liveliness(s.pose);
+  const lively = liveliness(s);
   const { bite, hold } = chewing(s);
   const wave = (period: number, phase: number) =>
     Math.sin((2 * Math.PI * s.clock) / period + phase);
@@ -171,7 +177,7 @@ function glance(s: RigState): RigState {
   if (s.pose !== POSE.idle) return { ...s, lookToX: 0, lookToY: 0 };
   if (s.clock < s.nextLook) return s;
   const [x, y] = LOOKS[Math.floor(Math.random() * LOOKS.length)] ?? [0, 0];
-  const lively = liveliness(s.pose);
+  const lively = liveliness(s);
   return {
     ...s,
     lookToX: x * lively,
@@ -237,7 +243,9 @@ function react(s: RigState, input: RigInput): RigState {
       chewTo: next.clock + input.chew.seconds,
     };
   }
-  if (input.pose !== next.pose) next = { ...next, pose: input.pose };
+  if (input.pose !== next.pose || input.energy !== next.energy) {
+    next = { ...next, pose: input.pose, energy: input.energy };
+  }
   return next;
 }
 

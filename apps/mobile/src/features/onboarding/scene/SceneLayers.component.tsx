@@ -1,6 +1,14 @@
-import { GutColony, colonyKinds } from '@fibermax/design-system';
-import { useMemo } from 'react';
-import { View } from 'react-native';
+import {
+  GutColony,
+  colonyKinds,
+  feedingBeats,
+  mascotSize,
+  useTheme,
+} from '@fibermax/design-system';
+import { useEffect, useMemo, useState } from 'react';
+import { View, useWindowDimensions } from 'react-native';
+import { Easing, useSharedValue, withTiming } from 'react-native-reanimated';
+import { PlusBadge } from '@/features/today';
 import { sceneLayout } from '../onboarding.motion';
 import { useOnboardingState } from '../onboarding.store';
 import { DealtCard } from './DealtCard.component';
@@ -40,10 +48,39 @@ export function ChipLayer() {
   );
 }
 
+function PlusFly({ grams }: { grams: number }) {
+  const { color } = useTheme();
+  const { width } = useWindowDimensions();
+  const { sheet } = useScene();
+  const progress = useSharedValue(0);
+  const [from] = useState(() => {
+    const top = sheet.get() - mascotSize.regular + sceneLayout.maxFeet;
+    return {
+      x: (width - mascotSize.regular) / 2 + mascotSize.regular * sceneLayout.plusX,
+      y: top + mascotSize.regular * sceneLayout.plusY,
+    };
+  });
+  useEffect(() => {
+    progress.set(withTiming(1, { duration: feedingBeats.plusFlight, easing: Easing.linear }));
+  }, [progress]);
+  const to = { x: 0, y: sceneLayout.headTop + sceneLayout.plusLand, width, height: 0 };
+  return <PlusBadge grams={grams} from={from} to={to} progress={progress} ink={color.text} />;
+}
+
+export function PlusLayer() {
+  const { look } = useScene();
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', inset: 0 }}>
+      {look.pluses.map((plus) => (
+        <PlusFly key={plus.key} grams={plus.grams} />
+      ))}
+    </View>
+  );
+}
+
 export function CardLayer({ onToggle }: { onToggle: (id: string) => void }) {
   const { look, cards } = useScene();
   const { draft } = useOnboardingState();
-  const showMini = look.step === 'pace';
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', inset: 0 }}>
       {look.cards.map((tweak, index) => (
@@ -52,7 +89,7 @@ export function CardLayer({ onToggle }: { onToggle: (id: string) => void }) {
           tweak={tweak}
           skipped={draft.skipped.includes(tweak.id)}
           toggleable={look.step === 'tweaks'}
-          showMini={showMini}
+          showMini={look.step === 'pace'}
           onToggle={() => {
             onToggle(tweak.id);
           }}

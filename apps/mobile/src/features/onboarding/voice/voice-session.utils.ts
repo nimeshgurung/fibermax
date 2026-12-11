@@ -47,6 +47,14 @@ export function writeAudio(session: VoiceSession, buffer: ArrayBuffer) {
   if (!session.ended) session.queued.push(buffer);
 }
 
+const PAUSE = { silentMs: 9000, startingMs: 4500, settledMs: 2600, settledWords: 3 } as const;
+
+export function pauseBeforeDone(transcript: string): number {
+  const words = transcript.trim().split(/\s+/).filter(Boolean).length;
+  if (words === 0) return PAUSE.silentMs;
+  return words < PAUSE.settledWords ? PAUSE.startingMs : PAUSE.settledMs;
+}
+
 export function hearWords(session: VoiceSession, data: unknown): boolean {
   const words = readDeepgramWords(data);
   if (!words) return false;

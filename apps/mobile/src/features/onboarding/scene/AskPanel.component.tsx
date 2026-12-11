@@ -1,9 +1,13 @@
 import { Text, cornerCurve, fontFamily, typeScale, useTheme } from '@fibermax/design-system';
 import { Keyboard, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import Animated, { FadeInLeft, FadeInRight } from 'react-native-reanimated';
+import { dayMeals, mealStep } from '../onboarding.constants';
 import { SceneButton } from './SceneButton.component';
 import { SceneLink } from './SceneLink.component';
 import { SceneMic } from './SceneMic.component';
 import { useScene } from './scene.context';
+import { useSceneMute } from './useSceneMute.hook';
 
 type AskPanelProps = {
   shown: boolean;
@@ -17,8 +21,21 @@ type AskPanelProps = {
   onSubmit: () => void;
 };
 
-const MINIMUM_LETTERS = 3;
+const MINIMUM_LETTERS = 2;
+const SLIDE_IN_MS = 260;
+const LABEL = { lift: -4, gap: 10 } as const;
 const FIELD = { height: 54, padX: 20, width: 346 } as const;
+
+function MealLabel({ meal }: { meal: number }) {
+  const mute = useSceneMute();
+  return (
+    <View style={{ marginTop: LABEL.lift, marginBottom: LABEL.gap }}>
+      <Text variant="sceneHint" ink={mute}>
+        {mealStep(meal)}
+      </Text>
+    </View>
+  );
+}
 
 function TypedField({
   typed,
@@ -27,6 +44,8 @@ function TypedField({
   onSubmit,
 }: Pick<AskPanelProps, 'typed' | 'busy' | 'onTyped' | 'onSubmit'>) {
   const { color } = useTheme();
+  const { look } = useScene();
+  const meal = dayMeals[look.meal];
   const style = typeScale.sceneLine;
   const ready = typed.trim().length >= MINIMUM_LETTERS && !busy;
   const submit = () => {
@@ -44,8 +63,8 @@ function TypedField({
         submitBehavior="submit"
         returnKeyType="done"
         onSubmitEditing={submit}
-        accessibilityLabel="What you eat on a normal day"
-        placeholder="Porridge for breakfast, a sandwich at lunch…"
+        accessibilityLabel={`What you have for ${meal?.name.toLowerCase() ?? 'the day'}`}
+        placeholder={meal?.hint}
         placeholderTextColor={color.textMuted}
         style={{
           width: FIELD.width,
@@ -59,16 +78,20 @@ function TypedField({
           fontSize: style.fontSize,
         }}
       />
-      <SceneButton label="Count my fibre" disabled={!ready} onPress={submit} />
+      <SceneButton label="Feed Max" disabled={!ready} onPress={submit} />
     </View>
   );
 }
 
 export function AskPanel(props: AskPanelProps) {
   const { look } = useScene();
+  const [turn, setTurn] = useState({ meal: look.meal, back: false });
+  if (turn.meal !== look.meal) setTurn({ meal: look.meal, back: look.meal < turn.meal });
+  const slideIn = (turn.back ? FadeInLeft : FadeInRight).duration(SLIDE_IN_MS);
   if (look.typing) {
     return (
-      <View style={{ alignItems: 'center' }}>
+      <Animated.View key={look.meal} entering={slideIn} style={{ alignItems: 'center' }}>
+        <MealLabel meal={look.meal} />
         <TypedField
           typed={props.typed}
           busy={props.busy}
@@ -76,11 +99,11 @@ export function AskPanel(props: AskPanelProps) {
           onSubmit={props.onSubmit}
         />
         <SceneLink label="Speak instead" hidden={props.busy} onPress={props.onSpeakInstead} />
-      </View>
+      </Animated.View>
     );
   }
   return (
-    <View style={{ alignItems: 'center' }}>
+    <Animated.View key={look.meal} entering={slideIn} style={{ alignItems: 'center' }}>
       <SceneMic
         shown={props.shown}
         listening={props.listening}
@@ -97,6 +120,6 @@ export function AskPanel(props: AskPanelProps) {
         hidden={props.listening || props.busy}
         onPress={props.onType}
       />
-    </View>
+    </Animated.View>
   );
 }

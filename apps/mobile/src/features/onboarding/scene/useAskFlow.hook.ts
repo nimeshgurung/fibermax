@@ -1,15 +1,14 @@
-import { hapticForInteraction, playHaptic } from '@fibermax/design-system';
 import { useEffect, useRef, useState } from 'react';
 import { useAnimatedReaction, withSequence, withTiming } from 'react-native-reanimated';
 import { maxLines } from '../onboarding.constants';
-import { askBeats, maxMoves } from '../onboarding.motion';
-import { fillExampleDay, onboardingState, submitDay } from '../onboarding.store';
+import { askBeats } from '../onboarding.motion';
 import { useLiveVoice } from '../voice/useLiveVoice.hook';
 import { kick } from './cue.utils';
 import type { Cue } from './cue.utils';
-import { playTally, showAsk, spokenWords } from './tally-script.utils';
+import { backToMeal, listen, playAnswer, playExampleDay } from './meal-script.utils';
+import type { AnswerHow } from './meal-script.utils';
+import { askMeal, spokenWords } from './tally-script.utils';
 import { useSceneScript } from './useSceneScript.hook';
-import { playWins } from './wins-script.utils';
 
 const MINIMUM_LETTERS = 3;
 const KEY_PULSE = { peak: 0.55, rise: 60, fall: 260, wordKick: 0.35 } as const;
@@ -32,7 +31,7 @@ function useVoiceEcho(scene: SceneNow, voice: Voice) {
     const next = spokenWords(voice.words);
     if (next.length > heardRef.current) kick({ maxRef }, KEY_PULSE.wordKick);
     heardRef.current = next.length;
-    patch({ words: next });
+    patch(next.length ? { words: next, line: '' } : { words: next });
   }, [live, maxRef, patch, voice.words]);
 
   useAnimatedReaction(
@@ -58,84 +57,68 @@ function useTypingPulse(scene: SceneNow) {
     const next = spokenWords(said);
     if (next.length > wordsRef.current) kick(scene, KEY_PULSE.wordKick);
     wordsRef.current = next.length;
-    scene.patch({ words: next });
+    scene.patch(next.length ? { words: next, line: '' } : { words: next });
   };
-  return { typed, onTyped };
+  const clear = () => {
+    setTyped('');
+    wordsRef.current = 0;
+  };
+  return { typed, onTyped, clear };
 }
 
-function useSend(play: Play) {
-  const lastSaidRef = useRef('');
-  const send = (said: string) => {
-    lastSaidRef.current = said;
+type Resume = (cue: Cue, how: AnswerHow) => Promise<void>;
+
+function useSend(play: Play, resume: Resume) {
+  const lastRef = useRef<{ said: string; how: AnswerHow }>({ said: '', how: 'speak' });
+  const askedRef = useRef({ missed: -1 });
+  const send = (said: string, how: AnswerHow) => {
+    lastRef.current = { said, how };
     play(async (cue: Cue) => {
-      cue.patch({
-        listening: false,
-        hint: '',
-        thinking: true,
-        line: maxLines.thinking,
-        pose: 'tired',
-        words: spokenWords(said),
-      });
-      const counted = await submitDay(said);
-      if (!cue.alive()) return;
-      if (!counted) {
-        cue.patch({
-          thinking: false,
-          step: 'trouble',
-          trouble: 'tally',
-          line: maxLines.tallyTrouble,
-          pose: 'tired',
-          words: [],
-        });
-        playHaptic(hapticForInteraction.failure);
-        return;
-      }
-      await playTally(cue, onboardingState().draft, cue.look.colony);
-      if (cue.alive()) await playWins(cue);
+      if (await playAnswer(cue, said, askedRef.current)) await resume(cue, how);
     });
   };
   return {
     send,
     retry: () => {
-      send(lastSaidRef.current);
+      send(lastRef.current.said, lastRef.current.how);
     },
     example: () => {
-      fillExampleDay();
-      play(async (cue) => {
-        await playTally(cue, onboardingState().draft, cue.look.colony);
-        if (cue.alive()) await playWins(cue);
+      play(playExampleDay);
+    },
+    back: () => {
+      play((cue) => {
+        const typing = cue.look.typing;
+        backToMeal(cue, askedRef.current);
+        if (typing) listen(cue, 'type');
+        return Promise.resolve();
       });
     },
   };
 }
 
-function listen(cue: Cue, how: 'speak' | 'type') {
-  cue.patch({
-    line: '',
-    pose: 'tired',
-    listening: true,
-    typing: how === 'type',
-    hint: how === 'type' ? 'Typing…' : 'Listening…',
-    words: [],
-  });
-  kick(cue, maxMoves.listenKick);
+function reask(cue: Cue, line?: string) {
+  askMeal(cue, cue.look.meal, cue.look.tallyGrams, line);
 }
 
 export function useAskFlow() {
   const { play, scene } = useSceneScript();
   const typing = useTypingPulse(scene);
-  const { send, retry, example } = useSend(play);
+  const startRef = useRef<() => void>(() => undefined);
+  const { send, retry, example, back } = useSend(play, async (cue, how) => {
+    if (how === 'type') typing.clear();
+    listen(cue, how);
+    if (how === 'speak' && (await cue.nap(askBeats.listenSettle))) startRef.current();
+  });
   const voice = useLiveVoice({
     onFinished: (transcript) => {
       if (transcript.trim().length < MINIMUM_LETTERS) {
         play((cue) => {
-          showAsk(cue);
-          cue.patch({ line: maxLines.missed });
+          reask(cue, maxLines.missed);
           return Promise.resolve();
         });
         return;
       }
-      send(transcript);
+      send(transcript, 'speak');
     },
     onUnavailable: () => {
       play((cue) => {
@@ -144,6 +127,11 @@ export function useAskFlow() {
         return Promise.resolve();
       });
     },
+  });
+  useEffect(() => {
+    startRef.current = () => {
+      void voice.start();
+    };
   });
 
   useVoiceEcho(scene, voice);
@@ -159,28 +147,33 @@ export function useAskFlow() {
         return;
       }
       play(async (cue) => {
-        showAsk(cue);
+        reask(cue);
         listen(cue, 'speak');
         if (await cue.nap(askBeats.listenSettle)) void voice.start();
       });
     },
     type: () => {
+      typing.clear();
       play((cue) => {
-        showAsk(cue);
+        reask(cue);
         listen(cue, 'type');
         return Promise.resolve();
       });
     },
     speakInstead: () => {
       play((cue) => {
-        showAsk(cue);
+        reask(cue);
         return Promise.resolve();
       });
     },
     submit: () => {
-      send(typing.typed);
+      send(typing.typed, 'type');
     },
     retry,
     example,
+    back: () => {
+      typing.clear();
+      back();
+    },
   };
 }

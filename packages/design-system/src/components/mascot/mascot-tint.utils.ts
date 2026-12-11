@@ -1,4 +1,4 @@
-import { lerp, moodFromProgress } from '../../tokens';
+import { lerp } from '../../tokens';
 import type { Palette } from '../../tokens';
 
 type Matrix3 = readonly number[];
@@ -65,7 +65,7 @@ export function mascotTint(palette: Palette) {
 }
 
 export function furSaturation(progress: number): number {
-  return Math.min(1, lerp(DULLEST_FUR, BRIGHTEST_FUR, moodFromProgress(progress)));
+  return Math.min(1, lerp(DULLEST_FUR, BRIGHTEST_FUR, Math.min(1, Math.max(0, progress))));
 }
 
 const PORTRAIT_SATURATION = 1.04;

@@ -84,10 +84,28 @@ const NBSP = '\u00a0';
 
 export const tallyHead = {
   above: 'Fibre you eat in a day',
+  soFar: 'Fibre so far',
   below: `Max needs ${dailyGoalGrams}${NBSP}g`,
   spoken: (grams: number) =>
     `You eat about ${grams} grams of fibre a day. Max needs ${dailyGoalGrams} grams.`,
 } as const;
+
+const SAD_BELOW_SHARE = 0.2;
+
+export function fedPose(grams: number, goal: number): 'tired' | 'idle' | 'joy' {
+  if (grams >= goal) return 'joy';
+  return grams / Math.max(1, goal) < SAD_BELOW_SHARE ? 'tired' : 'idle';
+}
+
+export function restPose(grams: number, goal: number): 'tired' | 'idle' {
+  return fedPose(grams, goal) === 'tired' ? 'tired' : 'idle';
+}
+
+const NONE_WORDS = /\b(no|nope|nah|none|nothing|skip|never|don['’]?t|that['’]?s (all|it))\b/i;
+
+export function soundsLikeNone(said: string): boolean {
+  return NONE_WORDS.test(said);
+}
 
 export function verdictLine(grams: number, goal: number): string {
   const ate = `That’s about ${Math.round(grams)}${NBSP}g of fibre a day.`;

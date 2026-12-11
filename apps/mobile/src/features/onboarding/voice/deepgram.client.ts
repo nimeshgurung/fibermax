@@ -4,7 +4,7 @@ const DEEPGRAM_LISTEN_URL =
   'wss://api.deepgram.com/v1/listen?' +
   'model=nova-3&language=en&smart_format=true' +
   '&encoding=linear16&sample_rate=16000&channels=1' +
-  '&interim_results=true&utterance_end_ms=1500';
+  '&interim_results=true';
 
 const OPEN_TIMEOUT_MS = 10_000;
 
@@ -79,14 +79,6 @@ export function readDeepgramWords(data: unknown): DeepgramWords | null {
     };
   } catch {
     return null;
-  }
-}
-
-export function isUtteranceEnd(data: unknown): boolean {
-  try {
-    return (JSON.parse(String(data)) as DeepgramMessage).type === 'UtteranceEnd';
-  } catch {
-    return false;
   }
 }
 

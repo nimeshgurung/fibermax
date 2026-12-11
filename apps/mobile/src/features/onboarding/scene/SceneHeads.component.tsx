@@ -1,7 +1,14 @@
-import { Text } from '@fibermax/design-system';
+import { Text, spring, usePrefersReducedMotion } from '@fibermax/design-system';
+import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { sceneLayout } from '../onboarding.motion';
 import { tallyHead } from '../onboarding.utils';
 import { useScene } from './scene.context';
@@ -67,20 +74,39 @@ function Unit() {
   );
 }
 
+const BUMP = { scale: 0.16, upMs: 110 } as const;
+
+function useBump(value: number) {
+  const reduceMotion = usePrefersReducedMotion();
+  const pop = useSharedValue(0);
+  const lastRef = useRef(value);
+  useEffect(() => {
+    if (value === lastRef.current) return;
+    const grew = value > lastRef.current;
+    lastRef.current = value;
+    if (!grew || reduceMotion) return;
+    pop.set(withSequence(withTiming(1, { duration: BUMP.upMs }), withSpring(0, spring.bouncy)));
+  }, [pop, reduceMotion, value]);
+  return useAnimatedStyle(() => ({ transform: [{ scale: 1 + BUMP.scale * pop.get() }] }));
+}
+
 export function SceneHeads() {
   const { look } = useScene();
-  const on = look.head === 'tally';
+  const on = look.head === 'tally' && look.words.length === 0 && !look.typing;
   const eaten = Math.round(look.tallyGrams);
   const tally = useTweenNumber(eaten, 420);
+  const bump = useBump(eaten);
   return (
-    <Head on={on} above={tallyHead.above} below={tallyHead.below}>
+    <Head on={on} above={look.dayKnown ? tallyHead.above : tallyHead.soFar} below={tallyHead.below}>
       <View
         accessible={on}
         accessibilityLabel={on ? tallyHead.spoken(eaten) : undefined}
         style={{ flexDirection: 'row', alignItems: 'baseline' }}
       >
-        <Figure value={tally} />
-        <Unit />
+        <Animated.View style={[{ flexDirection: 'row', alignItems: 'baseline' }, bump]}>
+          <Figure value={tally} />
+          <Unit />
+        </Animated.View>
       </View>
     </Head>
   );

@@ -1,14 +1,24 @@
 import type { Tweak } from '@fibermax/api-contract';
-import { Text, fixedColors, mix, useTheme } from '@fibermax/design-system';
+import { Checkbox, Text, fixedColors, mix, useTheme } from '@fibermax/design-system';
 import { View } from 'react-native';
 import { TweakTile } from './TweakTile.component';
 
 const WHY_INK = 0.66;
+const GRAMS_WIDTH = 76;
+const SKIPPED_FADE = 0.45;
+const CHECK_NUDGE = -9;
 
-type FaceProps = { tweak: Tweak; ink: string; skipped: boolean };
+type FaceProps = {
+  tweak: Tweak;
+  ink: string;
+  skipped: boolean;
+  toggleable: boolean;
+  onToggle: () => void;
+};
 
-export function FullFace({ tweak, ink, skipped }: FaceProps) {
+export function FullFace({ tweak, ink, skipped, toggleable, onToggle }: FaceProps) {
   const { color } = useTheme();
+  const fade = skipped ? SKIPPED_FADE : 1;
   return (
     <View
       style={{
@@ -22,8 +32,10 @@ export function FullFace({ tweak, ink, skipped }: FaceProps) {
         paddingRight: 18,
       }}
     >
-      <TweakTile tweak={tweak} size="full" />
-      <View style={{ flex: 1, paddingTop: 2, gap: 4 }}>
+      <View style={{ opacity: fade }}>
+        <TweakTile tweak={tweak} size="full" />
+      </View>
+      <View style={{ flex: 1, paddingTop: 2, gap: 4, opacity: fade }}>
         <Text variant="cardTitle" color="text">
           {tweak.title}
         </Text>
@@ -31,16 +43,26 @@ export function FullFace({ tweak, ink, skipped }: FaceProps) {
           {tweak.why}
         </Text>
       </View>
-      <View style={{ paddingTop: 2 }}>
+      <View style={{ width: GRAMS_WIDTH, paddingTop: 2, alignItems: 'flex-end' }}>
         <Text variant="cardGrams" ink={skipped ? color.textMuted : ink}>
-          {skipped ? 'Skipped' : `+${tweak.grams} g`}
+          {`+${tweak.grams} g`}
         </Text>
+        <View style={{ marginRight: CHECK_NUDGE }}>
+          <Checkbox
+            value={!skipped}
+            onValueChange={onToggle}
+            accessibilityLabel={tweak.title}
+            accessibilityHint="Adds this swap to your plan, or leaves it out"
+            tint={ink}
+            disabled={!toggleable}
+          />
+        </View>
       </View>
     </View>
   );
 }
 
-export function MiniFace({ tweak, ink }: Omit<FaceProps, 'skipped'>) {
+export function MiniFace({ tweak, ink }: Pick<FaceProps, 'tweak' | 'ink'>) {
   return (
     <View
       style={{

@@ -73,6 +73,7 @@ export function Mascot({
   const { style, shadowStyle, kick, hop, chew, munch, rig } = useMascotMotion({
     tired: pose === 'tired',
     pose: mascotPoses.indexOf(pose),
+    energy: Math.min(1, Math.max(0, theme.progress)),
     blinking,
     tilt,
     loudness,

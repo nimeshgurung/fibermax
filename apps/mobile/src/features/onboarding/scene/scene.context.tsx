@@ -24,6 +24,9 @@ export const SceneProvider = SceneContext.Provider;
 const firstLook: SceneLook = {
   line: '',
   pose: 'idle',
+  dayKnown: false,
+  meal: 0,
+  guide: false,
   listening: false,
   thinking: false,
   step: null,
@@ -38,6 +41,7 @@ const firstLook: SceneLook = {
   progress: wellFedProgress,
   chips: [],
   tallyGrams: 0,
+  pluses: [],
   cards: [],
 };
 

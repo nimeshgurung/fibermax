@@ -14,7 +14,10 @@ type OnboardingDraft = {
   tweaks: readonly Tweak[] | null;
   skipped: readonly string[];
   pace: Pace;
+  answers: readonly MealAnswer[];
 };
+
+type MealAnswer = { said: string; foods: readonly TallyFood[] };
 
 type RequestStatus = 'idle' | 'loading' | 'failed';
 
@@ -24,10 +27,25 @@ type OnboardingState = {
   tweaks: RequestStatus;
 };
 
+const MOST_FOODS = 24;
+const MOST_TWEAK_FOODS = 8;
+const SHORTEST_ANSWER = 3;
+
+function dayOf(answers: readonly MealAnswer[]) {
+  const foods = answers.flatMap((answer) => answer.foods).slice(0, MOST_FOODS);
+  return {
+    answers,
+    foods,
+    said: answers
+      .filter((answer) => answer.foods.length > 0)
+      .map((answer) => answer.said)
+      .join(' '),
+    baseGrams: Math.round(sumGrams(foods)),
+  };
+}
+
 const exampleDraft: OnboardingDraft = {
-  said: exampleSaid,
-  foods: exampleFoods,
-  baseGrams: sumGrams(exampleFoods),
+  ...dayOf([{ said: exampleSaid, foods: exampleFoods }]),
   reply: exampleReply,
   tweaks: exampleTweaks,
   skipped: [],
@@ -74,32 +92,56 @@ export function resetOnboarding() {
   setState(initialState);
 }
 
-export async function submitDay(said: string): Promise<boolean> {
+const nothingHeard = { foods: [] as readonly TallyFood[], reply: '' };
+
+export async function submitMeal(said: string, meal: number): Promise<MealAnswer | null> {
   const attempt = ++tallyAttempt;
   const spoken = said.trim();
+  const earlier = state.draft.answers.slice(0, meal);
   setState({ tally: 'loading' });
   try {
-    const tally = await requestTally(spoken);
-    if (attempt !== tallyAttempt) return false;
+    const tally = spoken.length < SHORTEST_ANSWER ? nothingHeard : await requestTally(spoken);
+    if (attempt !== tallyAttempt) return null;
     tweaksAttempt += 1;
+    const answer = { said: spoken, foods: tally.foods };
     setState({
       tally: 'idle',
       tweaks: 'idle',
       draft: {
         ...state.draft,
-        said: spoken,
-        foods: tally.foods,
-        baseGrams: tally.totalGrams,
+        ...dayOf([...earlier, answer]),
         reply: tally.reply,
         tweaks: null,
         skipped: [],
       },
     });
-    return true;
+    return answer;
   } catch {
     if (attempt === tallyAttempt) setState({ tally: 'failed' });
-    return false;
+    return null;
   }
+}
+
+export function rewindDay(meal: number) {
+  tallyAttempt += 1;
+  tweaksAttempt += 1;
+  setState({
+    tally: 'idle',
+    tweaks: 'idle',
+    draft: {
+      ...state.draft,
+      ...dayOf(state.draft.answers.slice(0, meal)),
+      tweaks: null,
+      skipped: [],
+    },
+  });
+}
+
+function tweakFoods(foods: readonly TallyFood[]): readonly TallyFood[] {
+  if (foods.length <= MOST_TWEAK_FOODS) return foods;
+  const plants = foods.filter((food) => food.group !== 'not-plant');
+  const rest = foods.filter((food) => food.group === 'not-plant');
+  return [...plants, ...rest].slice(0, MOST_TWEAK_FOODS);
 }
 
 export function fillExampleDay() {
@@ -113,7 +155,11 @@ export async function loadTweaks(): Promise<void> {
   const attempt = ++tweaksAttempt;
   setState({ tweaks: 'loading' });
   try {
-    const tweaks = (await requestTweaks(state.draft.foods)).slice(0, DEALT_TWEAKS);
+    const dealt = (await requestTweaks(tweakFoods(state.draft.foods))).slice(0, DEALT_TWEAKS);
+    const tweaks = dealt.map((tweak) => ({
+      ...tweak,
+      grams: Math.max(1, Math.round(tweak.grams)),
+    }));
     if (attempt !== tweaksAttempt) return;
     setState({ tweaks: 'idle', draft: { ...state.draft, tweaks, skipped: [] } });
   } catch {

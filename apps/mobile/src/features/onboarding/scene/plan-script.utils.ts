@@ -15,7 +15,7 @@ type PlanDraft = {
 
 export function openWins(cue: Cue) {
   cue.go('tweaks');
-  cue.patch({ step: null, line: maxLines.findingWins, pose: 'idle', thinking: true, head: 'none' });
+  cue.patch({ step: null, line: maxLines.findingWins, thinking: true, head: 'none' });
   kick(cue, maxMoves.stepKick);
 }
 
@@ -30,7 +30,7 @@ export function keptLine(draft: PlanDraft): string {
 
 export async function dealCards(cue: Cue, draft: PlanDraft) {
   const tweaks = draft.tweaks ?? [];
-  cue.patch({ thinking: false, line: '', pose: 'idle', cards: tweaks });
+  cue.patch({ thinking: false, line: '', cards: tweaks });
   if (!(await cue.frame())) return;
   const seed = { ...maxPoint(cue, sceneLayout.forkShare), k: 1, rot: 0 };
   let top = sceneLayout.cardsTop;
@@ -42,5 +42,5 @@ export async function dealCards(cue: Cue, draft: PlanDraft) {
     kick(cue, maxMoves.cardKick);
     if (!(await cue.nap(tweaksBeats.betweenCards))) return;
   }
-  cue.patch({ pose: 'idle', step: 'tweaks', line: keptLine(draft) });
+  cue.patch({ step: 'tweaks', line: keptLine(draft) });
 }

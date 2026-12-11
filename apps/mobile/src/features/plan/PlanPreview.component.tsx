@@ -8,13 +8,12 @@ import { startingPlan } from './plan.store';
 import { UsualDayBoard } from './progress/UsualDayBoard.component';
 import { useSurfaceRoot } from './useSurfaceRoot.hook';
 
-type PlanPreviewProps = { start: Pick<Profile, 'baseGrams' | 'tweaks'>; bottomRoom: number };
+type PlanPreviewProps = { start: Pick<Profile, 'baseGrams' | 'tweaks'> };
 
-const PANE_PADDING = { paddingTop: 6, paddingHorizontal: 16 } as const;
-const PANE_BOTTOM = 18;
+const PANE_PADDING = { paddingHorizontal: 16, paddingBottom: 14 } as const;
 const stay = () => undefined;
 
-export function PlanPreview({ start, bottomRoom }: PlanPreviewProps) {
+export function PlanPreview({ start }: PlanPreviewProps) {
   const { scrollRef, surface, onPressCapture } = useSurfaceRoot();
   const profile = useProfile();
   const plan = useMemo(() => startingPlan({ ...profile, ...start }), [profile, start]);
@@ -25,11 +24,12 @@ export function PlanPreview({ start, bottomRoom }: PlanPreviewProps) {
           <Animated.ScrollView
             ref={scrollRef}
             onStartShouldSetResponderCapture={onPressCapture}
-            contentContainerStyle={[PANE_PADDING, { paddingBottom: PANE_BOTTOM + bottomRoom }]}
+            contentContainerStyle={PANE_PADDING}
             showsVerticalScrollIndicator={false}
             contentInsetAdjustmentBehavior="never"
+            bounces={false}
           >
-            <UsualDayBoard plan={plan} freshHabit={null} onNext={stay} />
+            <UsualDayBoard plan={plan} freshHabit={null} onNext={stay} footnote={false} />
           </Animated.ScrollView>
         </PlanSurfaceContext>
       </ThemeScope>

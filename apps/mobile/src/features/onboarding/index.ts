@@ -7,6 +7,7 @@ export {
   loadTweaks,
   onboardingState,
   resetOnboarding,
-  submitDay,
+  rewindDay,
+  submitMeal,
   toggleTweak,
 } from './onboarding.store';

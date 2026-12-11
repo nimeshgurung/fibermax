@@ -9,13 +9,14 @@ type PlusBadgeProps = {
   from: { x: number; y: number };
   to: Rect;
   progress: SharedValue<number>;
+  ink?: string;
 };
 
 const RISE = 26;
 const NUMBER_INSET = 14;
 const NUMBER_DROP = 6;
 
-export function PlusBadge({ grams, from, to, progress }: PlusBadgeProps) {
+export function PlusBadge({ grams, from, to, progress, ink }: PlusBadgeProps) {
   const { color } = useTheme();
   const style = useAnimatedStyle(() => {
     const t = progress.get();
@@ -32,7 +33,7 @@ export function PlusBadge({ grams, from, to, progress }: PlusBadgeProps) {
   });
   return (
     <Animated.View style={[{ position: 'absolute', left: 0, top: 0 }, style]}>
-      <Text variant="title2" emphasized ink={color.deep} accessibilityElementsHidden>
+      <Text variant="title2" emphasized ink={ink ?? color.deep} accessibilityElementsHidden>
         {grams ? `+${grams} g` : '+0'}
       </Text>
     </Animated.View>

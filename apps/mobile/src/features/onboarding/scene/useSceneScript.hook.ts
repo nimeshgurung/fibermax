@@ -2,12 +2,13 @@ import { usePathname, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { useLaunched } from '@/shared/launch';
+import { exampleFoods, exampleSaid } from '../onboarding.constants';
 import { fillExampleDay, onboardingState, resetOnboarding } from '../onboarding.store';
 import { makeCue } from './cue.utils';
 import type { Cue, OnboardingStop } from './cue.utils';
 import { dealCards, openWins } from './plan-script.utils';
 import { useScene } from './scene.context';
-import { playIntro, playTally } from './tally-script.utils';
+import { playIntro, playRound, playVerdict } from './tally-script.utils';
 import { useScript } from './useScript.hook';
 
 const STOPS: readonly OnboardingStop[] = ['ask', 'tally', 'tweaks', 'pace'];
@@ -58,7 +59,9 @@ export function useOpening(play: (script: (cue: Cue) => Promise<void>) => void) 
     fillExampleDay();
     play(async (cue) => {
       const quick = { ...cue, nap: () => Promise.resolve(cue.alive()) };
-      await playTally(quick, onboardingState().draft, cue.look.colony);
+      const example = { said: exampleSaid, foods: exampleFoods };
+      await playRound(quick, example, { meals: [], grams: 0 });
+      await playVerdict(quick, exampleFoods);
       if (stop === 'tally' || !cue.alive()) return;
       openWins(quick);
       await dealCards(quick, onboardingState().draft);

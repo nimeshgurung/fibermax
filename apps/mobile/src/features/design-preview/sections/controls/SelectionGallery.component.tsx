@@ -1,4 +1,4 @@
-import { SegmentedControl, Stepper, Switch, Text, space } from '@fibermax/design-system';
+import { Checkbox, SegmentedControl, Stepper, Switch, Text, space } from '@fibermax/design-system';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -91,6 +91,39 @@ export function SwitchGallery() {
         <Switch
           value={false}
           onValueChange={setSounds}
+          accessibilityLabel="Disabled, off"
+          disabled
+        />
+      </LabelledControl>
+    </Specimen>
+  );
+}
+
+export function CheckboxGallery() {
+  const [seeds, setSeeds] = useState(true);
+  const [beans, setBeans] = useState(false);
+  return (
+    <Specimen
+      title="Checkbox"
+      note="A 26 pt box in a 44 pt target. The tick pops in with the overshoot curve and a selection tick."
+    >
+      <LabelledControl label="Seeds on your porridge">
+        <Checkbox
+          value={seeds}
+          onValueChange={setSeeds}
+          accessibilityLabel="Seeds on your porridge"
+        />
+      </LabelledControl>
+      <LabelledControl label="Beans in your pasta">
+        <Checkbox value={beans} onValueChange={setBeans} accessibilityLabel="Beans in your pasta" />
+      </LabelledControl>
+      <LabelledControl label="Disabled, on">
+        <Checkbox value onValueChange={setBeans} accessibilityLabel="Disabled, on" disabled />
+      </LabelledControl>
+      <LabelledControl label="Disabled, off">
+        <Checkbox
+          value={false}
+          onValueChange={setBeans}
           accessibilityLabel="Disabled, off"
           disabled
         />
