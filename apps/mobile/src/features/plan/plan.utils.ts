@@ -299,3 +299,16 @@ export function scrollToReveal(top: number, height: number): number {
   if (top + height > VIEW_BOTTOM - VIEW_MARGIN) return top + height - VIEW_BOTTOM + VIEW_MARGIN;
   return 0;
 }
+
+export type PaneStep = 'stay' | 'jump' | 'return' | 'leave';
+
+export function paneStep<Pane>(
+  chosen: Pane,
+  settled: Pane,
+  next: Pane,
+  reduceMotion: boolean,
+): PaneStep {
+  if (next === chosen) return 'stay';
+  if (reduceMotion) return 'jump';
+  return next === settled ? 'return' : 'leave';
+}

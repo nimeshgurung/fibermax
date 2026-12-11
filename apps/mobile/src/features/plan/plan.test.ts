@@ -9,6 +9,7 @@ import {
   habitLine,
   layoutBoard,
   missingColours,
+  paneStep,
   plantTileShare,
   popoverSpot,
   popsAbove,
@@ -196,6 +197,48 @@ describe('the plan under any profile', () => {
         },
       ),
       runs,
+    );
+  });
+});
+
+describe('the plan panes', () => {
+  type Pane = 'progress' | 'week';
+  const anyEvent = fc.oneof(
+    fc.constantFrom<Pane>('progress', 'week').map((pane) => ({ tap: pane })),
+    fc.constant({ tap: null }),
+  );
+
+  it('always comes to rest on the chosen pane, visible, however fast the taps come', () => {
+    fc.assert(
+      fc.property(fc.array(anyEvent, { maxLength: 20 }), (events) => {
+        let settled: Pane = 'progress';
+        let chosen: Pane = 'progress';
+        let leavingTo: Pane | null = null;
+        let visible = true;
+        const finish = () => {
+          if (!leavingTo) return;
+          visible = leavingTo !== settled;
+          settled = leavingTo;
+          leavingTo = null;
+        };
+        for (const { tap } of [...events, { tap: null }]) {
+          if (!tap) {
+            finish();
+            continue;
+          }
+          const step = paneStep(chosen, settled, tap, false);
+          if (step === 'stay') continue;
+          chosen = tap;
+          leavingTo = step === 'leave' ? tap : null;
+          visible = step === 'return';
+        }
+        expect(visible).toBe(true);
+        expect(settled).toBe(chosen);
+        expect(['stay', 'jump']).toContain(
+          paneStep(chosen, settled, events[0]?.tap ?? chosen, true),
+        );
+      }),
+      { seed: 20261211, numRuns: 400 },
     );
   });
 });
