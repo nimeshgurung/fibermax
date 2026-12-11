@@ -2,7 +2,16 @@ export { Crew } from './Crew.component';
 export { crewArt } from './crew-art.utils';
 export { crewIds, everyone, seats, type CrewRoles } from './crew.data';
 export { Dropped } from './Dropped.component';
-export { FilmFrame, type SceneCut } from './FilmFrame.component';
+export { FilmFrame } from './FilmFrame.component';
+export {
+  ClipPlate,
+  CutScene,
+  platesOf,
+  SCENE_TAIL,
+  sceneClip,
+  type SceneCut,
+  type ScenePlate,
+} from './SceneCuts.component';
 export { captionsTold, chipsShown, crewColours, narrating } from './film-probe.utils';
 export {
   INSIDE,

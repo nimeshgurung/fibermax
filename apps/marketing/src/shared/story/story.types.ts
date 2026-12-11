@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import type { ScenePlate } from '../two-tables';
 
 export type StoryDefinition = {
   id: string;
@@ -6,6 +7,7 @@ export type StoryDefinition = {
   durationInFrames: number;
   Video: ComponentType;
   slides: readonly ComponentType[];
+  plates?: readonly ScenePlate[];
 };
 
 export type CarouselDefinition = {

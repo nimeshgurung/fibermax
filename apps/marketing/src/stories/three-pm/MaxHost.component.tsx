@@ -1,5 +1,5 @@
 import { SetMax, span, type MaxMove } from '../../shared/film';
-import { NEVER } from '../../shared/storybook';
+import { NEVER, Overlay } from '../../shared/storybook';
 
 type MaxStep = readonly [from: number, move: MaxMove];
 
@@ -13,7 +13,7 @@ const FADE = 5;
 
 export function MaxHost({ steps, frame, at }: MaxHostProps) {
   return (
-    <>
+    <Overlay>
       {steps.map(([from, move], order) => {
         const until = steps.at(order + 1)?.[0] ?? NEVER;
         if (frame < from || frame >= until + FADE) return null;
@@ -22,10 +22,10 @@ export function MaxHost({ steps, frame, at }: MaxHostProps) {
             key={`${move}@${from}`}
             style={{ opacity: order === 0 ? 1 : span(frame, from, from + FADE) }}
           >
-            <SetMax move={move} frame={frame - from} at={at} palette="calmBlue" />
+            <SetMax move={move} frame={frame - from} at={at} />
           </div>
         );
       })}
-    </>
+    </Overlay>
   );
 }

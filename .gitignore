@@ -19,3 +19,4 @@ out/
 .dev.vars
 .wrangler/
 .argent/
+apps/marketing/public/films/*/clips/

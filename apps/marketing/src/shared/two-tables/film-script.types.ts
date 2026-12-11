@@ -1,4 +1,4 @@
-import type { StickerTone } from '@fibermax/design-system/tokens';
+import type { PaletteName, StickerTone } from '@fibermax/design-system/tokens';
 import type { ClockStep, MoodStep, NarratorSide } from '../film';
 
 type Window = readonly [from: number, to: number];
@@ -24,6 +24,7 @@ export type NarrationCue = {
 export type ClockCue = { id: string; window: Window; steps: readonly ClockStep[] };
 
 export type FilmScript = {
+  palette: PaletteName;
   end: number;
   total: number;
   captions: readonly CaptionCue[];

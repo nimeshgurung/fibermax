@@ -1,6 +1,7 @@
 export { Crowd } from './Crowd.component';
 export { Dive } from './Dive.component';
 export { Grain } from './Grain.component';
+export { MaxPaletteContext, useMaxPalette } from './max-palette.context';
 export { FoodRain } from './FoodRain.component';
 export { NarratorMax, type MoodStep } from './NarratorMax.component';
 export { Person } from './Person.component';

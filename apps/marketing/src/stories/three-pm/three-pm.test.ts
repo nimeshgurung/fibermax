@@ -1,4 +1,4 @@
-import { createElement } from 'react';
+import { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type * as Remotion from 'remotion';
 import { describe, expect, it, vi } from 'vitest';
@@ -10,6 +10,8 @@ vi.mock('remotion', async (load) => ({
   ...(await load<typeof Remotion>()),
   useCurrentFrame: () => clock.frame,
   Img: (props: { src: string }) => createElement('img', { src: props.src }),
+  OffthreadVideo: (props: { src: string }) => createElement('video', { src: props.src }),
+  Sequence: (props: { children: ReactNode }) => props.children,
 }));
 
 const lines = [

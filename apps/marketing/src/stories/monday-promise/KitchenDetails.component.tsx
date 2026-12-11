@@ -1,7 +1,7 @@
 import { fixedColors, stickerColors, withAlpha } from '@fibermax/design-system/tokens';
 import { interpolate } from 'remotion';
 import { easeIn, span, stickerFont } from '../../shared/film';
-import { sway } from '../../shared/storybook';
+import { Overlay, sway } from '../../shared/storybook';
 
 const SPOON = { x: 354, y: 1368 };
 const TOAST_DEPTH = 44;
@@ -49,7 +49,7 @@ const tunes = [
 
 export function HumNotes({ frame, from }: { frame: number; from: number }) {
   return (
-    <>
+    <Overlay>
       {tunes.map((tune) => {
         const t = (frame - from - tune.offset) / LIFE;
         if (t < 0 || t > 1) return null;
@@ -73,6 +73,6 @@ export function HumNotes({ frame, from }: { frame: number; from: number }) {
           </div>
         );
       })}
-    </>
+    </Overlay>
   );
 }

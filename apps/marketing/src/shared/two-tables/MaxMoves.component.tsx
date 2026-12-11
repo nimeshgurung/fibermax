@@ -22,7 +22,7 @@ export function MaxMoves({ cues, frame, at }: MaxMovesProps) {
     <>
       {playing.map(({ from, move, opacity }) => (
         <div key={from} style={{ opacity }}>
-          <SetMax move={move} frame={frame - from} at={at} palette="calmBlue" />
+          <SetMax move={move} frame={frame - from} at={at} />
         </div>
       ))}
     </>

@@ -1,18 +1,19 @@
-import { fixedColors, withAlpha, type PaletteName } from '@fibermax/design-system/tokens';
+import { fixedColors, withAlpha } from '@fibermax/design-system/tokens';
 import { MaxRig, type MaxMove } from '../max-rig';
 import { maxFrame, maxLift } from './max-frame.utils';
+import { useMaxPalette } from './max-palette.context';
 
 type SetMaxProps = {
   move: MaxMove;
   frame: number;
   at: { x: number; y: number; size: number };
-  palette: PaletteName;
   grade?: string;
 };
 
 const FEET = 0.045;
 
-export function SetMax({ move, frame, at, palette, grade }: SetMaxProps) {
+export function SetMax({ move, frame, at, grade }: SetMaxProps) {
+  const palette = useMaxPalette();
   const lift = Math.max(0, maxLift(move, frame, at.size));
   const air = Math.min(1, lift / (at.size * 0.3));
   const wide = at.size * (0.56 - air * 0.16);

@@ -128,6 +128,7 @@ const clocks: readonly ClockCue[] = [
 ];
 
 export const script: FilmScript = {
+  palette: 'berryViolet',
   end: beats.end,
   total: beats.total,
   captions,

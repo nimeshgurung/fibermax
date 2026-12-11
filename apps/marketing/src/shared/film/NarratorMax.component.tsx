@@ -3,6 +3,7 @@ import { Img, staticFile } from 'remotion';
 import { mascotFilter } from '../brand';
 import type { NarratorSide } from './StickerCaption.component';
 import { stickerPop } from './sticker-pop.utils';
+import { useMaxPalette } from './max-palette.context';
 import { span } from './timing.utils';
 
 type NarratorMood = 'tired' | 'open' | 'idle' | 'joy';
@@ -44,8 +45,9 @@ export function NarratorMax({
   hops = [],
   arrives = false,
   leaves = false,
-  palette = 'calmBlue',
+  palette,
 }: NarratorMaxProps) {
+  const filmPalette = useMaxPalette();
   const [from, to] = window;
   if (frame < from || frame >= to) return null;
   const hop = hopAt(frame, hops);
@@ -81,7 +83,7 @@ export function NarratorMax({
               inset: 0,
               width: SIZE,
               height: SIZE,
-              filter: mascotFilter(palette),
+              filter: mascotFilter(palette ?? filmPalette),
               opacity: Math.min(fadeIn, fadeOut),
             }}
           />

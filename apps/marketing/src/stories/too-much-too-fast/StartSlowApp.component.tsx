@@ -1,7 +1,7 @@
 import { stickerColors, withAlpha } from '@fibermax/design-system/tokens';
 import { AbsoluteFill, Img, staticFile } from 'remotion';
 import { brandFont, mascotFilter } from '../../shared/brand';
-import { span, Sticker, stickerPop } from '../../shared/film';
+import { span, Sticker, stickerPop, useMaxPalette } from '../../shared/film';
 import { floorView, Room, settle, storybookColors } from '../../shared/storybook';
 import { phone, phoneScreen, sets } from './art.data';
 import { advice, beats } from './timeline.data';
@@ -18,6 +18,7 @@ const weeks = [
 ] as const;
 
 function Screen({ frame }: { frame: number }) {
+  const palette = useMaxPalette();
   return (
     <div
       style={{
@@ -46,7 +47,7 @@ function Screen({ frame }: { frame: number }) {
       </div>
       <Img
         src={staticFile('films/narrator/idle.webp')}
-        style={{ width: 270, height: 270, filter: mascotFilter('calmBlue') }}
+        style={{ width: 270, height: 270, filter: mascotFilter(palette) }}
       />
       <Sticker tone="lilac" turn={-3} frame={frame} window={[HEADLINE, LENGTH + 20]}>
         {advice.headline}
