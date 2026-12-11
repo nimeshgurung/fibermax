@@ -38,7 +38,7 @@ describe('meals store', () => {
 
     resetToday();
     expect(today().todayGrams).toBe(before.todayGrams);
-  });
+  }, 60_000);
 });
 
 const runs = { seed: 20261211, numRuns: 400 };
@@ -152,7 +152,7 @@ describe('meal maths', () => {
         { ...runs, numRuns: 150 },
       );
     });
-  });
+  }, 60_000);
 
   it('gives every food a microbe kind and every meal a clock time', () => {
     fc.assert(

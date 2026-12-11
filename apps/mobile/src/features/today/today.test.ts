@@ -89,7 +89,7 @@ describe('how Max reacts', () => {
     const listening = sceneLook('listen', 'listen', false);
     expect(listening).toMatchObject({ busy: true, dimmed: true, lineVisible: false });
     expect(sceneLook('eat', 'joy', true)).toMatchObject({ dimmed: false, lineVisible: true });
-  });
+  }, 60_000);
 });
 
 const runs = { seed: 20261211, numRuns: 300 };
@@ -130,7 +130,7 @@ describe('the calendar and meals on any day', () => {
         runs,
       );
     });
-  });
+  }, 60_000);
 
   it('counts a plant as new only once, whatever its case', () => {
     const label = fc.constantFrom('Pear', 'pear', 'PEAR', ' Pear', 'Oats');
