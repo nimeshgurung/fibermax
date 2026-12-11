@@ -1,3 +1,4 @@
+import fc from 'fast-check';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   mockFetch,
@@ -95,5 +96,21 @@ describe('POST /onboarding/tweaks', () => {
     expect(response.status).toBe(400);
     expect(await response.json()).toHaveProperty('error');
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('keeps tweak ids unique whatever ids the model picks', async () => {
+    const ids = fc.array(fc.constantFrom('a', 'a-2', 'a-3', 'a-2-3', 'b', 'b-1'), {
+      minLength: 1,
+      maxLength: 8,
+    });
+    await fc.assert(
+      fc.asyncProperty(ids, async (picked) => {
+        mockFetch(modelReply({ tweaks: picked.map((id) => ({ ...seedsOnPorridge, id })) }));
+        const body = await (await post(request)).json<{ tweaks: { id: string }[] }>();
+        const settled = body.tweaks.map((tweak) => tweak.id);
+        expect(new Set(settled).size).toBe(picked.length);
+      }),
+      { seed: 20261211, numRuns: 400 },
+    );
   });
 });
