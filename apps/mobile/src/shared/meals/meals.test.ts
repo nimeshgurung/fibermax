@@ -62,14 +62,16 @@ const anyFood = fc.record({
 });
 
 function inZones(check: () => void) {
-  const before = process.env.TZ;
+  const env: Record<string, string | undefined> = process.env;
+  const before = env.TZ;
   try {
     for (const zone of zones) {
-      process.env.TZ = zone;
+      env.TZ = zone;
       check();
     }
   } finally {
-    process.env.TZ = before;
+    if (before === undefined) delete env.TZ;
+    else env.TZ = before;
   }
 }
 
