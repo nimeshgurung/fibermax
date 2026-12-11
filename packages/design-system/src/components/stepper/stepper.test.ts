@@ -1,3 +1,4 @@
+import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { stepDirectionFor, steppedValue, stepperAccessibility, stepperLimits } from '.';
 
@@ -27,5 +28,20 @@ describe('stepper', () => {
       canDecrease: false,
       canIncrease: false,
     });
+  });
+});
+
+describe('stepper under any presses', () => {
+  it('never leaves its range however the buttons are pressed', () => {
+    const presses = fc.array(fc.constantFrom('increment' as const, 'decrement' as const), {
+      maxLength: 60,
+    });
+    fc.assert(
+      fc.property(fc.integer({ min: 25, max: 40 }), presses, (start, buttons) => {
+        const end = buttons.reduce((value, button) => press(value, button), start);
+        expect(end >= GOAL.min && end <= GOAL.max && Number.isInteger(end)).toBe(true);
+      }),
+      { seed: 20261211, numRuns: 500 },
+    );
   });
 });

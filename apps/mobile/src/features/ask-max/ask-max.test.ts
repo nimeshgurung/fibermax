@@ -1,3 +1,4 @@
+import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { swaps } from './ask-max.data';
 import { nextBalancedFit } from './balanced-width.utils';
@@ -9,6 +10,8 @@ import {
   kindFor,
   questionFor,
   ranked,
+  suggestionAt,
+  swapCard,
   swapFit,
   varietyHead,
   varietyPicks,
@@ -104,5 +107,45 @@ describe('ask max', () => {
     const second = nextBalancedFit(first, [240, 200]);
     expect(second).toMatchObject({ kept: 299, tried: 239, settled: false });
     expect(nextBalancedFit(second, [150, 150, 40])).toMatchObject({ tried: 299, settled: true });
+  });
+});
+
+describe('ask max under any plan', () => {
+  const ids = swaps.map((swap) => swap.id);
+  const anyPlan = fc.record({
+    taken: fc.subarray(ids).map((picked) => new Set(picked)),
+    active: fc.subarray([...swaps], { maxLength: 4 }),
+    days: fc.constant({}),
+    pace: fc.integer({ min: 1, max: 3 }),
+    goalMet: fc.boolean(),
+  });
+  const anyWeek = fc
+    .array(fc.oneof(fc.constantFrom('Oats', 'Pear', 'pear', 'Kiwi', 'Lentils'), fc.string()), {
+      maxLength: 12,
+    })
+    .map(weekOf);
+
+  it('only ever offers swaps that are still open, each once', () => {
+    fc.assert(
+      fc.property(anyPlan, anyWeek, fc.boolean(), (picked, seen, gentle) => {
+        const list = ranked(picked, seen, gentle);
+        expect(new Set(list).size).toBe(list.length);
+        for (const swap of list) {
+          expect(picked.taken.has(swap.id)).toBe(false);
+          expect(picked.active).not.toContain(swap);
+        }
+        const { picks } = varietyPicks(picked, seen);
+        expect(picks.length).toBeLessThanOrEqual(2);
+        expect(new Set(picks).size).toBe(picks.length);
+        const card = swapCard(picked, seen);
+        if (card.type === 'swap') expect(picked.active).not.toContain(card.next);
+        for (const kind of ['suggest', 'swap', 'variety', 'ready'] as const) {
+          const answer = answerFor(kind, picked, seen);
+          if (answer.type === 'suggest') expect(() => suggestionAt(answer)).not.toThrow();
+          expect(questionFor(kind, picked).length).toBeGreaterThan(0);
+        }
+      }),
+      { seed: 20261211, numRuns: 400 },
+    );
   });
 });

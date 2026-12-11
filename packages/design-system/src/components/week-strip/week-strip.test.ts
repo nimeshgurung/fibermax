@@ -1,3 +1,4 @@
+import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { dateKey, dayTense, monthWeeks, weekOf } from '.';
 
@@ -32,5 +33,32 @@ describe('week strip', () => {
   it('tells past, today and future apart whatever the time of day', () => {
     const days = [new Date(2026, 11, 8, 23), new Date(2026, 11, 9, 1), new Date(2026, 11, 10)];
     expect(days.map((day) => dayTense(day, wednesday))).toEqual(['past', 'today', 'future']);
+  });
+});
+
+describe('week strip on any day', () => {
+  it('covers each day of the month once in whole weeks of seven distinct days', () => {
+    const anyDay = fc.date({
+      min: new Date(2012, 0, 1),
+      max: new Date(2099, 11, 31),
+      noInvalidDate: true,
+    });
+    fc.assert(
+      fc.property(anyDay, fc.constantFrom(0 as const, 1 as const), (day, start) => {
+        const week = weekOf(day, start).map(dateKey);
+        expect(new Set(week).size).toBe(7);
+        expect(week).toContain(dateKey(day));
+        const month = dateKey(day).slice(0, 7);
+        const inMonth = monthWeeks(day, start)
+          .flat()
+          .map(dateKey)
+          .filter((key) => key.startsWith(month));
+        const last = new Date(day.getFullYear(), day.getMonth() + 1, 0).getDate();
+        expect(new Set(inMonth).size).toBe(last);
+        expect(inMonth).toHaveLength(last);
+        expect(dayTense(day, day)).toBe('today');
+      }),
+      { seed: 20261211, numRuns: 500 },
+    );
   });
 });

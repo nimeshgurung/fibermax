@@ -1,3 +1,4 @@
+import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   resolveSnapIndex,
@@ -56,5 +57,26 @@ describe('sheet drag', () => {
     expect(scrollHoldsSheet(24)).toBe(true);
     expect(sheetLocksScroll(FULL, FULL)).toBe(false);
     expect(sheetLocksScroll(PEEK, FULL)).toBe(true);
+  });
+});
+
+describe('sheet drag under any gesture', () => {
+  it('always lands on a real stop and rubber-bands without jumping backwards', () => {
+    const stops = fc.uniqueArray(fc.integer({ min: 0, max: 900 }), { minLength: 1, maxLength: 4 });
+    const finite = fc.double({ min: -5000, max: 5000, noNaN: true });
+    fc.assert(
+      fc.property(stops, finite, finite, finite, (points, position, velocity, nudge) => {
+        const sorted = [...points].sort((a, b) => a - b);
+        const index = resolveSnapIndex(position, velocity, sorted);
+        expect(index >= 0 && index < sorted.length).toBe(true);
+        const top = sorted[0] ?? 0;
+        const bottom = sorted.at(-1) ?? 0;
+        const here = rubberBandSheet(position, top, bottom);
+        const further = rubberBandSheet(position + Math.abs(nudge), top, bottom);
+        expect(Number.isFinite(here)).toBe(true);
+        expect(further).toBeGreaterThanOrEqual(here);
+      }),
+      { seed: 20261211, numRuns: 500 },
+    );
   });
 });
