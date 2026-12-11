@@ -50,12 +50,8 @@ describe('feeding Max with stickers', () => {
   });
 
   it('keeps a dragged sticker where it was dropped', () => {
-    const view = decalView(decal('thirty'), {
-      fed: false,
-      held: 'thirty',
-      offset: { x: 30, y: -12 },
-    });
-    expect(view.text).toBe('30 plants a week');
+    const view = decalView(decal('open'), { fed: false, held: 'open', offset: { x: 30, y: -12 } });
+    expect(view.pose).toBe('open');
     expect(view.className).toContain('held');
     expect(view.vars['--dx']).toBe('30px');
     expect(view.vars['--dy']).toBe('-12px');

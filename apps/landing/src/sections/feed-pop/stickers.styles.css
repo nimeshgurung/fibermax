@@ -1,4 +1,3 @@
-.fp-decal,
 .fp-food li {
   --sticker-edge: 0 0 0 4px #fff, 0 8px 16px rgba(29, 29, 31, 0.18);
 }
@@ -23,19 +22,6 @@
   scale: 1.08;
   cursor: grabbing;
   animation-play-state: paused;
-}
-
-.fp-decal.words {
-  padding: 12px 20px 13px;
-  border-radius: 14px;
-  box-shadow: var(--sticker-edge);
-  font: 700 22px/1 var(--display);
-  color: #1d1d1f;
-  white-space: nowrap;
-}
-
-.d-thirty {
-  background: var(--c2);
 }
 
 .fp-decal.figure img {
@@ -190,13 +176,6 @@
   .fp-decal.d-mood img {
     width: var(--size);
     height: var(--size);
-  }
-
-  .fp-decal.words {
-    --sticker-edge: 0 0 0 5px #fff, 0 12px 22px rgba(29, 29, 31, 0.2);
-    --edge-w: 5px;
-    padding: 14px 22px 15px;
-    font-size: clamp(20px, 1.7vw, 28px);
   }
 
   .fp-food {

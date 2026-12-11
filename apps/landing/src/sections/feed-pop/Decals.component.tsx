@@ -1,7 +1,6 @@
 import { decals, decalView } from './feed-pop.data';
 import { useDrag } from './useDrag.hook';
 import './stickers.styles.css';
-import './peel.styles.css';
 
 const still = { x: 0, y: 0 };
 
@@ -17,7 +16,7 @@ export function Decals({ fed }: { fed: boolean }) {
         onPointerDown={grab(decal.id)}
         aria-hidden="true"
       >
-        {view.text ?? <img src={`/mascot/${view.pose}.webp`} alt="" draggable={false} />}
+        <img src={`/mascot/${view.pose}.webp`} alt="" draggable={false} />
       </div>
     );
   });

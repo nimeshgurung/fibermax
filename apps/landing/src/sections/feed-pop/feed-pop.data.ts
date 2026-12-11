@@ -15,14 +15,14 @@ type Spot = readonly [x: number, y: number, turn: number];
 
 type Decal = {
   id: string;
-  peel?: number;
+  pose: 'open' | 'mood';
+  size: number;
   x: number;
   y: number;
   turn: number;
-} & ({ text: string } | { pose: 'open' | 'mood'; size: number });
+};
 
 export const decals: readonly Decal[] = [
-  { id: 'thirty', peel: 0, text: '30 plants a week', x: 75, y: 85, turn: -4 },
   { id: 'mood', pose: 'mood', size: 160, x: 87, y: 18, turn: 8 },
   { id: 'open', pose: 'open', size: 130, x: 61, y: 66, turn: -8 },
 ];
@@ -109,7 +109,6 @@ export function foodClass(item: Fed) {
 type Offset = { x: number; y: number };
 
 export function decalView(decal: Decal, state: { fed: boolean; held: string; offset: Offset }) {
-  const words = 'text' in decal;
   const mood = state.fed ? 'joy' : 'tired';
   const vars: Record<string, string | number> = {
     '--x': `${String(decal.x)}vw`,
@@ -117,12 +116,11 @@ export function decalView(decal: Decal, state: { fed: boolean; held: string; off
     '--turn': `${String(decal.turn)}deg`,
     '--dx': `${String(state.offset.x)}px`,
     '--dy': `${String(state.offset.y)}px`,
-    '--size': words ? 'auto' : `${String(decal.size)}px`,
+    '--size': `${String(decal.size)}px`,
   };
   return {
-    className: `fp-decal d-${decal.id} ${words ? `words ${peelOf(decal.peel ?? 0)}` : 'figure'}${state.held === decal.id ? ' held' : ''}`,
+    className: `fp-decal d-${decal.id} figure${state.held === decal.id ? ' held' : ''}`,
     vars,
-    text: words ? decal.text : null,
-    pose: !words && decal.pose === 'mood' ? mood : 'open',
+    pose: decal.pose === 'mood' ? mood : 'open',
   };
 }
