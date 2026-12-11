@@ -4,8 +4,9 @@ export const sheetStops = {
   tuck: 694,
   ask: 640,
   tally: 660,
+  swaps: 718,
   plan: 706,
-  join: 616,
+  join: 642,
   pace: 470,
 } as const;
 

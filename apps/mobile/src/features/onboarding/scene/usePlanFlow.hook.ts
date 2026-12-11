@@ -38,7 +38,7 @@ export function usePlanFlow(play: Play) {
       patch({ step: 'plan', line: '' });
     },
     backToSwaps: ({ patch, moveSheet }: Turner) => {
-      moveSheet('ask');
+      moveSheet('swaps');
       patch({ step: 'tweaks', line: keptLine(onboardingState().draft) });
     },
     join: ({ patch, moveSheet }: Turner, how: 'up' | 'in') => {

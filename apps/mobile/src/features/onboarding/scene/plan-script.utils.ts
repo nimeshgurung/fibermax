@@ -42,5 +42,6 @@ export async function dealCards(cue: Cue, draft: PlanDraft) {
     kick(cue, maxMoves.cardKick);
     if (!(await cue.nap(tweaksBeats.betweenCards))) return;
   }
+  cue.moveSheet('swaps');
   cue.patch({ step: 'tweaks', line: keptLine(draft) });
 }
