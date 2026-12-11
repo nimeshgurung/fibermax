@@ -5,7 +5,7 @@ import { useLaunched } from '@/shared/launch';
 import { fillExampleDay, onboardingState, resetOnboarding } from '../onboarding.store';
 import { makeCue } from './cue.utils';
 import type { Cue, OnboardingStop } from './cue.utils';
-import { openPace, dealCards, gatherChips, openWins } from './plan-script.utils';
+import { dealCards, openWins } from './plan-script.utils';
 import { useScene } from './scene.context';
 import { playIntro, playTally } from './tally-script.utils';
 import { useScript } from './useScript.hook';
@@ -60,10 +60,8 @@ export function useOpening(play: (script: (cue: Cue) => Promise<void>) => void) 
       const quick = { ...cue, nap: () => Promise.resolve(cue.alive()) };
       await playTally(quick, onboardingState().draft, cue.look.colony);
       if (stop === 'tally' || !cue.alive()) return;
-      openWins(quick, onboardingState().draft);
-      const top = gatherChips(quick, onboardingState().draft.foods.length);
-      await dealCards(quick, onboardingState().draft, top);
-      if (stop === 'pace') await openPace(quick, onboardingState().draft);
+      openWins(quick);
+      await dealCards(quick, onboardingState().draft);
     });
   }, [launched, play]);
 }

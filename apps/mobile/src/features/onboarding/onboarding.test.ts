@@ -32,6 +32,7 @@ vi.mock('react-native-reanimated', () => ({
 }));
 vi.mock('react-native-worklets', () => ({}));
 vi.mock('expo-router', () => ({}));
+vi.mock('@/features/plan', () => ({}));
 vi.mock('@siteed/audio-studio', () => ({}));
 vi.mock('expo-blur', () => ({}));
 vi.mock('react-native-svg', () => ({ Path: 'Path' }));

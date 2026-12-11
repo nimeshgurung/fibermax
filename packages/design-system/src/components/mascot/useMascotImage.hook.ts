@@ -21,10 +21,6 @@ function decode(source: ImageSourcePropType): Promise<SkImage | null> {
   return next;
 }
 
-export function preloadMascotArt(sources: readonly ImageSourcePropType[]) {
-  for (const source of sources) void decode(source);
-}
-
 export async function loadMascotArt(sources: readonly ImageSourcePropType[]): Promise<void> {
   await Promise.all(sources.map((source) => decode(source)));
 }

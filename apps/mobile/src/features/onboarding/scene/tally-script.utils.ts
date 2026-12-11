@@ -4,10 +4,8 @@ import {
   emptyDayProgress,
   maxLines,
   type ColonyMeal,
-  saidFoodGrams,
   wellFedProgress,
 } from '../onboarding.constants';
-import { foodKind, wordKind } from '../food-kinds.utils';
 import {
   askBeats,
   chipRestTilt,
@@ -16,9 +14,10 @@ import {
   sceneLayout,
   tallyBeats,
 } from '../onboarding.motion';
-import { liveWords, splitSaid } from '../onboarding.utils';
+import { liveWords, splitSaid, sumGrams, verdictLine } from '../onboarding.utils';
 import { jump, kick, later } from './cue.utils';
 import type { Cue } from './cue.utils';
+import { feedMax, tenth } from './feed-script.utils';
 import type { SceneRect, SpokenWord } from './scene.types';
 
 const GREET_SECOND_JUMP = { after: 560, velocity: 340 } as const;
@@ -33,21 +32,10 @@ export function spokenWords(said: string): SpokenWord[] {
   }));
 }
 
-const WORD_END = /[\s,.;:!?]$/;
-
-export function typedColony(said: string): ColonyMeal[] {
-  const words = liveWords(said);
-  const settled = WORD_END.test(said) ? words : words.slice(0, -1);
-  return settled
-    .map((word) => wordKind(word.text))
-    .filter((kind) => kind >= 0)
-    .map((kind) => ({ kind, grams: saidFoodGrams }));
-}
-
 export function showAsk(cue: Cue) {
   cue.moveSheet('ask');
   cue.patch({
-    pose: 'idle',
+    pose: 'tired',
     line: maxLines.ask,
     step: 'ask',
     hint: 'Speak',
@@ -56,6 +44,7 @@ export function showAsk(cue: Cue) {
     typing: false,
     words: [],
     colony: [],
+    burst: null,
     progress: emptyDayProgress,
   });
 }
@@ -100,41 +89,28 @@ function wordRect(cue: Cue, index: number): SceneRect {
   );
 }
 
-function colonyMeal(food: TallyFood): ColonyMeal {
-  return { grams: food.grams, kind: foodKind(food) };
-}
-
-async function liftChips(
-  cue: Cue,
-  foods: readonly TallyFood[],
-  start: SpokenWord[],
-  meals: readonly ColonyMeal[],
-) {
-  let words = start;
-  let colony = meals;
-  let total = 0;
-  for (const [index, food] of foods.entries()) {
-    words = words.map((word) => (word.food === index ? { ...word, gone: true } : word));
-    cue.patch({ words });
-    const place = {
-      x: cue.centre,
-      y: sceneLayout.chipColumnTop + index * sceneLayout.chipColumnGap,
-      k: 1,
-      rot: chipRestTilt[index % chipRestTilt.length] ?? 0,
-    };
-    await cue.chips.current[index]?.lift(wordRect(cue, index), place);
-    if (!cue.alive()) return false;
-    kick(cue, maxMoves.chipLandKick);
-    total += food.grams;
-    colony = [...colony, colonyMeal(food)];
-    cue.patch({
-      tallyGrams: total,
-      progress: Math.max(emptyDayProgress, total / dailyGoalGrams),
-      colony,
-    });
-    if (!(await cue.nap(tallyBeats.betweenChips))) return false;
-  }
-  return true;
+async function liftChips(cue: Cue, foods: readonly TallyFood[], start: SpokenWord[]) {
+  const lifted = await Promise.all(
+    foods.map(async (_, index) => {
+      if (!(await cue.nap(index * tallyBeats.betweenChips))) return false;
+      cue.patch({
+        words: start.map((word) =>
+          word.food !== null && word.food <= index ? { ...word, gone: true } : word,
+        ),
+      });
+      const place = {
+        x: cue.centre,
+        y: sceneLayout.chipColumnTop + index * sceneLayout.chipColumnGap,
+        k: 1,
+        rot: chipRestTilt[index % chipRestTilt.length] ?? 0,
+      };
+      await cue.chips.current[index]?.lift(wordRect(cue, index), place);
+      if (!cue.alive()) return false;
+      kick(cue, maxMoves.chipLandKick);
+      return true;
+    }),
+  );
+  return lifted.every(Boolean);
 }
 
 type TallyDraft = { said: string; foods: readonly TallyFood[]; reply: string };
@@ -163,16 +139,16 @@ export async function playTally(cue: Cue, draft: TallyDraft, meals: readonly Col
   if (!words) return;
   cue.go('tally');
   cue.moveSheet('tally');
-  cue.patch({ pose: 'open', picked: true, head: 'tally', tallyGrams: 0 });
-  if (!(await liftChips(cue, draft.foods, words, meals))) return;
-  cue.patch({ words: [], picked: false });
+  cue.patch({ picked: true });
+  if (!(await liftChips(cue, draft.foods, words))) return;
+  cue.patch({ words: [], picked: false, head: 'tally', tallyGrams: 0 });
   if (!(await cue.nap(tallyBeats.afterChips))) return;
-  cue.patch({ pose: 'tired', line: maxLines.peckish });
-  kick(cue, maxMoves.peckishKick);
-  if (!(await cue.nap(tallyBeats.peckish))) return;
-  cue.patch({ pose: 'joy', line: draft.reply, step: 'tally' });
-  jump(cue, maxMoves.winsJump);
-  later(cue, tallyBeats.settleJoy, () => {
-    cue.patch({ pose: 'idle' });
-  });
+  if (!(await feedMax(cue, draft.foods, meals))) return;
+  if (!(await cue.nap(tallyBeats.afterMeal))) return;
+  const grams = tenth(sumGrams(draft.foods));
+  const fed = grams >= dailyGoalGrams;
+  cue.patch({ pose: fed ? 'joy' : 'idle', line: verdictLine(grams, dailyGoalGrams) });
+  if (fed) jump(cue, maxMoves.okJump);
+  else kick(cue, maxMoves.peckishKick);
+  await cue.nap(tallyBeats.verdict);
 }

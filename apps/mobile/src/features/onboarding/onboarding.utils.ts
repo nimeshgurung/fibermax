@@ -1,5 +1,5 @@
+import { dailyGoalGrams } from '@fibermax/api-contract';
 import type { TallyFood, Tweak } from '@fibermax/api-contract';
-import { typicalTweakGrams } from './onboarding.constants';
 
 type SaidPiece = {
   key: string;
@@ -68,12 +68,6 @@ export function liveWords(said: string): SaidPiece[] {
   }));
 }
 
-export function sourceFood(foods: readonly TallyFood[], tweak: Tweak, index: number): number {
-  const named = foods.findIndex((food) => food.label === tweak.replaces);
-  if (named >= 0) return named;
-  return foods.length ? index % foods.length : -1;
-}
-
 export function sumGrams(items: readonly { grams: number }[]): number {
   return items.reduce((total, item) => total + item.grams, 0);
 }
@@ -86,37 +80,23 @@ function countWord(count: number): string {
   return NUMBER_WORDS[count] ?? String(count);
 }
 
-function capitalise(text: string): string {
-  return text.charAt(0).toLocaleUpperCase() + text.slice(1);
+const NBSP = '\u00a0';
+
+export const tallyHead = {
+  above: 'Fibre you eat in a day',
+  below: `Max needs ${dailyGoalGrams}${NBSP}g`,
+  spoken: (grams: number) =>
+    `You eat about ${grams} grams of fibre a day. Max needs ${dailyGoalGrams} grams.`,
+} as const;
+
+export function verdictLine(grams: number, goal: number): string {
+  const ate = `That’s about ${Math.round(grams)}${NBSP}g of fibre a day.`;
+  return grams >= goal
+    ? `${ate} Right where I like it.`
+    : `${ate} I’m happiest on ${goal}${NBSP}g.`;
 }
 
-export function winsLine(count: number): string {
-  const wins = count === 1 ? 'easy win' : 'easy wins';
-  return `${capitalise(countWord(count))} ${wins} from your own plate.`;
-}
-
-export function plusTheseLabel(count: number): string {
-  if (count === 0) return 'on a normal day';
-  if (count === 1) return 'on a normal day, plus this one';
-  return `on a normal day, plus these ${countWord(count)}`;
-}
-
-type WeeksInput = {
-  baseGrams: number;
-  goalGrams: number;
-  pace: number;
-};
-
-const ROUND_UP_WITHIN = 0.3;
-
-export function weeksToGoal({ baseGrams, goalGrams, pace }: WeeksInput): string {
-  const need = goalGrams - baseGrams;
-  if (need <= 0) return 'this week';
-  const weeks = need / (typicalTweakGrams * Math.max(1, pace));
-  const low = Math.max(1, Math.floor(weeks));
-  const high = Math.max(1, Math.ceil(weeks));
-  if (high - weeks < ROUND_UP_WITHIN || low === high) {
-    return `about ${high} ${high === 1 ? 'week' : 'weeks'}`;
-  }
-  return `about ${low}–${high} weeks`;
+export function winsLine(count: number, grams: number): string {
+  const these = count === 1 ? 'This one takes' : `These ${countWord(count)} take`;
+  return `${these} you to about ${Math.round(grams)}${NBSP}g a day.`;
 }

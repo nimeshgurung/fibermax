@@ -78,19 +78,13 @@ function fromTally(food: TallyFood): Food {
   return { label: food.label, grams: food.grams, group: food.group, emoji: groupEmoji[food.group] };
 }
 
-function usualMealsSoFar(
-  foods: readonly TallyFood[],
-  day: string,
-  nowMinute: number,
-): LoggedMeal[] {
-  return foods
-    .map((food, index) => ({
-      id: `${day}-usual-${index}`,
-      day,
-      minute: usualMealMinutes[index] ?? usualMealMinutes.at(-1) ?? 0,
-      foods: [fromTally(food)],
-    }))
-    .filter((meal, index) => index === 0 || meal.minute <= nowMinute);
+function usualDayMeals(foods: readonly TallyFood[], day: string): LoggedMeal[] {
+  return foods.map((food, index) => ({
+    id: `${day}-usual-${index}`,
+    day,
+    minute: usualMealMinutes[index] ?? usualMealMinutes.at(-1) ?? 0,
+    foods: [fromTally(food)],
+  }));
 }
 
 export function pastWeekMeals(today: Date): LoggedMeal[] {
@@ -147,7 +141,7 @@ type LoggedDays = {
 export function summariseMeals(logged: LoggedDays, usualFoods: readonly TallyFood[], now: Date) {
   const todayKey = dayKey(now);
   const today = newestFirst([
-    ...usualMealsSoFar(usualFoods, todayKey, minuteOfDay(now)),
+    ...usualDayMeals(usualFoods, todayKey),
     ...logged.added.filter((meal) => meal.day === todayKey),
   ]);
   const thisWeek = new Set(weekDayKeys(now));

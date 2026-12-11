@@ -49,6 +49,16 @@ function sampleWeek(todayIndex: number): PlanTweak {
   };
 }
 
+export function startingPlan(profile: Profile): PlanState {
+  return {
+    week: 1,
+    base: profile.baseGrams,
+    goal: profile.goalGrams,
+    habits: [],
+    tweaks: profile.tweaks.map((tweak) => fromTweak(tweak, 'active')),
+  };
+}
+
 export function seedPlan(profile: Profile, todayIndex: number): PlanState {
   const habits = profile.tweaks.map((tweak, index) => fromTweak(tweak, 'habit', index + 1));
   return {

@@ -5,13 +5,11 @@ import type { RefObject } from 'react';
 import type { SharedValue } from 'react-native-reanimated';
 import type { SheetStop } from '../onboarding.motion';
 
-type StepName = 'ask' | 'tally' | 'tweaks' | 'pace' | 'trouble';
+type StepName = 'ask' | 'tally' | 'tweaks' | 'plan' | 'pace' | 'trouble';
 
-type HeadName = 'none' | 'tally' | 'grams';
+type HeadName = 'none' | 'tally';
 
 type Trouble = 'tally' | 'tweaks';
-
-type Handoff = 'none' | 'bar' | 'later';
 
 export type SpokenWord = {
   key: string;
@@ -40,21 +38,17 @@ export type SceneLook = {
   words: readonly SpokenWord[];
   picked: boolean;
   colony: readonly ColonyMeal[];
+  burst: ScenePoint | null;
   progress: number;
   chips: readonly TallyFood[];
   tallyGrams: number;
-  gramsTo: number;
-  arrow: boolean;
   cards: readonly Tweak[];
-  handoff: Handoff;
-  badge: boolean;
-  pills: boolean;
-  locked: number;
 };
 
 export type ChipHandle = {
   lift: (from: SceneRect, to: ScenePlace) => Promise<void>;
   move: (to: ScenePlace, ms: number) => Promise<void>;
+  eat: (mouth: ScenePoint) => Promise<void>;
   pulse: () => Promise<void>;
   fade: () => Promise<void>;
   place: () => ScenePlace;

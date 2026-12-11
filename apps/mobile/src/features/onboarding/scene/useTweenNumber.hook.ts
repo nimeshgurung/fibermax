@@ -5,7 +5,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { useScene } from './scene.context';
 import { lerp } from './tween.utils';
 
-export function useTweenNumber(target: number, ms: number): number {
+export function useTweenNumber(target: number, ms: number, digits = 0): number {
   const { still } = useScene();
   const [shown, setShown] = useState(target);
   const from = useSharedValue(target);
@@ -24,7 +24,10 @@ export function useTweenNumber(target: number, ms: number): number {
   }, [driver, from, ms, still, target, to]);
 
   useAnimatedReaction(
-    () => Math.round(lerp(from.get(), to.get(), cubicOut(driver.get()))),
+    () => {
+      const unit = 10 ** digits;
+      return Math.round(lerp(from.get(), to.get(), cubicOut(driver.get())) * unit) / unit;
+    },
     (current, previous) => {
       if (current !== previous) scheduleOnRN(setShown, current);
     },

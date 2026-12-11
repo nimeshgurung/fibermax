@@ -27,10 +27,6 @@ export function foodKind(food: Pick<TallyFood, 'label' | 'words' | 'group'>): nu
   return matchKind(food.label) ?? matchKind(food.words) ?? kindByGroup[food.group];
 }
 
-export function wordKind(text: string): number {
-  return matchKind(text) ?? -1;
-}
-
 export function tweakKind(tweak: Pick<Tweak, 'id' | 'title' | 'group'>): number {
   return kindByTweakId[tweak.id] ?? kindOfText(tweak.title, tweak.group);
 }

@@ -232,7 +232,9 @@ export function GoalTile({ x, y, grams }: { x: number; y: number; grams: number 
   );
 }
 
-export function PedestalMax({ x, y, saturation }: { x: number; y: number; saturation: number }) {
+type PedestalMaxProps = { x: number; y: number; saturation: number; proud: boolean };
+
+export function PedestalMax({ x, y, saturation, proud }: PedestalMaxProps) {
   const ink = usePlanInk();
   const size = mascotSize.pedestal;
   return (
@@ -264,7 +266,12 @@ export function PedestalMax({ x, y, saturation }: { x: number; y: number; satura
         pointerEvents="none"
         style={{ position: 'absolute', left: x - size / 2, top: y - 4 - size * 0.93 }}
       >
-        <BobbingMascot pose="joy" dimension={size} vigour={1} saturation={saturation} />
+        <BobbingMascot
+          pose={proud ? 'joy' : 'idle'}
+          dimension={size}
+          vigour={1}
+          saturation={saturation}
+        />
       </Animated.View>
     </>
   );

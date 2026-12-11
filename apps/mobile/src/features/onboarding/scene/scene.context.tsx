@@ -34,16 +34,11 @@ const firstLook: SceneLook = {
   words: [],
   picked: false,
   colony: wellFedDay,
+  burst: null,
   progress: wellFedProgress,
   chips: [],
   tallyGrams: 0,
-  gramsTo: 0,
-  arrow: false,
   cards: [],
-  handoff: 'none',
-  badge: false,
-  pills: false,
-  locked: 0,
 };
 
 function sheetY(stop: SheetStop, screenHeight: number): number {

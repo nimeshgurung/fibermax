@@ -5,16 +5,6 @@ export type Pace = Profile['pace'];
 
 export type ColonyMeal = { grams: number; kind: number };
 
-export const typicalDailyGrams = 16;
-
-export const typicalTweakGrams = 4.9;
-
-export const paceChoices = [
-  { pace: 1, name: 'Gentle', line: 'Gentle. Slow and sure.' },
-  { pace: 2, name: 'Steady', line: 'Steady. My favourite.' },
-  { pace: 3, name: 'Keen', line: 'Keen! I like it.' },
-] as const satisfies readonly { pace: Pace; name: string; line: string }[];
-
 export const maxLines = {
   wellFed: 'Hi, I’m Max. This is me well fed.',
   onToast: 'And this is me on toast.',
@@ -25,10 +15,7 @@ export const maxLines = {
   tallyTrouble: 'Sorry, I lost count for a moment. Try again, or use an example?',
   tweaksTrouble: 'My ideas went a bit fuzzy. Try again, or use an example?',
   findingWins: 'Looking for easy wins on your plate…',
-  peckish: 'Hmm. I’m a little peckish.',
-  pickPace: 'No rush. Pick a pace.',
   keepOne: 'Keep at least one and we’re off.',
-  saved: 'Saved to your plan.',
 } as const;
 
 export const exampleSaid =
@@ -76,5 +63,3 @@ export const wellFedDay: readonly ColonyMeal[] = [
 export const wellFedProgress = 1;
 
 export const emptyDayProgress = 0.02;
-
-export const saidFoodGrams = 0.9;

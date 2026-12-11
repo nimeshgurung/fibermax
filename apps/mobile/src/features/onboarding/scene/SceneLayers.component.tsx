@@ -17,8 +17,8 @@ export function SceneColony() {
       dimmed={false}
       zoneTop={sceneLayout.colonyTop}
       zoneBottom={sceneLayout.colonyBottom}
-      burstFrom={null}
-      popIn
+      burstFrom={look.burst}
+      popIn={!look.burst}
     />
   );
 }
@@ -43,7 +43,7 @@ export function ChipLayer() {
 export function CardLayer({ onToggle }: { onToggle: (id: string) => void }) {
   const { look, cards } = useScene();
   const { draft } = useOnboardingState();
-  const showMini = look.step === 'pace' || look.handoff !== 'none';
+  const showMini = look.step === 'pace';
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', inset: 0 }}>
       {look.cards.map((tweak, index) => (

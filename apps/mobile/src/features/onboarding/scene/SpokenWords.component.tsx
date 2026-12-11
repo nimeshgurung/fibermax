@@ -11,6 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { sceneLayout } from '../onboarding.motion';
 import { useScene } from './scene.context';
+import { TextGlow } from './TextGlow.component';
 import type { SpokenWord } from './scene.types';
 import { useFoodColor } from './useChipColor.hook';
 import { useReveal } from './useReveal.hook';
@@ -127,6 +128,7 @@ export function SpokenWords({ foods }: { foods: readonly TallyFood[] }) {
           columnGap: WORD_PAD.gap,
         }}
       >
+        {look.words.length ? <TextGlow /> : null}
         {look.words.map((word) => (
           <Word
             key={word.key}

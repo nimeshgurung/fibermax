@@ -93,7 +93,12 @@ function YouRung({ rung, plan }: { rung: Rung; plan: PlanState }) {
   const tally = useTally(usual);
   return (
     <>
-      <PedestalMax x={rung.x} y={rung.y} saturation={furSaturationFor(usual, plan.goal)} />
+      <PedestalMax
+        x={rung.x}
+        y={rung.y}
+        saturation={furSaturationFor(usual, plan.goal)}
+        proud={plan.habits.length > 0}
+      />
       <LabelBox y={rung.middle + YOU_LABEL_DROP}>
         <YouLabel
           shown={tally.shown}

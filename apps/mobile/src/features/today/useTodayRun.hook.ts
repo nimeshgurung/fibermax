@@ -7,7 +7,6 @@ import { useSharedValue } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
 import { setTabChromeHidden } from '@/shared/navigation';
 import { logMeal, useMeals } from '@/shared/meals';
-import { todayStartFoods } from './today-start.data';
 import { sceneStops } from './today-scene.constants';
 import { isLowMood, mealReaction, pokeReaction } from './today.utils';
 import type { MaxMove, PoseOverride, ScenePhase } from './today.utils';
@@ -43,7 +42,7 @@ function useScenePhase(sheetTop: SharedValue<number>) {
 }
 
 export function useTodayRun() {
-  const meals = useMeals(todayStartFoods);
+  const meals = useMeals();
   const sheetTop = useSharedValue<number>(sceneStops.peek);
   const maxRef = useRef<MascotHandle>(null);
   const counterRef = useRef<ViewHandle>(null);

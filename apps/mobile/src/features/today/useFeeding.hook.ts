@@ -117,6 +117,7 @@ export function useFeeding({ sheetTop, maxRef, counterRef, setOverride }: Feedin
       setBead(null);
       setOverride('chew');
       maxRef.current?.kick(MAX_KICK.swallow);
+      maxRef.current?.munch(feedingBeats.swallow + feedingBeats.chew + feedingBeats.rest);
       setEaten((foods) => [...foods, source.food]);
       void launchPlus(source.food.grams);
       await wait(feedingBeats.swallow);

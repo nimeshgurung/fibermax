@@ -10,6 +10,8 @@ export const mascotPoseArt: Readonly<Record<MascotPose, ImageSourcePropType>> = 
   tired: require('../../../assets/mascot/tired.webp'),
 };
 
+export const mascotRigAtlas: ImageSourcePropType = require('../../../assets/mascot/rig.webp');
+
 export const mascotPoseLabel: Readonly<Record<MascotPose, string>> = {
   idle: 'Max, your gut buddy',
   open: 'Max, listening with his mouth open',

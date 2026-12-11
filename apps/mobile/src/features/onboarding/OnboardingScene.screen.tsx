@@ -4,8 +4,7 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 import { useOnboardingState } from './onboarding.store';
 import { keptTweaks } from './onboarding.utils';
-import { HandoffBar } from './scene/HandoffBar.component';
-import { LaterVeil } from './scene/LaterVeil.component';
+import { PlanStage, SceneCast } from './scene/PlanStage.component';
 import { CardLayer, ChipLayer, SceneColony } from './scene/SceneLayers.component';
 import { SceneHeads } from './scene/SceneHeads.component';
 import { SceneMax, SceneSay } from './scene/SceneMax.component';
@@ -43,13 +42,11 @@ function SceneStage() {
       onSpeakInstead: ask.speakInstead,
       onSubmit: ask.submit,
     },
-    wins: plan.wins,
-    ok: plan.pace,
-    okReady: kept.length > 0,
-    pick: (pace: 1 | 2 | 3) => {
-      plan.pick(pace, scene);
+    viewPlan: () => {
+      plan.viewPlan(patch);
     },
-    start: plan.start,
+    enter: plan.enter,
+    planReady: kept.length > 0,
     retry: look.trouble === 'tally' ? ask.retry : plan.retryWins,
     example: look.trouble === 'tally' ? ask.example : plan.exampleWins,
   };
@@ -59,24 +56,23 @@ function SceneStage() {
       <ScreenBackground />
       <SceneColony />
       <SpokenWords foods={draft.foods} />
-      <SceneHeads base={draft.baseGrams} kept={kept.length} />
-      <ScenePanel
-        actions={actions}
-        data={{
-          baseGrams: draft.baseGrams,
-          pace: draft.pace,
+      <SceneHeads />
+      <PlanStage
+        onBack={() => {
+          plan.backToSwaps(patch);
         }}
       />
-      <SceneMax />
-      <SceneSay />
-      <ChipLayer />
-      <LaterVeil base={draft.baseGrams} kept={kept} />
-      <HandoffBar />
-      <CardLayer
-        onToggle={(id) => {
-          plan.toggle(id, patch);
-        }}
-      />
+      <ScenePanel actions={actions} />
+      <SceneCast>
+        <SceneMax />
+        <SceneSay />
+        <ChipLayer />
+        <CardLayer
+          onToggle={(id) => {
+            plan.toggle(id, patch);
+          }}
+        />
+      </SceneCast>
     </View>
   );
 }

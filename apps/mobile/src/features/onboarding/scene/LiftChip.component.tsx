@@ -23,10 +23,11 @@ type LiftChipProps = {
 const WORD_SIZE = 31;
 const CHIP_SIZE = 16;
 const LABEL_PAD = 30;
-const RISE_MS = 200;
-const LIFT_MS = 640;
+const RISE_MS = 130;
+const LIFT_MS = 440;
 const PULSE_MS = 320;
 const FADE_MS = 300;
+const EAT_MS = 420;
 const SHADOW = { y: 6, blur: 16, alpha: 0.22 } as const;
 const ROOM = 1000;
 
@@ -76,6 +77,14 @@ function useChipMoves(labelWidth: () => number) {
       const at = restRef.current;
       return go({ move: chipMove.move, x0: at.x, y0: at.y, k0: at.k, r0: at.rot }, to, ms);
     },
+    eat: (mouth) => {
+      const at = restRef.current;
+      return go(
+        { move: chipMove.eat, x0: at.x, y0: at.y, k0: at.k, r0: at.rot },
+        { ...mouth, k: 1, rot: 0 },
+        EAT_MS,
+      );
+    },
     pulse: () => go({ move: chipMove.pulse }, restRef.current, PULSE_MS),
     fade: () => go({ move: chipMove.fade }, restRef.current, FADE_MS),
     place: () => restRef.current,
@@ -124,7 +133,7 @@ export function LiftChip({ food, ref }: LiftChipProps) {
         boxStyle,
       ]}
     >
-      <Animated.View style={[{ position: 'absolute' }, wordStyle]}>
+      <Animated.View style={[styles.measure, wordStyle]}>
         <Text variant="chipWord" ink={fixedColors.white} numberOfLines={1}>
           {food.words}
         </Text>

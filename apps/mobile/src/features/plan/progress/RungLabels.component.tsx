@@ -137,7 +137,7 @@ export function GoalLabel({ rung, usual, plantGoal, onNext }: GoalLabelProps) {
         </>
       ) : (
         <Detail
-          strong={`${rung.grams - usual} g to go.`}
+          strong={`${Number((rung.grams - usual).toFixed(1))} g to go.`}
           rest={
             (rung.reach ?? 0) >= rung.grams
               ? ' This week’s tweaks get you there.'

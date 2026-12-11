@@ -1,22 +1,17 @@
-import { useEffect, useImperativeHandle, useMemo } from 'react';
+import { useImperativeHandle, useMemo } from 'react';
 import type { Ref } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
 import { mascotHop, mascotKick, useMascotMotion, useMoodProgress } from '../../motion';
 import { Pressable } from '../../primitives';
 import { useTheme } from '../../theme';
 import { mascotSize } from '../../tokens';
-import { MascotArt } from './MascotArt.component';
-import { MascotLids } from './MascotLids.component';
 import { MascotShadow } from './MascotShadow.component';
-import { preloadMascotArt } from './useMascotImage.hook';
-import { useMascotBlink } from './useMascotBlink.hook';
-import { mascotPoseArt, mascotPoseLabel } from './mascot-art.data';
+import { mascotPoseLabel, mascotPoses } from './mascot-art.data';
+import { MascotRig } from './MascotRig.component';
 import { furSaturation, mascotTint } from './mascot-tint.utils';
 import type { MascotHandle, MascotPose, MascotSize } from './mascot.types';
-
-type LidStyle = ReturnType<typeof useMascotBlink>;
 
 type MascotProps = {
   pose?: MascotPose;
@@ -34,23 +29,12 @@ const styles = StyleSheet.create({
   hitArea: { position: 'absolute', left: '27%', right: '27%', top: '26%', bottom: '13%' },
 });
 
-type MascotLayerProps = {
-  layer: { pose: MascotPose; dimension: number; blinking: boolean; lidStyle: LidStyle };
-  matrix: readonly number[];
-};
+type MascotMoves = Pick<ReturnType<typeof useMascotMotion>, 'kick' | 'hop' | 'chew' | 'munch'>;
 
-function MascotLayer({ layer, matrix }: MascotLayerProps) {
-  return (
-    <>
-      <MascotArt source={mascotPoseArt[layer.pose]} matrix={matrix} dimension={layer.dimension} />
-      {layer.blinking ? <MascotLids matrix={matrix} style={layer.lidStyle} /> : null}
-    </>
-  );
-}
-
-type MascotMoves = Pick<ReturnType<typeof useMascotMotion>, 'kick' | 'hop' | 'chew'>;
-
-function useMascotHandle(ref: Ref<MascotHandle> | undefined, { kick, hop, chew }: MascotMoves) {
+function useMascotHandle(
+  ref: Ref<MascotHandle> | undefined,
+  { kick, hop, chew, munch }: MascotMoves,
+) {
   useImperativeHandle(
     ref,
     () => ({
@@ -61,6 +45,7 @@ function useMascotHandle(ref: Ref<MascotHandle> | undefined, { kick, hop, chew }
         hop(mascotHop.joy, mascotHop.joyEcho);
       },
       chew,
+      munch,
       kick: (impulse: number) => {
         kick(impulse);
       },
@@ -68,7 +53,7 @@ function useMascotHandle(ref: Ref<MascotHandle> | undefined, { kick, hop, chew }
         hop(...launchVelocities);
       },
     }),
-    [chew, hop, kick],
+    [chew, hop, kick, munch],
   );
 }
 
@@ -78,29 +63,25 @@ export function Mascot({
   onPress,
   accessibilityLabel,
   ref,
-  blinking = false,
+  blinking = true,
   tilt = 0,
   loudness,
   hopHeight,
 }: MascotProps) {
   const theme = useTheme();
   const dimension = mascotSize[size];
-  const { style, shadowStyle, kick, hop, chew } = useMascotMotion({
+  const { style, shadowStyle, kick, hop, chew, munch, rig } = useMascotMotion({
     tired: pose === 'tired',
+    pose: mascotPoses.indexOf(pose),
+    blinking,
     tilt,
     loudness,
     hopHeight,
   });
-  const lidStyle = useMascotBlink(blinking);
   const tint = useMemo(() => mascotTint(theme.palette), [theme.palette]);
   const saturation = useMoodProgress(furSaturation(theme.progress));
-  const colourStyle = useAnimatedStyle(() => ({ opacity: saturation.get() }));
   const label = accessibilityLabel ?? mascotPoseLabel[pose];
-  useEffect(() => {
-    preloadMascotArt(Object.values(mascotPoseArt));
-  }, []);
-
-  useMascotHandle(ref, { kick, hop, chew });
+  useMascotHandle(ref, { kick, hop, chew, munch });
 
   return (
     <View
@@ -111,10 +92,7 @@ export function Mascot({
     >
       <MascotShadow dimension={dimension} style={shadowStyle} />
       <Animated.View style={[StyleSheet.absoluteFill, style]}>
-        <MascotLayer layer={{ pose, dimension, blinking, lidStyle }} matrix={tint.grey} />
-        <Animated.View style={[StyleSheet.absoluteFill, colourStyle]}>
-          <MascotLayer layer={{ pose, dimension, blinking, lidStyle }} matrix={tint.colour} />
-        </Animated.View>
+        <MascotRig rig={rig} dimension={dimension} tint={tint} saturation={saturation} />
       </Animated.View>
       {onPress ? (
         <Pressable

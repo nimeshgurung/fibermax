@@ -7,8 +7,9 @@ import { fillExampleDay, onboardingState, submitDay } from '../onboarding.store'
 import { useLiveVoice } from '../voice/useLiveVoice.hook';
 import { kick } from './cue.utils';
 import type { Cue } from './cue.utils';
-import { playTally, showAsk, spokenWords, typedColony } from './tally-script.utils';
+import { playTally, showAsk, spokenWords } from './tally-script.utils';
 import { useSceneScript } from './useSceneScript.hook';
+import { playWins } from './wins-script.utils';
 
 const MINIMUM_LETTERS = 3;
 const KEY_PULSE = { peak: 0.55, rise: 60, fall: 260, wordKick: 0.35 } as const;
@@ -31,7 +32,7 @@ function useVoiceEcho(scene: SceneNow, voice: Voice) {
     const next = spokenWords(voice.words);
     if (next.length > heardRef.current) kick({ maxRef }, KEY_PULSE.wordKick);
     heardRef.current = next.length;
-    patch({ words: next, colony: typedColony(voice.words) });
+    patch({ words: next });
   }, [live, maxRef, patch, voice.words]);
 
   useAnimatedReaction(
@@ -57,7 +58,7 @@ function useTypingPulse(scene: SceneNow) {
     const next = spokenWords(said);
     if (next.length > wordsRef.current) kick(scene, KEY_PULSE.wordKick);
     wordsRef.current = next.length;
-    scene.patch({ words: next, colony: typedColony(said) });
+    scene.patch({ words: next });
   };
   return { typed, onTyped };
 }
@@ -72,7 +73,7 @@ function useSend(play: Play) {
         hint: '',
         thinking: true,
         line: maxLines.thinking,
-        pose: 'idle',
+        pose: 'tired',
         words: spokenWords(said),
       });
       const counted = await submitDay(said);
@@ -90,6 +91,7 @@ function useSend(play: Play) {
         return;
       }
       await playTally(cue, onboardingState().draft, cue.look.colony);
+      if (cue.alive()) await playWins(cue);
     });
   };
   return {
@@ -99,7 +101,10 @@ function useSend(play: Play) {
     },
     example: () => {
       fillExampleDay();
-      play((cue) => playTally(cue, onboardingState().draft, cue.look.colony));
+      play(async (cue) => {
+        await playTally(cue, onboardingState().draft, cue.look.colony);
+        if (cue.alive()) await playWins(cue);
+      });
     },
   };
 }
@@ -107,7 +112,7 @@ function useSend(play: Play) {
 function listen(cue: Cue, how: 'speak' | 'type') {
   cue.patch({
     line: '',
-    pose: 'open',
+    pose: 'tired',
     listening: true,
     typing: how === 'type',
     hint: how === 'type' ? 'Typing…' : 'Listening…',

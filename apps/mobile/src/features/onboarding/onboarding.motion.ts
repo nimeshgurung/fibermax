@@ -23,12 +23,10 @@ export const sceneLayout = {
   colonyBottom: 500,
   chipColumnTop: 198,
   chipColumnGap: 46,
-  chipRowTop: 157 + 16 + 18 * 0.84,
-  chipRowScale: 0.84,
-  chipRowGap: 8,
-  chipRowPitch: 36,
-  rowWidth: 350,
-  cardTopGap: 16,
+  mouthShare: 0.63,
+  forkShare: 0.36,
+  cardsTop: 140,
+  cardSeedWidth: 96,
   cardGap: 12,
   miniTop: 157 + 16 + 22,
   miniPitch: 52,
@@ -44,33 +42,22 @@ export const introBeats = {
 
 export const askBeats = {
   listenSettle: 420,
-  afterWords: 380,
-  hitGap: 190,
-  afterHits: 480,
+  afterWords: 260,
+  hitGap: 110,
+  afterHits: 300,
 } as const;
 
 export const tallyBeats = {
-  betweenChips: 110,
-  afterChips: 420,
-  peckish: 1600,
-  settleJoy: 900,
+  betweenChips: 90,
+  afterChips: 260,
+  betweenBites: 280,
+  afterMeal: 320,
+  verdict: 2200,
 } as const;
 
 export const tweaksBeats = {
   gather: 700,
   betweenCards: 260,
-  settleJoy: 900,
-} as const;
-
-export const finishBeats = {
-  beforeFlight: 520,
-  flightStagger: 140,
-  beforeLater: 520,
-  pillsAfter: 330,
-  pillStagger: 110,
-  locksAfter: 420,
-  lockGap: 380,
-  hold: 820,
 } as const;
 
 export const maxMoves = {
@@ -80,15 +67,12 @@ export const maxMoves = {
   listenKick: 0.8,
   wordHitKick: 0.9,
   chipLandKick: -1.1,
+  swallowKick: -2.4,
+  chewKick: -2,
+  settleKick: -1.6,
+  biteKick: -1.1,
   peckishKick: -1.4,
-  winsJump: 330,
   stepKick: 0.8,
   cardKick: -1.2,
   okJump: 340,
-  keenKick: 1.4,
-  calmKick: -1.2,
-  keenJump: 360,
-  steadyJump: 220,
-  savedJump: 300,
-  tabKick: -0.8,
 } as const;
