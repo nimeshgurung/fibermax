@@ -49,10 +49,6 @@ export const dayMeals = [
 
 export const flowSteps = [...dayMeals.map((meal) => meal.name), 'Swaps', 'Plan'] as const;
 
-export function mealStep(meal: number): string {
-  return `${flowSteps[meal] ?? ''} · ${meal + 1} of ${flowSteps.length}`;
-}
-
 export const exampleSaid =
   'Usually porridge for breakfast, a ham sandwich at lunch, pasta for tea, and crisps in the afternoon.';
 

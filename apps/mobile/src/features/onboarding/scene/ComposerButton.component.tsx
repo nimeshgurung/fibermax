@@ -1,16 +1,27 @@
 import {
   Icon,
   Pressable,
+  Text,
   hapticForInteraction,
+  usePrefersReducedMotion,
   useTheme,
   withAlpha,
 } from '@fibermax/design-system';
+import { useEffect } from 'react';
 import { View } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  cancelAnimation,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useScene } from './scene.context';
+import { useFedColors } from './useFedColors.hook';
 
-export type ComposerMode = 'mic' | 'listening' | 'send';
+export type ComposerMode = 'mic' | 'listening' | 'send' | 'next';
 
 type ComposerButtonProps = {
   mode: ComposerMode;
@@ -18,18 +29,20 @@ type ComposerButtonProps = {
   onPress: () => void;
 };
 
-const BUTTON = { size: 44, halo: 9, haloAlpha: 0.32, disabledFade: 0.4 } as const;
-const LABEL = { mic: 'Speak', listening: 'Done talking', send: 'Feed Max' } as const;
+const BUTTON = { size: 46, halo: 9, haloAlpha: 0.3, disabledFade: 0.4, nextPad: 20 } as const;
+const BREATH = { ms: 1700, reach: 3.5 } as const;
+const GLOW = { y: 4, blur: 10, alpha: 0.38 } as const;
+const LABEL = { mic: 'Speak', listening: 'Done talking', send: 'Feed Max', next: 'Next' } as const;
 const GLYPH = { mic: 'mic', listening: 'check', send: 'arrow-up' } as const;
 
 function MicFill() {
-  const { color } = useTheme();
+  const fed = useFedColors();
   return (
     <Svg width={BUTTON.size} height={BUTTON.size}>
       <Defs>
         <LinearGradient id="onboarding-mic" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset={0} stopColor={color.primary} />
-          <Stop offset={1} stopColor={color.deep} />
+          <Stop offset={0} stopColor={fed.brand} />
+          <Stop offset={1} stopColor={fed.deep} />
         </LinearGradient>
       </Defs>
       <Rect width={BUTTON.size} height={BUTTON.size} fill="url(#onboarding-mic)" />
@@ -37,25 +50,55 @@ function MicFill() {
   );
 }
 
-export function ComposerButton({ mode, disabled, onPress }: ComposerButtonProps) {
-  const { color } = useTheme();
+function useHalo(mode: ComposerMode, resting: boolean) {
   const { level } = useScene();
+  const reduceMotion = usePrefersReducedMotion();
+  const breath = useSharedValue(0);
+  const breathing = mode === 'mic' && resting && !reduceMotion;
+  useEffect(() => {
+    if (!breathing) {
+      cancelAnimation(breath);
+      breath.set(withTiming(0, { duration: 200 }));
+      return;
+    }
+    breath.set(
+      withRepeat(
+        withTiming(1, { duration: BREATH.ms, easing: Easing.inOut(Easing.sin) }),
+        -1,
+        true,
+      ),
+    );
+  }, [breath, breathing]);
   const listening = mode === 'listening';
-  const haloStyle = useAnimatedStyle(() => {
-    const spread = (listening ? level.get() : 0) * BUTTON.halo;
+  return useAnimatedStyle(() => {
+    const spread = listening ? level.get() * BUTTON.halo : breath.get() * BREATH.reach;
     return { transform: [{ scale: (BUTTON.size + spread * 2) / BUTTON.size }] };
   });
-  const round = { width: BUTTON.size, height: BUTTON.size, borderRadius: BUTTON.size / 2 };
+}
+
+export function ComposerButton({ mode, disabled, onPress }: ComposerButtonProps) {
+  const { color } = useTheme();
+  const fed = useFedColors();
+  const haloStyle = useHalo(mode, !disabled);
+  const voice = mode === 'mic' || mode === 'listening';
+  const shape = {
+    minWidth: BUTTON.size,
+    height: BUTTON.size,
+    borderRadius: BUTTON.size / 2,
+  };
+  const round = { ...shape, width: BUTTON.size };
 
   return (
-    <View style={[round, { opacity: disabled ? BUTTON.disabledFade : 1 }]}>
-      <Animated.View
-        style={[
-          round,
-          { position: 'absolute', backgroundColor: withAlpha(color.primary, BUTTON.haloAlpha) },
-          haloStyle,
-        ]}
-      />
+    <View style={[shape, { opacity: disabled ? BUTTON.disabledFade : 1 }]}>
+      {voice ? (
+        <Animated.View
+          style={[
+            round,
+            { position: 'absolute', backgroundColor: withAlpha(fed.brand, BUTTON.haloAlpha) },
+            haloStyle,
+          ]}
+        />
+      ) : null}
       <Pressable
         haptic={hapticForInteraction.primaryAction}
         disabled={disabled}
@@ -63,26 +106,43 @@ export function ComposerButton({ mode, disabled, onPress }: ComposerButtonProps)
         accessibilityState={{ disabled }}
         onPress={onPress}
         style={[
-          round,
+          shape,
           {
-            overflow: 'hidden',
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: color.text,
+            paddingHorizontal: mode === 'next' ? BUTTON.nextPad : 0,
+            backgroundColor: voice ? fed.deep : color.text,
+            boxShadow: voice
+              ? [
+                  {
+                    offsetX: 0,
+                    offsetY: GLOW.y,
+                    blurRadius: GLOW.blur,
+                    color: withAlpha(fed.deep, GLOW.alpha),
+                  },
+                ]
+              : [],
           },
         ]}
       >
-        {mode === 'send' ? null : (
-          <View style={{ position: 'absolute', inset: 0 }}>
+        {voice ? (
+          <View style={[round, { position: 'absolute', overflow: 'hidden' }]}>
             <MicFill />
           </View>
+        ) : null}
+        {mode === 'next' ? (
+          <Text variant="sceneBubble" ink={color.surfaceRaised}>
+            Next
+          </Text>
+        ) : (
+          <Icon
+            name={GLYPH[mode]}
+            size="lg"
+            weight="medium"
+            ink={voice ? color.surfaceRaised : undefined}
+            color="surfaceRaised"
+          />
         )}
-        <Icon
-          name={GLYPH[mode]}
-          size="lg"
-          weight="medium"
-          color={mode === 'send' ? 'surfaceRaised' : 'onPrimaryStrong'}
-        />
       </Pressable>
     </View>
   );

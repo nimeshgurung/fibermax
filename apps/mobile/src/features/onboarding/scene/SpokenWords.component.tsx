@@ -88,7 +88,7 @@ function useWordsBox() {
   });
 }
 
-export function SpokenWords({ foods }: { foods: readonly TallyFood[] }) {
+export function SpokenWords() {
   const { look, noteWord } = useScene();
   const rowRef = useRef({ x: 0, y: 0 });
   const box = useWordsBox();
@@ -133,7 +133,7 @@ export function SpokenWords({ foods }: { foods: readonly TallyFood[] }) {
           <Word
             key={word.key}
             word={word}
-            food={word.food === null ? undefined : foods[word.food]}
+            food={word.food === null ? undefined : look.chips[word.food]}
             onLayout={(layout) => {
               remember(word, layout);
             }}

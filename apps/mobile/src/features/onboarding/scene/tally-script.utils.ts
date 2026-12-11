@@ -3,7 +3,6 @@ import type { TallyFood } from '@fibermax/api-contract';
 import {
   dayMeals,
   emptyDayProgress,
-  mealStep,
   maxLines,
   type ColonyMeal,
   wellFedProgress,
@@ -24,6 +23,7 @@ import {
   sumGrams,
   verdictLine,
 } from '../onboarding.utils';
+import { startDay } from '../onboarding.store';
 import { jump, kick, later } from './cue.utils';
 import type { Cue } from './cue.utils';
 import { feedMax, maxPoint, tenth } from './feed-script.utils';
@@ -49,16 +49,17 @@ export function askMeal(cue: Cue, meal: number, grams: number, line?: string) {
     pose: restPose(grams, dailyGoalGrams),
     line: line ?? dayMeals[meal]?.ask ?? '',
     step: 'ask',
-    hint: mealStep(meal),
     listening: false,
     thinking: false,
     typing: false,
+    review: false,
     words: [],
     chips: [],
   });
 }
 
 export function showAsk(cue: Cue) {
+  startDay();
   cue.patch({
     colony: [],
     burst: null,

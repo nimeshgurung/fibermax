@@ -3,7 +3,13 @@ import type { TallyFood, Tweak } from '@fibermax/api-contract';
 import { useSyncExternalStore } from 'react';
 import { requestTally, requestTweaks } from '@/shared/api';
 import { sampleProfile, updateProfile } from '@/shared/profile';
-import { exampleFoods, exampleReply, exampleSaid, exampleTweaks } from './onboarding.constants';
+import {
+  dayMeals,
+  exampleFoods,
+  exampleReply,
+  exampleSaid,
+  exampleTweaks,
+} from './onboarding.constants';
 import type { Pace } from './onboarding.constants';
 import { capSaid, keptTweaks, sumGrams } from './onboarding.utils';
 
@@ -44,8 +50,17 @@ function dayOf(answers: readonly MealAnswer[]) {
   };
 }
 
+const noAnswer: MealAnswer = { said: '', foods: [] };
+
+function withAnswer(answers: readonly MealAnswer[], meal: number, answer: MealAnswer) {
+  const length = Math.max(answers.length, meal + 1);
+  return Array.from({ length }, (_, index) =>
+    index === meal ? answer : (answers[index] ?? noAnswer),
+  );
+}
+
 const exampleDraft: OnboardingDraft = {
-  ...dayOf([{ said: exampleSaid, foods: exampleFoods }]),
+  ...dayOf(withAnswer([{ said: exampleSaid, foods: exampleFoods }], dayMeals.length - 1, noAnswer)),
   reply: exampleReply,
   tweaks: exampleTweaks,
   skipped: [],
@@ -97,7 +112,6 @@ const nothingHeard = { foods: [] as readonly TallyFood[], reply: '' };
 export async function submitMeal(said: string, meal: number): Promise<MealAnswer | null> {
   const attempt = ++tallyAttempt;
   const spoken = capSaid(said);
-  const earlier = state.draft.answers.slice(0, meal);
   setState({ tally: 'loading' });
   try {
     const tally = spoken.length < tallySaidLength.min ? nothingHeard : await requestTally(spoken);
@@ -109,7 +123,7 @@ export async function submitMeal(said: string, meal: number): Promise<MealAnswer
       tweaks: 'idle',
       draft: {
         ...state.draft,
-        ...dayOf([...earlier, answer]),
+        ...dayOf(withAnswer(state.draft.answers, meal, answer)),
         reply: tally.reply,
         tweaks: null,
         skipped: [],
@@ -122,19 +136,18 @@ export async function submitMeal(said: string, meal: number): Promise<MealAnswer
   }
 }
 
-export function rewindDay(meal: number) {
+export function startDay() {
   tallyAttempt += 1;
   tweaksAttempt += 1;
   setState({
     tally: 'idle',
     tweaks: 'idle',
-    draft: {
-      ...state.draft,
-      ...dayOf(state.draft.answers.slice(0, meal)),
-      tweaks: null,
-      skipped: [],
-    },
+    draft: { ...state.draft, ...dayOf([]), reply: '', tweaks: null, skipped: [] },
   });
+}
+
+export function foodsThrough(meal: number): readonly TallyFood[] {
+  return dayOf(state.draft.answers.slice(0, meal + 1)).foods;
 }
 
 function tweakFoods(foods: readonly TallyFood[]): readonly TallyFood[] {

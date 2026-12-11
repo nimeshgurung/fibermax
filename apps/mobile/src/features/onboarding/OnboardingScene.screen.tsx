@@ -40,6 +40,8 @@ function useStage() {
       listening: ask.voice.phase === 'listening',
       busy: look.thinking || ask.voice.phase === 'connecting' || ask.voice.phase === 'finishing',
       typed: ask.typed,
+      visit: ask.visit,
+      review: ask.review,
       onTyped: ask.onTyped,
       onSpeak: ask.speak,
       onType: ask.type,
@@ -65,33 +67,37 @@ function useStage() {
       plan.viewPlan(turner);
     },
   };
-  const asking = look.step === 'ask' && ask.voice.phase === 'idle' && !look.thinking;
   return {
     actions,
     toSwaps: pages.toSwaps,
-    foods: draft.foods,
-    ...backFrom(look.step, { ...pages, toMeal: ask.back, asking: asking && look.meal > 0 }),
+    back: backTurn(look, { ...pages, toMeal: ask.back, asking: ask.voice.phase === 'idle' }),
     toggle: (id: string) => {
       plan.toggle(id, patch);
     },
   };
 }
 
+function backTurn(look: SceneLook, backs: Backs) {
+  const asking = backs.asking && look.step === 'ask' && !look.thinking && look.meal > 0;
+  const meals = !look.dayKnown && look.step !== 'plan' && look.step !== 'join';
+  return { shown: !meals || look.meal > 0, ...backFrom(look.step, { ...backs, asking }) };
+}
+
 type Backs = { toSwaps: () => void; toPlan: () => void; toMeal: () => void; asking: boolean };
 
 function backFrom(step: SceneLook['step'], backs: Backs) {
-  if (step === 'join') return { canGoBack: true, back: backs.toPlan };
-  if (step === 'plan') return { canGoBack: true, back: backs.toSwaps };
-  return { canGoBack: step === 'tweaks' || backs.asking, back: backs.toMeal };
+  if (step === 'join') return { ready: true, onPress: backs.toPlan };
+  if (step === 'plan') return { ready: true, onPress: backs.toSwaps };
+  return { ready: step === 'tweaks' || backs.asking, onPress: backs.toMeal };
 }
 
 function SceneStage() {
-  const { actions, toSwaps, foods, canGoBack, back, toggle } = useStage();
+  const { actions, toSwaps, back, toggle } = useStage();
   return (
     <View style={{ flex: 1, overflow: 'hidden' }}>
       <ScreenBackground />
       <SceneColony />
-      <SpokenWords foods={foods} />
+      <SpokenWords />
       <SceneHeads />
       <PlanPage onSwaps={toSwaps} onPlan={actions.viewPlan} />
       <ScenePanel actions={actions} />
@@ -108,7 +114,7 @@ function SceneStage() {
           />
         )}
       </SwapsPage>
-      <StepHeader canGoBack={canGoBack} onBack={back} />
+      <StepHeader back={back} />
     </View>
   );
 }

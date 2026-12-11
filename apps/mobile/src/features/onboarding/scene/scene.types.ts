@@ -35,8 +35,8 @@ export type SceneLook = {
   step: StepName | null;
   trouble: Trouble;
   head: HeadName;
-  hint: string;
   typing: boolean;
+  review: boolean;
   words: readonly SpokenWord[];
   picked: boolean;
   colony: readonly ColonyMeal[];

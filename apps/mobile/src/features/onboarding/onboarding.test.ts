@@ -8,10 +8,11 @@ import {
   fillExampleDay,
   fillExampleTweaks,
   finishOnboarding,
+  foodsThrough,
   loadTweaks,
   onboardingState,
   resetOnboarding,
-  rewindDay,
+  startDay,
   submitMeal,
   toggleTweak,
 } from '.';
@@ -38,7 +39,6 @@ vi.mock('react-native-gesture-handler', () => ({}));
 vi.mock('expo-router', () => ({}));
 vi.mock('@/features/plan', () => ({}));
 vi.mock('@/features/today', () => ({}));
-vi.mock('@/shared/navigation', () => ({}));
 vi.mock('@siteed/audio-studio', () => ({}));
 vi.mock('expo-blur', () => ({}));
 vi.mock('react-native-svg', () => ({ Path: 'Path' }));
@@ -125,9 +125,28 @@ describe('onboarding flow', () => {
       foods: [...lentilDay.foods, pasta],
       baseGrams: 13,
     });
+  });
 
-    rewindDay(1);
-    expect(onboardingState().draft).toMatchObject({ said, foods: lentilDay.foods, baseGrams: 9 });
+  it('keeps every answer when looking back, and knows the day as it stood after each meal', async () => {
+    const pasta = { words: 'pasta', label: 'Pasta', grams: 3.5, group: 'grains' } as const;
+    api.requestTally
+      .mockResolvedValueOnce(lentilDay)
+      .mockResolvedValueOnce({ foods: [pasta], totalGrams: 3.5, reply: 'Tasty.' });
+
+    startDay();
+    expect(onboardingState().draft.answers).toEqual([]);
+    await submitMeal(said, 0);
+    await submitMeal('Then pasta for tea.', 1);
+
+    expect(foodsThrough(0)).toEqual(lentilDay.foods);
+    expect(foodsThrough(1)).toEqual([...lentilDay.foods, pasta]);
+    expect(onboardingState().draft).toMatchObject({
+      answers: [
+        { said, foods: lentilDay.foods },
+        { said: 'Then pasta for tea.', foods: [pasta] },
+      ],
+      baseGrams: 13,
+    });
   });
 
   it('highlights the food that was named, even after a letter whose lower case is longer', () => {

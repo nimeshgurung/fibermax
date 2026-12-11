@@ -4,10 +4,11 @@ export {
   fillExampleDay,
   fillExampleTweaks,
   finishOnboarding,
+  foodsThrough,
   loadTweaks,
   onboardingState,
   resetOnboarding,
-  rewindDay,
+  startDay,
   submitMeal,
   toggleTweak,
 } from './onboarding.store';
