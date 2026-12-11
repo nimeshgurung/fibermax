@@ -33,6 +33,14 @@
         "wrangler": "4.173.0",
       },
     },
+    "apps/app-host": {
+      "name": "@fibermax/app-host",
+      "devDependencies": {
+        "@types/node": "24.10.1",
+        "typescript": "6.0.3",
+        "vitest": "4.0.15",
+      },
+    },
     "apps/landing": {
       "name": "@fibermax/landing",
       "dependencies": {
@@ -525,6 +533,8 @@
     "@fibermax/api": ["@fibermax/api@workspace:apps/api"],
 
     "@fibermax/api-contract": ["@fibermax/api-contract@workspace:packages/api-contract"],
+
+    "@fibermax/app-host": ["@fibermax/app-host@workspace:apps/app-host"],
 
     "@fibermax/design-system": ["@fibermax/design-system@workspace:packages/design-system"],
 
