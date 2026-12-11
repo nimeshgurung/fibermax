@@ -116,54 +116,31 @@ function HabitLine({ tweak, todayIndex }: { tweak: PlanTweak; todayIndex: number
   );
 }
 
+const FILL = { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 } as const;
+
 function CardFace({ chip, locked }: { chip: string; locked: boolean }) {
   const ink = usePlanInk();
-  if (locked) {
-    return (
-      <View
-        style={{
-          position: 'absolute',
-          left: 0,
-          top: 0,
-          right: 0,
-          bottom: 0,
-          overflow: 'hidden',
-          borderRadius: CARD_RADIUS,
-        }}
-      >
+  return (
+    <View style={[FILL, { overflow: 'hidden', borderRadius: CARD_RADIUS }]}>
+      {locked ? (
         <VerticalGradient
-          style={{
-            position: 'absolute',
-            left: 0,
-            top: 0,
-            right: 0,
-            bottom: 0,
-            transform: [{ rotate: '-30deg' }, { scale: 1.6 }],
-          }}
+          style={[FILL, { transform: [{ rotate: '-30deg' }, { scale: 1.6 }] }]}
           stops={[
             { offset: 0, colour: chip },
             { offset: 1, colour: mix(chip, fixedColors.black, LOCKED_DEPTH) },
           ]}
         />
-      </View>
-    );
-  }
-  return (
-    <VerticalGradient
-      style={{
-        position: 'absolute',
-        left: 0,
-        top: 0,
-        right: 0,
-        bottom: 0,
-        borderRadius: CARD_RADIUS,
-      }}
-      stops={[
-        { offset: 0, colour: ink.tinted(chip, 0.1) },
-        { offset: 0.62, colour: ink.card },
-        { offset: 1, colour: ink.card },
-      ]}
-    />
+      ) : (
+        <VerticalGradient
+          style={FILL}
+          stops={[
+            { offset: 0, colour: ink.tinted(chip, 0.1) },
+            { offset: 0.62, colour: ink.card },
+            { offset: 1, colour: ink.card },
+          ]}
+        />
+      )}
+    </View>
   );
 }
 
