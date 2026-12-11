@@ -25,6 +25,7 @@ const tabIcons: Readonly<Record<string, IconName>> = {
   today: 'calendar',
   plan: 'vine',
   collections: 'jar',
+  challenges: 'cups',
 };
 
 function TabChrome({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {

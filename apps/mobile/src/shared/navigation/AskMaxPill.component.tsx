@@ -30,7 +30,8 @@ function useMiniStyles(restWidth: number) {
 
 export function AskMaxPill() {
   const theme = useTheme();
-  const asking = usePathname() === '/ask-max';
+  const path = usePathname();
+  const asking = path === '/ask-max' || path.startsWith('/challenges/');
   const [labelWidth, setLabelWidth] = useState(0);
   const restWidth = labelWidth
     ? Math.round(askPillGeometry.textLeft + labelWidth + askPillGeometry.restPad)
@@ -38,7 +39,7 @@ export function AskMaxPill() {
   const mini = useMiniStyles(restWidth);
   return (
     <View
-      pointerEvents="box-none"
+      pointerEvents={asking ? 'none' : 'box-none'}
       style={{
         opacity: asking ? 0 : 1,
         position: 'absolute',
