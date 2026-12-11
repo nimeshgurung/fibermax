@@ -3,7 +3,7 @@ import { freeSpot, turnedBox } from './sticker-layout.utils';
 import type { Box } from './sticker-layout.utils';
 
 const STICKERS = '.fp-decal, .fp-food li, .fp-plate';
-const SOLID = '.fp-hero, .fp-top > *, .fp-cta';
+const SOLID = '.fp-hero, .fp-top > *, .fp-cta, .ch-panel';
 const DESKTOP = '(min-width: 960px)';
 const WIGGLE = 3;
 

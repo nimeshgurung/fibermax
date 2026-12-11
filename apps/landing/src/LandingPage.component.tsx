@@ -1,4 +1,5 @@
 import { AppFrame } from './sections/app-frame';
+import { Challenges } from './sections/challenges';
 import { FeedPop, StoreBadges } from './sections/feed-pop';
 import { usePhone } from './shared/phone';
 
@@ -11,6 +12,7 @@ export function LandingPage() {
         <FeedPop link={link} controls={controls} />
         <AppFrame frameRef={frameRef} />
       </main>
+      <Challenges controls={controls} />
       <StoreBadges controls={controls} />
     </>
   );

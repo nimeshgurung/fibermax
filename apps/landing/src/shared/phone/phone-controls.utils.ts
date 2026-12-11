@@ -1,4 +1,12 @@
+type ChallengeNav = {
+  depth: number;
+  top: string | null;
+  push: (id: string) => Promise<void>;
+  back: () => Promise<void>;
+};
+
 type PrototypeApi = {
+  challenges: { nav: ChallengeNav };
   state: () => { phase: string };
   speak: () => Promise<void>;
   photo: () => Promise<void>;
@@ -19,6 +27,7 @@ export type PhoneControls = {
   snapPlate: () => boolean;
   paint: (index: number) => void;
   invite: (text: string) => void;
+  openChallenge: (id: string) => boolean;
 };
 
 const apiOf = (frame: HTMLIFrameElement) => {
@@ -36,6 +45,19 @@ const pause = (ms: number) =>
 const call = (frame: HTMLIFrameElement, action: 'photo' | 'snap') => {
   void apiOf(frame)?.[action]?.();
 };
+
+async function showChallenge(nav: ChallengeNav, id: string) {
+  while (nav.depth && nav.top !== id) await nav.back();
+  await nav.push(id);
+}
+
+function openChallenge(frame: HTMLIFrameElement, id: string) {
+  const nav = apiOf(frame)?.challenges?.nav;
+  if (!nav) return false;
+  frame.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  void showChallenge(nav, id);
+  return true;
+}
 
 function snapPlate(frame: HTMLIFrameElement) {
   if (!atHome(apiOf(frame))) return false;
@@ -55,6 +77,7 @@ export function phoneControls(frame: HTMLIFrameElement): PhoneControls {
       return true;
     },
     snapPlate: () => snapPlate(frame),
+    openChallenge: (id) => openChallenge(frame, id),
     paint: (index) => {
       apiOf(frame)?.palette?.(index);
     },
