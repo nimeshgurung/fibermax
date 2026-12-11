@@ -12,3 +12,4 @@ export { setTabChromeHidden } from './tab-chrome.store';
 export { useAskPillCollapse } from './useAskPillCollapse.hook';
 export { GlassBackdrop } from './GlassBackdrop.component';
 export { HeaderBlur } from './HeaderBlur.component';
+export { setStatusBarOverDark } from './status-bar.store';

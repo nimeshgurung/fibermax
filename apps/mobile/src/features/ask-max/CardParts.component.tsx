@@ -11,8 +11,10 @@ import type { PlantColour } from '@fibermax/design-system';
 import type { ComponentProps, ReactNode } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Swap } from './ask-max.data';
 import { MaxAvatar, PlantTile, ThinkingDots } from './IslandParts.component';
+import { islandGeometry } from './useIslandShape.hook';
 import { useBalancedWidth } from './useBalancedWidth.hook';
 
 export const white = (alpha: number) => withAlpha(fixedColors.white, alpha);
@@ -186,9 +188,13 @@ export function CardButtons({ children }: { children: ReactNode }) {
   return <View style={{ marginTop: 16, flexDirection: 'row', gap: 10 }}>{children}</View>;
 }
 
+const BODY_TOP = 11;
+
 export function CardBody({ children }: { children: ReactNode }) {
+  const { top } = useSafeAreaInsets();
+  const paddingTop = Math.max(BODY_TOP, top - islandGeometry.top);
   return (
-    <View style={{ width: 370, paddingTop: 11, paddingHorizontal: 16, paddingBottom: 16 }}>
+    <View style={{ width: 370, paddingTop, paddingHorizontal: 16, paddingBottom: 16 }}>
       {children}
     </View>
   );

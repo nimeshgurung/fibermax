@@ -1,8 +1,8 @@
 import { choreography, usePrefersReducedMotion } from '@fibermax/design-system';
-import { Stack, useRootNavigationState } from 'expo-router';
+import { useRootNavigationState } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { closeScreen } from '@/shared/navigation';
+import { closeScreen, setStatusBarOverDark } from '@/shared/navigation';
 import { nextAsk } from './ask-max.store';
 import type { CardActions } from './ask-max.types';
 import { answerFor, kindFor, questionFor } from './ask-max.utils';
@@ -96,11 +96,15 @@ function useAskRun() {
 
 export function AskMaxScreen() {
   const { island, pill, flight, actions } = useAskRun();
+  const cardOut = island.mode === 'card';
+  useEffect(() => {
+    setStatusBarOverDark(cardOut);
+    return () => {
+      setStatusBarOverDark(false);
+    };
+  }, [cardOut]);
   return (
     <View testID="ask-max-screen" style={StyleSheet.absoluteFill}>
-      <Stack.Screen
-        options={{ statusBarHidden: island.mode !== 'rest', statusBarAnimation: 'fade' }}
-      />
       <AskPill pill={pill} />
       <FlightText flight={flight} />
       <IslandView island={island} actions={actions} />

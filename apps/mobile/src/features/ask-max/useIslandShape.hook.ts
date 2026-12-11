@@ -14,9 +14,9 @@ type IslandShape = { w: number; h: number; r: number };
 type SpringName = Parameters<typeof springConfig>[0];
 
 export const islandGeometry = {
-  top: 11,
-  rest: { w: 122, h: 35, r: 20 },
-  think: { w: 180, h: 35, r: 20 },
+  top: 14,
+  rest: { w: 125, h: 37, r: 18.5 },
+  think: { w: 180, h: 37, r: 18.5 },
   cardWidth: 370,
   cardCorner: 42,
 } as const;
