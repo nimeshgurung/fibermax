@@ -5,7 +5,7 @@ import { updateProfile, useProfile } from '@/shared/profile';
 import { swaps } from './ask-max.data';
 import type { Swap } from './ask-max.data';
 import { markActive, useAskState } from './ask-max.store';
-import { weekOf } from './ask-max.utils';
+import { swappedTweaks, weekOf, withTweak } from './ask-max.utils';
 import type { AskPlan } from './ask-max.utils';
 
 const toTweak = (swap: Swap): Tweak => ({
@@ -38,13 +38,11 @@ export function useAskPlan() {
     [meals.weekPlants],
   );
   const add = (swap: Swap) => {
-    updateProfile({ tweaks: [...profile.tweaks, toTweak(swap)] });
+    updateProfile({ tweaks: withTweak(profile.tweaks, toTweak(swap)) });
     markActive(swap.id);
   };
   const swapIn = (old: Swap, next: Swap) => {
-    updateProfile({
-      tweaks: profile.tweaks.map((tweak) => (tweak.id === old.id ? toTweak(next) : tweak)),
-    });
+    updateProfile({ tweaks: swappedTweaks(profile.tweaks, old.id, toTweak(next)) });
     markActive(next.id, old.id);
   };
   return { plan, week, add, swapIn };

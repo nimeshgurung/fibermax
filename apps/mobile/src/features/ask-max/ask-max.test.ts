@@ -1,8 +1,10 @@
+import type { Tweak } from '@fibermax/api-contract';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { swaps } from './ask-max.data';
 import { nextBalancedFit } from './balanced-width.utils';
 import {
+  activated,
   answerFor,
   daysSoFar,
   fitText,
@@ -13,10 +15,12 @@ import {
   suggestionAt,
   swapCard,
   swapFit,
+  swappedTweaks,
   varietyHead,
   varietyPicks,
   varietySub,
   weekOf,
+  withTweak,
 } from './ask-max.utils';
 import type { AskPlan } from './ask-max.utils';
 
@@ -144,6 +148,41 @@ describe('ask max under any plan', () => {
           if (answer.type === 'suggest') expect(() => suggestionAt(answer)).not.toThrow();
           expect(questionFor(kind, picked).length).toBeGreaterThan(0);
         }
+      }),
+      { seed: 20261211, numRuns: 400 },
+    );
+  });
+});
+
+describe('ask max taps', () => {
+  const tweakOf = (id: string): Tweak => ({
+    id,
+    title: id,
+    why: id,
+    grams: 2,
+    group: 'legumes',
+    replaces: null,
+  });
+  const anyTap = fc.record({
+    id: fc.constantFrom('pear', 'lentils', 'kiwi', 'flax'),
+    replaced: fc.option(fc.constantFrom('pear', 'beans', 'flax'), { nil: undefined }),
+  });
+
+  it('keeps one tweak and one active entry per swap however often it is tapped', () => {
+    fc.assert(
+      fc.property(fc.array(anyTap, { maxLength: 12 }), (taps) => {
+        let tweaks = [tweakOf('flax'), tweakOf('beans')];
+        let state = { active: ['pear'] as readonly string[], declined: [] as readonly string[] };
+        for (const tap of taps) {
+          tweaks = tap.replaced
+            ? swappedTweaks(tweaks, tap.replaced, tweakOf(tap.id))
+            : withTweak(tweaks, tweakOf(tap.id));
+          state = activated(state, tap.id, tap.replaced);
+        }
+        const ids = tweaks.map((tweak) => tweak.id);
+        expect(new Set(ids).size).toBe(ids.length);
+        expect(new Set(state.active).size).toBe(state.active.length);
+        expect(new Set(state.declined).size).toBe(state.declined.length);
       }),
       { seed: 20261211, numRuns: 400 },
     );

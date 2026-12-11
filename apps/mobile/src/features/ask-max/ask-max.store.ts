@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { activated } from './ask-max.utils';
 
 type AskState = {
   asked: Readonly<Record<string, number>>;
@@ -29,11 +30,7 @@ export function nextAsk(tab: string): number {
 }
 
 export function markActive(id: string, replaced?: string) {
-  const kept = current.active.filter((entry) => entry !== replaced);
-  publish({
-    active: [...kept, id],
-    declined: replaced ? [...current.declined, replaced] : current.declined,
-  });
+  publish(activated(current, id, replaced));
 }
 
 export function useAskState(): AskState {

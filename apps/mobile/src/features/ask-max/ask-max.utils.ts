@@ -1,3 +1,4 @@
+import type { Tweak } from '@fibermax/api-contract';
 import type { PlantColour } from '@fibermax/design-system';
 import {
   askFallback,
@@ -223,4 +224,25 @@ export function coloursLabel(had: readonly string[], missing: readonly string[])
 export function kindFor(tab: string, asked: number): AskKind {
   const order = askOrder[tab] ?? askFallback;
   return order[asked % order.length] ?? 'suggest';
+}
+
+export function withTweak(tweaks: readonly Tweak[], tweak: Tweak): Tweak[] {
+  if (tweaks.some((entry) => entry.id === tweak.id)) return [...tweaks];
+  return [...tweaks, tweak];
+}
+
+export function swappedTweaks(tweaks: readonly Tweak[], oldId: string, next: Tweak): Tweak[] {
+  if (tweaks.some((entry) => entry.id === next.id)) return [...tweaks];
+  return tweaks.map((tweak) => (tweak.id === oldId ? next : tweak));
+}
+
+export function activated(
+  state: { active: readonly string[]; declined: readonly string[] },
+  id: string,
+  replaced?: string,
+) {
+  const active = [...state.active.filter((entry) => entry !== replaced && entry !== id), id];
+  const declined =
+    replaced && !state.declined.includes(replaced) ? [...state.declined, replaced] : state.declined;
+  return { active, declined };
 }
