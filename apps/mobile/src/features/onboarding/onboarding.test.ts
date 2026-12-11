@@ -1,10 +1,12 @@
 import { tallyRequestSchema } from '@fibermax/api-contract';
 import type { TallyResponse, Tweak } from '@fibermax/api-contract';
+import fc from 'fast-check';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { exampleFoods, exampleSaid, exampleTweaks } from './onboarding.constants';
-import { liveWords, splitSaid } from './onboarding.utils';
+import { liveWords, splitSaid, sumGrams } from './onboarding.utils';
 import {
   choosePace,
+  dayRows,
   fillExampleDay,
   fillExampleTweaks,
   finishOnboarding,
@@ -147,6 +149,45 @@ describe('onboarding flow', () => {
       ],
       baseGrams: 13,
     });
+  });
+
+  it('lists the day so far so that its rows always add up to the fibre shown, whatever was eaten', async () => {
+    const anyFood = fc.record({
+      words: fc.constant('food'),
+      label: fc.string({ unit: 'grapheme', maxLength: 24 }),
+      grams: fc.integer({ min: 0, max: 150 }).map((tenths) => tenths / 10),
+      group: fc.constantFrom('grains', 'fruit', 'legumes'),
+    });
+    const anyMeal = fc.record({
+      said: fc.string({ unit: 'grapheme', maxLength: 700 }),
+      foods: fc.array(anyFood, { maxLength: 9 }),
+    });
+    const shown = (grams: number) => Math.round(Math.round(grams * 10) / 10);
+
+    await fc.assert(
+      fc.asyncProperty(fc.array(anyMeal, { minLength: 1, maxLength: 4 }), async (meals) => {
+        api.requestTally.mockReset();
+        startDay();
+        for (const [index, meal] of meals.entries()) {
+          api.requestTally.mockResolvedValue({ foods: meal.foods, totalGrams: 0, reply: '' });
+          await submitMeal(meal.said, index);
+        }
+        const { answers, foods, baseGrams } = onboardingState().draft;
+
+        meals.forEach((_, index) => {
+          const rows = dayRows(answers, index);
+          const through = foodsThrough(index);
+          expect(rows.map((row) => row.said)).toEqual(
+            answers.slice(0, index + 1).map((answer) => answer.said),
+          );
+          expect(rows.every((row) => row.grams >= 0)).toBe(true);
+          expect(sumGrams(rows)).toBe(shown(sumGrams(through)));
+          expect(foods.slice(0, through.length)).toEqual(through);
+        });
+        expect(sumGrams(dayRows(answers, meals.length - 1))).toBe(baseGrams);
+        expect(onboardingState().draft.answers).toBe(answers);
+      }),
+    );
   });
 
   it('highlights the food that was named, even after a letter whose lower case is longer', () => {

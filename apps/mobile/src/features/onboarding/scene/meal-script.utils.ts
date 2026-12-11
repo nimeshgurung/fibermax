@@ -9,7 +9,7 @@ import {
   maxLines,
 } from '../onboarding.constants';
 import { foodKind } from '../food-kinds.utils';
-import { askBeats, maxMoves } from '../onboarding.motion';
+import { askBeats, dayStop, maxMoves } from '../onboarding.motion';
 import {
   fillExampleDay,
   foodsThrough,
@@ -119,6 +119,7 @@ export async function playAnswer(cue: Cue, said: string, asked: Asked): Promise<
 function reviewMeal(cue: Cue, meal: number) {
   askMeal(cue, meal, showThrough(cue, meal));
   cue.patch({ review: true });
+  cue.moveSheet(dayStop(meal));
 }
 
 export function backToMeal(cue: Cue, asked: Asked) {

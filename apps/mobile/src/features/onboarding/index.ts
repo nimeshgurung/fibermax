@@ -3,6 +3,7 @@ export {
   choosePace,
   fillExampleDay,
   fillExampleTweaks,
+  dayRows,
   finishOnboarding,
   foodsThrough,
   loadTweaks,

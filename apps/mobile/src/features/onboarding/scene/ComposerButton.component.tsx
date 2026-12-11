@@ -1,7 +1,6 @@
 import {
   Icon,
   Pressable,
-  Text,
   hapticForInteraction,
   usePrefersReducedMotion,
   useTheme,
@@ -21,7 +20,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useScene } from './scene.context';
 import { useFedColors } from './useFedColors.hook';
 
-export type ComposerMode = 'mic' | 'listening' | 'send' | 'next';
+export type ComposerMode = 'mic' | 'listening' | 'send';
 
 type ComposerButtonProps = {
   mode: ComposerMode;
@@ -29,10 +28,10 @@ type ComposerButtonProps = {
   onPress: () => void;
 };
 
-const BUTTON = { size: 46, halo: 9, haloAlpha: 0.3, disabledFade: 0.4, nextPad: 20 } as const;
+const BUTTON = { size: 46, halo: 9, haloAlpha: 0.3, disabledFade: 0.4 } as const;
 const BREATH = { ms: 1700, reach: 3.5 } as const;
 const GLOW = { y: 4, blur: 10, alpha: 0.38 } as const;
-const LABEL = { mic: 'Speak', listening: 'Done talking', send: 'Feed Max', next: 'Next' } as const;
+const LABEL = { mic: 'Speak', listening: 'Done talking', send: 'Feed Max' } as const;
 const GLYPH = { mic: 'mic', listening: 'check', send: 'arrow-up' } as const;
 
 function MicFill() {
@@ -110,7 +109,6 @@ export function ComposerButton({ mode, disabled, onPress }: ComposerButtonProps)
           {
             alignItems: 'center',
             justifyContent: 'center',
-            paddingHorizontal: mode === 'next' ? BUTTON.nextPad : 0,
             backgroundColor: voice ? fed.deep : color.text,
             boxShadow: voice
               ? [
@@ -130,19 +128,13 @@ export function ComposerButton({ mode, disabled, onPress }: ComposerButtonProps)
             <MicFill />
           </View>
         ) : null}
-        {mode === 'next' ? (
-          <Text variant="sceneBubble" ink={color.surfaceRaised}>
-            Next
-          </Text>
-        ) : (
-          <Icon
-            name={GLYPH[mode]}
-            size="lg"
-            weight="medium"
-            ink={voice ? color.surfaceRaised : undefined}
-            color="surfaceRaised"
-          />
-        )}
+        <Icon
+          name={GLYPH[mode]}
+          size="lg"
+          weight="medium"
+          ink={voice ? color.surfaceRaised : undefined}
+          color="surfaceRaised"
+        />
       </Pressable>
     </View>
   );

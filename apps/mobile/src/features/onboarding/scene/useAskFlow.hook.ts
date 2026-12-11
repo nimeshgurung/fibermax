@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAnimatedReaction, withSequence, withTiming } from 'react-native-reanimated';
 import { maxLines } from '../onboarding.constants';
-import { useOnboardingState } from '../onboarding.store';
 import { wordCount } from '../onboarding.utils';
 import { askBeats } from '../onboarding.motion';
 import { useLiveVoice } from '../voice/useLiveVoice.hook';
@@ -48,7 +47,7 @@ function useVoiceEcho(scene: SceneNow, voice: Voice) {
 
 type Edits = Readonly<Record<number, string | undefined>>;
 
-function useTypingPulse(scene: SceneNow, saved: string) {
+function useTypingPulse(scene: SceneNow) {
   const meal = scene.look.meal;
   const [edits, setEdits] = useState<Edits>({});
   const [sent, setSent] = useState(-1);
@@ -58,8 +57,7 @@ function useTypingPulse(scene: SceneNow, saved: string) {
   useEffect(() => {
     mealRef.current = meal;
   });
-  const review = scene.look.review;
-  const typed = review ? saved : sent === meal ? '' : (edits[meal] ?? '');
+  const typed = sent === meal ? '' : (edits[meal] ?? '');
   const onTyped = (said: string) => {
     setSent(-1);
     setEdits((before) => ({ ...before, [meal]: said }));
@@ -82,7 +80,7 @@ function useTypingPulse(scene: SceneNow, saved: string) {
     if (after === 'moved') setMoves((count) => count + 1);
     wordsRef.current = 0;
   };
-  return { typed, onTyped, settle, visit: `${moves}:${review ? saved : ''}` };
+  return { typed, onTyped, settle, visit: String(moves) };
 }
 
 type Resume = (cue: Cue, how: AnswerHow) => Promise<void>;
@@ -157,8 +155,7 @@ function useMic(play: Play, scene: SceneNow, heard: (transcript: string) => void
 
 export function useAskFlow() {
   const { play, scene } = useSceneScript();
-  const answer = useOnboardingState().draft.answers[scene.look.meal];
-  const typing = useTypingPulse(scene, answer?.said ?? '');
+  const typing = useTypingPulse(scene);
   const startRef = useRef<() => void>(() => undefined);
   const { send, retry, example, back, forward } = useSend(play, async (cue, how) => {
     listen(cue, how);

@@ -25,14 +25,8 @@ const MINIMUM_LETTERS = 2;
 const FIELD = { height: 60, padLeft: 22, gap: 8, inset: 6, edge: 1.5, size: 16.5 } as const;
 
 function modeOf(props: ComposerProps): ComposerMode {
-  if (props.review) return 'next';
   if (props.listening) return 'listening';
   return props.typed.length > 0 ? 'send' : 'mic';
-}
-
-function placeholderFor(props: ComposerProps, hint: string | undefined) {
-  if (props.review) return 'Nothing added';
-  return props.listening ? 'Listening…' : hint;
 }
 
 function useFocusWhenTyping(typing: boolean, busy: boolean) {
@@ -57,13 +51,13 @@ export function Composer(props: ComposerProps) {
   const inputRef = useFocusWhenTyping(look.typing, busy);
 
   const submit = () => {
-    if (busy || (!ready && !props.review)) return;
+    if (busy || !ready) return;
     Keyboard.dismiss();
     inputRef.current?.clear();
     props.onSubmit();
   };
   const press = () => {
-    if (mode === 'send' || mode === 'next') {
+    if (mode === 'send') {
       submit();
       return;
     }
@@ -82,7 +76,7 @@ export function Composer(props: ComposerProps) {
         borderRadius: FIELD.height / 2,
         borderCurve: cornerCurve,
         borderWidth: FIELD.edge,
-        borderColor: look.typing && !props.review ? fed.deep : fed.soft,
+        borderColor: look.typing ? fed.deep : fed.soft,
         backgroundColor: fed.tint,
       }}
     >
@@ -94,13 +88,13 @@ export function Composer(props: ComposerProps) {
         onFocus={() => {
           if (!look.typing) props.onType();
         }}
-        editable={!busy && !listening && !props.review}
+        editable={!busy && !listening}
         maxLength={tallySaidLength.max}
         submitBehavior="submit"
         returnKeyType="done"
         onSubmitEditing={submit}
         accessibilityLabel={`What you have for ${meal?.name.toLowerCase() ?? 'the day'}`}
-        placeholder={placeholderFor(props, meal?.hint)}
+        placeholder={listening ? 'Listening…' : meal?.hint}
         placeholderTextColor={fed.mute}
         selectionColor={fed.deep}
         style={{

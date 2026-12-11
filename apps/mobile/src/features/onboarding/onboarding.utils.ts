@@ -129,6 +129,10 @@ export function sumGrams(items: readonly { grams: number }[]): number {
   return items.reduce((total, item) => total + item.grams, 0);
 }
 
+export function shownGrams(grams: number): number {
+  return Math.round(Math.round(grams * 10) / 10);
+}
+
 export function keptTweaks(tweaks: readonly Tweak[], skipped: readonly string[]): Tweak[] {
   return tweaks.filter((tweak) => !skipped.includes(tweak.id));
 }

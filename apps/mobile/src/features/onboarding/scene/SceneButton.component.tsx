@@ -12,6 +12,7 @@ type SceneButtonProps = {
   disabled?: boolean;
   gap?: number;
   quiet?: boolean;
+  wide?: boolean;
 };
 
 const GO = {
@@ -30,6 +31,7 @@ export function SceneButton({
   disabled = false,
   gap = 16,
   quiet = false,
+  wide = false,
 }: SceneButtonProps) {
   const { color } = useTheme();
   return (
@@ -40,6 +42,7 @@ export function SceneButton({
       onPress={onPress}
       style={{
         marginTop: gap,
+        alignSelf: wide ? 'stretch' : 'auto',
         minWidth: GO.minWidth,
         height: GO.height,
         paddingHorizontal: GO.padX,

@@ -8,9 +8,19 @@ export const sheetStops = {
   plan: 706,
   join: 642,
   pace: 470,
+  day1: 644,
+  day2: 600,
+  day3: 556,
+  day4: 512,
 } as const;
 
 export type SheetStop = keyof typeof sheetStops;
+
+const dayStops = ['day1', 'day2', 'day3', 'day4'] as const;
+
+export function dayStop(meal: number): SheetStop {
+  return dayStops[Math.min(meal, dayStops.length - 1)] ?? 'day1';
+}
 
 export const sceneLayout = {
   typingRoom: 96,

@@ -11,7 +11,7 @@ import {
   exampleTweaks,
 } from './onboarding.constants';
 import type { Pace } from './onboarding.constants';
-import { capSaid, keptTweaks, sumGrams } from './onboarding.utils';
+import { capSaid, keptTweaks, shownGrams, sumGrams } from './onboarding.utils';
 
 type OnboardingDraft = {
   said: string;
@@ -46,7 +46,7 @@ function dayOf(answers: readonly MealAnswer[]) {
       .filter((answer) => answer.foods.length > 0)
       .map((answer) => answer.said)
       .join(' '),
-    baseGrams: Math.round(sumGrams(foods)),
+    baseGrams: shownGrams(sumGrams(foods)),
   };
 }
 
@@ -143,6 +143,18 @@ export function startDay() {
     tally: 'idle',
     tweaks: 'idle',
     draft: { ...state.draft, ...dayOf([]), reply: '', tweaks: null, skipped: [] },
+  });
+}
+
+export type DayRow = { name: string; said: string; grams: number };
+
+export function dayRows(answers: readonly MealAnswer[], meal: number): DayRow[] {
+  let shown = 0;
+  return answers.slice(0, meal + 1).map((answer, index) => {
+    const through = dayOf(answers.slice(0, index + 1)).baseGrams;
+    const row = { name: dayMeals[index]?.name ?? '', said: answer.said, grams: through - shown };
+    shown = through;
+    return row;
   });
 }
 
