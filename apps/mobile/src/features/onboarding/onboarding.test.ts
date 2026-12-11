@@ -38,6 +38,7 @@ vi.mock('react-native-gesture-handler', () => ({}));
 vi.mock('expo-router', () => ({}));
 vi.mock('@/features/plan', () => ({}));
 vi.mock('@/features/today', () => ({}));
+vi.mock('@/shared/navigation', () => ({}));
 vi.mock('@siteed/audio-studio', () => ({}));
 vi.mock('expo-blur', () => ({}));
 vi.mock('react-native-svg', () => ({ Path: 'Path' }));
