@@ -67,7 +67,7 @@ function Road({ board }: { board: Board }) {
   );
 }
 
-type RungViewProps = { rung: Rung; plan: PlanState; onNext: () => void; fresh: string | null };
+type RungViewProps = { rung: Rung; plan: PlanState; onNext?: () => void; fresh: string | null };
 
 function TweakRung({ rung, plan, fresh }: Omit<RungViewProps, 'onNext'>) {
   const entrance = useRungEntrance(rung.tweak?.id === fresh, true);
@@ -143,7 +143,7 @@ function RungView({ rung, plan, onNext, fresh }: RungViewProps) {
 
 type UsualDayBoardProps = {
   plan: PlanState;
-  onNext: () => void;
+  onNext?: () => void;
   freshHabit: string | null;
   footnote?: boolean;
 };

@@ -30,7 +30,7 @@ export const sceneLayout = {
   bubbleJoyLift: 14,
   headerLift: -2,
   headerHeight: 44,
-  earsRoom: 84,
+  earsRoom: 58,
   earsPeek: 76,
   earsBob: 5,
   plusX: 0.78,

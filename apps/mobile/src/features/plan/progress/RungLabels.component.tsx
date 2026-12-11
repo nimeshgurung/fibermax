@@ -88,8 +88,9 @@ export function TweakLabel({ rung, goal, week }: { rung: Rung; goal: number; wee
   );
 }
 
-function NextButton({ onPress, plantGoal }: { onPress: () => void; plantGoal: number }) {
+function NextButton({ onPress, plantGoal }: { onPress?: () => void; plantGoal: number }) {
   const ink = usePlanInk();
+  if (!onPress) return null;
   return (
     <Pressable
       feedback="button"
@@ -122,7 +123,7 @@ type GoalLabelProps = {
   rung: Rung;
   usual: number;
   plantGoal: number;
-  onNext: () => void;
+  onNext?: () => void;
 };
 
 export function GoalLabel({ rung, usual, plantGoal, onNext }: GoalLabelProps) {

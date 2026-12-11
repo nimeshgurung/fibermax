@@ -6,7 +6,7 @@ import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { PlanPreview } from '@/features/plan';
-import { sceneLayout } from '../onboarding.motion';
+import { sceneFrame, sceneLayout, sheetStops } from '../onboarding.motion';
 import { useOnboardingState } from '../onboarding.store';
 import { keptTweaks } from '../onboarding.utils';
 import { useScene } from './scene.context';
@@ -62,7 +62,7 @@ export function SwapsPage({ onSwaps, onPlan, children }: SwapsPageProps) {
 }
 
 export function PlanPage({ onSwaps, onPlan }: Turn) {
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { look, sheet } = useScene();
   const { draft } = useOnboardingState();
@@ -77,6 +77,7 @@ export function PlanPage({ onSwaps, onPlan }: Turn) {
     }),
     [draft.baseGrams, draft.skipped, draft.tweaks],
   );
+  const room = height - (sceneFrame.height - sheetStops.plan) - top - sceneLayout.earsRoom;
   const style = useAnimatedStyle(() => ({
     height: Math.max(0, sheet.get() - top - sceneLayout.earsRoom),
     transform: [{ translateX: width * (1 - swap.get()) }],
@@ -91,7 +92,7 @@ export function PlanPage({ onSwaps, onPlan }: Turn) {
         importantForAccessibility={open ? 'auto' : 'no-hide-descendants'}
         style={[{ position: 'absolute', left: 0, right: 0, top }, style]}
       >
-        <PlanPreview start={start} />
+        <PlanPreview start={start} room={room} />
       </Animated.View>
     </GestureDetector>
   );
