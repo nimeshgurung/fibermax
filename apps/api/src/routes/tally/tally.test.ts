@@ -1,3 +1,4 @@
+import fc from 'fast-check';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   mockFetch,
@@ -114,5 +115,60 @@ describe('POST /onboarding/tally', () => {
     const response = await postJson(tallyRoute, '/onboarding/tally', { said }, {});
 
     expect(response.status).toBe(500);
+  });
+
+  it('only ever returns words that appear in what was said, with the total added up', async () => {
+    const caseShift = fc.constantFrom(
+      (text: string) => text,
+      (text: string) => text.toUpperCase(),
+      (text: string) => text.toLowerCase(),
+    );
+    const scene = fc
+      .string({
+        unit: fc.oneof(
+          fc.constantFrom('İ', 'ß', 'ﬁ', 'Σ', 'é', ' ', 'a', 'B', '🥦'),
+          fc.string({ unit: 'grapheme', maxLength: 1 }),
+        ),
+        minLength: 3,
+        maxLength: 120,
+      })
+      .filter((text) => text.trim().length >= 3)
+      .chain((spoken) =>
+        fc.record({
+          spoken: fc.constant(spoken),
+          picks: fc.array(
+            fc.record({
+              start: fc.nat({ max: spoken.length - 1 }),
+              size: fc.integer({ min: 1, max: 12 }),
+              shift: caseShift,
+              grams: fc.double({ min: 0, max: 40, noNaN: true }),
+            }),
+            { maxLength: 8 },
+          ),
+        }),
+      );
+    await fc.assert(
+      fc.asyncProperty(scene, async ({ spoken, picks }) => {
+        const foods = picks
+          .map(({ start, size, shift, grams }) => ({
+            words: shift(spoken.slice(start, start + size)),
+            label: 'Food',
+            grams,
+            group: 'grains',
+          }))
+          .filter((food) => food.words.length > 0);
+        mockFetch(modelReply({ foods, totalGrams: 0, reply: 'Nice.' }));
+        const response = await post({ said: spoken });
+        expect(response.status).toBe(200);
+        const body = await response.json<typeof goodTally>();
+        const sum = body.foods.reduce((total, food) => total + food.grams, 0);
+        expect(body.totalGrams).toBeCloseTo(sum, 6);
+        for (const food of body.foods) {
+          expect(spoken).toContain(food.words);
+          expect(foods.map((each) => each.words.toLowerCase())).toContain(food.words.toLowerCase());
+        }
+      }),
+      { seed: 20261211, numRuns: 300 },
+    );
   });
 });

@@ -3,9 +3,13 @@ import type { TallyFood, TallyRequest, TallyResponse } from '@fibermax/api-contr
 
 function liftWords(food: TallyFood, said: string): TallyFood | undefined {
   if (said.includes(food.words)) return food;
-  const start = said.toLowerCase().indexOf(food.words.toLowerCase());
-  if (start < 0) return undefined;
-  return { ...food, words: said.slice(start, start + food.words.length) };
+  const needle = food.words.toLowerCase();
+  const size = food.words.length;
+  for (let start = 0; start + size <= said.length; start += 1) {
+    const words = said.slice(start, start + size);
+    if (words.toLowerCase() === needle) return { ...food, words };
+  }
+  return undefined;
 }
 
 export function settleTally(output: TallyResponse, body: TallyRequest): TallyResponse {
