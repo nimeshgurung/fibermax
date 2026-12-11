@@ -31,5 +31,3 @@ export function setColors(palette: PaletteName) {
     dark: hsl(hue, 14, 28),
   };
 }
-
-export type SetColors = ReturnType<typeof setColors>;

@@ -1,83 +1,140 @@
-import type { MaxMove } from '../../shared/film';
-import type { FoodGlyphName } from '../../shared/food';
-
-type Day = 'SUNDAY' | 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY';
-
-export type Dish = 'pasta' | 'bowl' | 'toast' | 'hand' | 'pan';
-
-export type Add = { food: FoodGlyphName; family: number; dish: Dish };
-
-export type KitchenSet = 'leaves' | 'takeaway' | 'add' | 'edamame';
-
-export type OutShot = {
-  kind: 'out';
-  from: number;
-  to: number;
-  day: Day;
-  prev: Day;
-  set: KitchenSet;
-  add?: Add;
-};
-
-export type InShot = { kind: 'in'; from: number; to: number; dive: boolean; max: MaxMove };
-
-export type Shot = OutShot | InShot;
-
-export const adds: readonly Add[] = [
-  { food: 'bean', family: 2, dish: 'pasta' },
-  { food: 'blueberry', family: 4, dish: 'bowl' },
-  { food: 'seeds', family: 5, dish: 'toast' },
-  { food: 'apple', family: 1, dish: 'hand' },
-  { food: 'peas', family: 0, dish: 'pan' },
-];
-
-const week: readonly Day[] = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'];
-
-const ADD_START = 366;
-const FIRST_OUT = 84;
-const OUT = 24;
-const IN = 26;
-
-function addShots(): Shot[] {
-  return adds.flatMap((add, i): Shot[] => {
-    const outFrom = i === 0 ? ADD_START : ADD_START + FIRST_OUT + IN + (i - 1) * (OUT + IN);
-    const outTo = outFrom + (i === 0 ? FIRST_OUT : OUT);
-    const day = week[i] ?? 'MONDAY';
-    const prev = i === 0 ? 'WEDNESDAY' : (week[i - 1] ?? 'MONDAY');
-    return [
-      { kind: 'out', from: outFrom, to: outTo, day, prev, set: 'add', add },
-      { kind: 'in', from: outTo, to: outTo + IN, dive: false, max: 'conduct' },
-    ];
-  });
-}
+import {
+  INSIDE,
+  OUTSIDE,
+  type CaptionCue,
+  type ClockCue,
+  type FilmScript,
+  type NarrationCue,
+} from '../../shared/two-tables';
 
 export const beats = {
-  newMe: [10, 92],
-  leaf: 122,
-  every: [184, 270],
-  fries: 236,
-  montage: [276, 366],
-  cut: [372, 446],
-  daily: [478, 672],
-  more: [682, 768],
-  end: 772,
-  total: 862,
+  night: 46,
+  asleep: 102,
+  berries: 164,
+  oneThing: 266,
+  another: 326,
+  thursday: 410,
+  end: 574,
+  total: 654,
 } as const;
 
-export const shots: readonly Shot[] = [
-  { kind: 'out', from: 0, to: 96, day: 'MONDAY', prev: 'SUNDAY', set: 'leaves' },
-  { kind: 'in', from: 96, to: 180, dive: true, max: 'waitHopeful' },
-  { kind: 'out', from: 180, to: 228, day: 'WEDNESDAY', prev: 'MONDAY', set: 'takeaway' },
-  { kind: 'in', from: 228, to: 276, dive: true, max: 'duck' },
-  { kind: 'in', from: 276, to: 366, dive: false, max: 'spin' },
-  ...addShots(),
-  { kind: 'out', from: 676, to: 716, day: 'WEDNESDAY', prev: 'FRIDAY', set: 'edamame' },
-  { kind: 'in', from: 716, to: beats.end, dive: false, max: 'cheer' },
+export const THURSDAY_PUSH = 92;
+
+const streak = {
+  three: beats.another - 10,
+  seven: beats.another - 4,
+  twelve: beats.another + 14,
+};
+
+const captions: readonly CaptionCue[] = [
+  {
+    lines: ['Every Monday.', 'Every Thursday.'],
+    tones: OUTSIDE,
+    window: [8, beats.asleep - 3],
+    narrator: 'left',
+  },
+  {
+    lines: ['Nothing changed', 'in here.'],
+    tones: INSIDE,
+    window: [beats.asleep + 10, beats.berries - 3],
+    narrator: 'right',
+  },
+  {
+    lines: ['What if I just', 'added something?'],
+    tones: OUTSIDE,
+    window: [beats.berries + 10, beats.oneThing - 3],
+    narrator: 'right',
+  },
+  {
+    lines: ['One thing', 'at a time.'],
+    tones: INSIDE,
+    window: [beats.oneThing + 10, beats.another - 3],
+    narrator: 'left',
+  },
+  {
+    lines: ['Then another.', 'Then another.'],
+    tones: INSIDE,
+    window: [beats.another + 10, beats.thursday - 12],
+    narrator: 'right',
+  },
+  {
+    lines: ['First diet', 'I didn’t quit.', 'Wasn’t one.'],
+    tones: OUTSIDE,
+    window: [beats.thursday + 14, beats.thursday + THURSDAY_PUSH + 4],
+    narrator: 'right',
+  },
 ];
 
-export const waves: readonly number[] = [
-  ...shots
-    .filter((shot) => shot.kind === 'in' && shot.max === 'conduct')
-    .map((shot) => shot.from + 8),
-  724,
+const narration: readonly NarrationCue[] = [
+  { id: 'promise', window: [0, beats.asleep], side: 'left', moods: [[0, 'tired']], arrives: true },
+  {
+    id: 'asleep',
+    window: [beats.asleep, beats.berries],
+    side: 'right',
+    moods: [[beats.asleep, 'tired']],
+    arrives: true,
+  },
+  {
+    id: 'berries',
+    window: [beats.berries, beats.oneThing],
+    side: 'right',
+    moods: [
+      [beats.berries, 'idle'],
+      [beats.berries + 10, 'open'],
+    ],
+    arrives: true,
+  },
+  {
+    id: 'one-thing',
+    window: [beats.oneThing, beats.another],
+    side: 'left',
+    moods: [[beats.oneThing, 'open']],
+    arrives: true,
+  },
+  {
+    id: 'another',
+    window: [beats.another, beats.thursday],
+    side: 'right',
+    moods: [[beats.another, 'joy']],
+    arrives: true,
+  },
+  {
+    id: 'thursday',
+    window: [beats.thursday, beats.thursday + THURSDAY_PUSH + 8],
+    side: 'right',
+    moods: [[beats.thursday, 'joy']],
+    leaves: true,
+  },
 ];
+
+const clocks: readonly ClockCue[] = [
+  { id: 'monday', window: [0, beats.night - 2], steps: [[0, 'Monday']] },
+  { id: 'night', window: [beats.night, beats.asleep - 2], steps: [[0, 'Thursday · 23:40']] },
+  { id: 'berries', window: [beats.berries, beats.oneThing - 2], steps: [[0, 'Monday']] },
+  {
+    id: 'streak',
+    window: [streak.three, beats.thursday - 2],
+    steps: [
+      [streak.three, 'Day 3'],
+      [streak.seven, 'Day 7'],
+      [streak.twelve, 'Day 12'],
+    ],
+  },
+  {
+    id: 'thursday',
+    window: [beats.thursday + 8, beats.thursday + THURSDAY_PUSH],
+    steps: [[0, 'Thursday']],
+  },
+];
+
+export const script: FilmScript = {
+  end: beats.end,
+  total: beats.total,
+  captions,
+  narration,
+  clocks,
+  flashes: [beats.thursday],
+  endLines: ['Don’t cut.', 'Add.'],
+};
+
+export const notes = { monday: ['NO', 'CARBS'], later: ['add', 'one', 'thing'] } as const;

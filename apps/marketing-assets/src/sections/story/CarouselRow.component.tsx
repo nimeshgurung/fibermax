@@ -51,10 +51,10 @@ function CarouselCard({ story, shape, safeZones }: CardProps) {
   const pager = { ids, active: String(ids[active]) };
   return (
     <li className="item">
-      <h3>{story.title}</h3>
       <Feed story={story} shape={shape} safeZones={safeZones} pager={pager}>
         <SlideTrack slides={slides} size={size} active={active} onActive={setActive} />
       </Feed>
+      <h3>{story.title}</h3>
     </li>
   );
 }
@@ -76,7 +76,7 @@ export function CarouselRow({ stories, shape, onShape, zones }: CarouselRowProps
           <ZoneToggle on={zones.on} onChange={zones.onChange} />
         </div>
       </div>
-      <ol className="items">
+      <ol className="items items--grid">
         {stories.map((story) => (
           <CarouselCard
             key={`${story.id}-${shape}`}

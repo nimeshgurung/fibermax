@@ -2,7 +2,7 @@ import type { PaletteName } from '@fibermax/design-system/tokens';
 import { FoodChip, type FoodGlyphName } from '../food';
 import { easeIn, span } from './timing.utils';
 
-export type Drop = {
+type Drop = {
   food: FoodGlyphName;
   family: number;
   at: number;

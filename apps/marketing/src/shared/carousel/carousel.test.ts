@@ -72,7 +72,7 @@ describe('carousel slides', () => {
     tall.forEach((slide, index) => {
       expect(slide).not.toEqual(feed[index]);
     });
-    expect(tall[0]).toContain(`top:${1920 - 290 - 540}px`);
+    expect(tall[0]).toContain(`top:${1920 - 400 - 540}px`);
     expect(feed[0]).toContain(`top:${1350 - 20 - 330}px`);
   });
 

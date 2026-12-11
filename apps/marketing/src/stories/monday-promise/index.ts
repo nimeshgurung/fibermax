@@ -1,11 +1,11 @@
 import type { StoryDefinition } from '../../shared/story';
 import { MondayPromiseVideo } from './MondayPromiseVideo.component';
-import { beats } from './timeline.data';
+import { script } from './timeline.data';
 
 export const mondayPromise: StoryDefinition = {
   id: 'monday-promise',
-  title: 'The Monday promise',
-  durationInFrames: beats.total,
+  title: 'The Monday Promise',
+  durationInFrames: script.total,
   Video: MondayPromiseVideo,
   slides: [],
 };

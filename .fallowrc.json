@@ -6,7 +6,8 @@
     "**/*.test.tsx",
     "apps/marketing/src/index.ts",
     "apps/landing/src/index.tsx",
-    "apps/marketing-assets/src/index.tsx"
+    "apps/marketing-assets/src/index.tsx",
+    "apps/marketing-assets/src/worker/index.ts"
   ],
   "ignorePatterns": ["prototype/**", "explorations/**"],
   "rules": {

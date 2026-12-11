@@ -1,8 +1,8 @@
 import type { SlideShape } from '../../shared/catalogue';
 
-const options: readonly { shape: SlideShape; label: string; detail: string }[] = [
-  { shape: 'tall', label: '9:16', detail: 'Short-video feed' },
-  { shape: 'slide', label: '4:5', detail: 'Photo feed' },
+const options: readonly { shape: SlideShape; label: string }[] = [
+  { shape: 'tall', label: '9:16' },
+  { shape: 'slide', label: '4:5' },
 ];
 
 type ShapeSwitchProps = { shape: SlideShape; onChange: (shape: SlideShape) => void };
@@ -19,8 +19,7 @@ export function ShapeSwitch({ shape, onChange }: ShapeSwitchProps) {
             onChange(option.shape);
           }}
         >
-          <strong>{option.label}</strong>
-          <span>{option.detail}</span>
+          {option.label}
         </button>
       ))}
     </div>

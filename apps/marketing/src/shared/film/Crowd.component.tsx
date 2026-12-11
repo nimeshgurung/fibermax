@@ -8,7 +8,7 @@ import { videoFormat } from '../format';
 import { Microbe } from '../microbes';
 import { pop } from './timing.utils';
 
-export type Member = {
+type Member = {
   x: number;
   y: number;
   shape: number;

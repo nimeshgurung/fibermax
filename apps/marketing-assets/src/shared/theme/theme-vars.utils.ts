@@ -10,6 +10,7 @@ import {
 type CssVars = Readonly<Record<string, string>>;
 
 const palette = palettes[defaultPaletteName];
+const lavender = moodColors(palettes.berryViolet, 0.2);
 const kebab = (name: string) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 
 export function themeVars(): CssVars {
@@ -20,6 +21,14 @@ export function themeVars(): CssVars {
     '--furb': `${palette.mascotBrightness}`,
     '--shade': withAlpha(colors.ink, 0.12),
     '--line': withAlpha(colors.ink, 0.08),
+    '--wash': lavender.tint,
+    '--haze': lavender.sky,
+    '--bloom': lavender.page,
+    '--lilac': lavender.pageDeep,
+    '--plum': lavender.ink,
+    '--dusk': lavender.mute,
+    '--hush': withAlpha(lavender.ink, 0.06),
+    '--glow': withAlpha(lavender.pageDeep, 0.55),
   };
   for (const name of Object.keys(colors) as (keyof typeof colors)[]) {
     vars[`--${kebab(name)}`] = colors[name];

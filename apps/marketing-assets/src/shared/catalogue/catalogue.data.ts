@@ -4,33 +4,33 @@ const END = 'End card: logo and "Feed your microbes."';
 
 export const catalogue: readonly Story[] = [
   {
-    id: 'never-alone',
-    title: 'You never eat alone',
-    video: 'A desk lunch for one feeds a crowd.',
+    id: 'three-pm',
+    title: 'The 3 PM Slump',
+    video: 'Her afternoon slump lifts when she feeds her gut crew.',
+    slides: [],
+  },
+  {
+    id: 'half-a-toast',
+    title: 'Half a Toast',
+    video: 'Breakfast was whatever she left. Now he makes two.',
+    slides: [],
+  },
+  {
+    id: 'too-much-too-fast',
+    title: 'Too Much, Too Fast',
+    video: 'Zero fibre to thirty grams overnight. Slow was the fast way.',
     slides: [],
   },
   {
     id: 'grans-soup',
-    title: "Gran's soup",
-    video: "Gran's lentil soup brings old friends back.",
+    title: "Gran's Soup",
+    video: "Gran's lentil soup, six weeks into a new city.",
     slides: [],
   },
   {
     id: 'monday-promise',
-    title: 'The Monday promise',
-    video: 'Strict diets crash. Small adds stick.',
-    slides: [],
-  },
-  {
-    id: 'new-city',
-    title: 'New city',
-    video: 'New plants bring new neighbours, inside and out.',
-    slides: [],
-  },
-  {
-    id: 'bedtime-story',
-    title: 'The bedtime story',
-    video: 'A child eats peas for the little ones.',
+    title: 'The Monday Promise',
+    video: "Don't cut. Add one thing.",
     slides: [],
   },
   {

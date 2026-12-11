@@ -1,11 +1,11 @@
 import type { StoryDefinition } from '../../shared/story';
 import { GransSoupVideo } from './GransSoupVideo.component';
-import { beats } from './timeline.data';
+import { script } from './timeline.data';
 
 export const gransSoup: StoryDefinition = {
   id: 'grans-soup',
-  title: "Gran's soup",
-  durationInFrames: beats.total,
+  title: 'Gran’s Soup',
+  durationInFrames: script.total,
   Video: GransSoupVideo,
   slides: [],
 };
