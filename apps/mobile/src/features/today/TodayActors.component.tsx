@@ -1,10 +1,12 @@
 import { Mascot, Pressable, mascotSize } from '@fibermax/design-system';
 import type { MascotHandle, MascotPose } from '@fibermax/design-system';
+import { useState } from 'react';
 import type { RefObject } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { Easing, useAnimatedStyle } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
 import { SceneButton } from './SceneButton.component';
+import { monthGrid } from './today-calendar.utils';
 import { TodayBubble } from './TodayBubble.component';
 import { useCssTransition } from './useCssTransition.hook';
 import type { SceneButtonMode, Voice } from './SceneButton.component';
@@ -41,9 +43,16 @@ const BUBBLE_FADE_MS = 250;
 const fadeCurve = Easing.bezier(0.25, 0.1, 0.25, 1).factory();
 const LABEL_FADE = 3;
 
-function useButtonStyles(sheetTop: SharedValue<number>, month: SharedValue<number>, width: number) {
+type SceneMotion = {
+  sheetTop: SharedValue<number>;
+  month: SharedValue<number>;
+  monthRows: number;
+  width: number;
+};
+
+function useButtonStyles({ sheetTop, month, monthRows, width }: SceneMotion) {
   const leftStyle = useAnimatedStyle(() => {
-    const { buttons } = sceneLayout(sheetTop.get(), width, month.get());
+    const { buttons } = sceneLayout(sheetTop.get(), width, month.get(), monthRows);
     return {
       transform: [
         { translateX: buttons.speakX },
@@ -53,7 +62,7 @@ function useButtonStyles(sheetTop: SharedValue<number>, month: SharedValue<numbe
     };
   });
   const rightStyle = useAnimatedStyle(() => {
-    const { buttons } = sceneLayout(sheetTop.get(), width, month.get());
+    const { buttons } = sceneLayout(sheetTop.get(), width, month.get(), monthRows);
     return {
       transform: [
         { translateX: buttons.photoX },
@@ -63,7 +72,9 @@ function useButtonStyles(sheetTop: SharedValue<number>, month: SharedValue<numbe
     };
   });
   const labelStyle = useAnimatedStyle(() => ({
-    opacity: 1 - Math.min(1, sceneLayout(sheetTop.get(), width, month.get()).eased * LABEL_FADE),
+    opacity:
+      1 -
+      Math.min(1, sceneLayout(sheetTop.get(), width, month.get(), monthRows).eased * LABEL_FADE),
   }));
   return { leftStyle, rightStyle, labelStyle };
 }
@@ -85,8 +96,9 @@ export function TodayActors(props: TodayActorsProps) {
     voice,
   } = props;
   const { width } = useWindowDimensions();
+  const [monthRows] = useState(() => monthGrid(new Date()).rows.length);
   const maxStyle = useAnimatedStyle(() => {
-    const { mascot } = sceneLayout(sheetTop.get(), width, month.get());
+    const { mascot } = sceneLayout(sheetTop.get(), width, month.get(), monthRows);
     return {
       transform: [
         { translateX: mascot.x },
@@ -98,20 +110,25 @@ export function TodayActors(props: TodayActorsProps) {
   const bubbleOpacity = useCssTransition(
     () => {
       'worklet';
-      const { linear } = sceneLayout(sheetTop.get(), width, month.get());
+      const { linear } = sceneLayout(sheetTop.get(), width, month.get(), monthRows);
       return lineVisible && line ? 1 - Math.min(1, linear * BUBBLE_FADE) : 0;
     },
     { initial: 1, duration: BUBBLE_FADE_MS, easing: fadeCurve },
   );
   const bubbleStyle = useAnimatedStyle(() => {
-    const { mascot } = sceneLayout(sheetTop.get(), width, month.get());
+    const { mascot } = sceneLayout(sheetTop.get(), width, month.get(), monthRows);
     const lift = joyLift ? sceneMeasure.bubbleJoyLift : 0;
     return {
       opacity: bubbleOpacity.get(),
       transform: [{ translateY: mascot.y + mascot.size * sceneMeasure.bubbleHeadShare - lift }],
     };
   });
-  const { leftStyle, rightStyle, labelStyle } = useButtonStyles(sheetTop, month, width);
+  const { leftStyle, rightStyle, labelStyle } = useButtonStyles({
+    sheetTop,
+    month,
+    monthRows,
+    width,
+  });
 
   return (
     <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>

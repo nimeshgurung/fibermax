@@ -15,14 +15,20 @@ function mixed(from: number, to: number, amount: number): number {
   return from + (to - from) * amount;
 }
 
-export function sceneLayout(sheetTop: number, width: number, month?: number): SceneLayout {
+export function sceneLayout(
+  sheetTop: number,
+  width: number,
+  month?: number,
+  monthRows?: number,
+): SceneLayout {
   'worklet';
   const { full, peek, tuck } = sceneStops;
   const m = sceneMeasure;
   const linear = clamp01((peek - sheetTop) / (peek - full));
   const eased = linear * linear * (3 - 2 * linear);
   const tucked = clamp01((sheetTop - peek) / (tuck - peek));
-  const calendar = (m.calendar + m.monthGrow * (month ?? 0)) * (1 - tucked);
+  const rows = monthRows ?? m.monthRows;
+  const calendar = (m.calendar + m.monthRow * (rows - 1) * (month ?? 0)) * (1 - tucked);
   const size = mixed(m.mascot, m.cornerMascot, eased);
   const rightShift = width - m.designWidth;
   return {

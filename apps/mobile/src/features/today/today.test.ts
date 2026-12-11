@@ -1,5 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import { monthGrid, sameDay } from './today-calendar.utils';
 import {
   greeting,
   mealLine,
@@ -92,7 +93,45 @@ describe('how Max reacts', () => {
 });
 
 const runs = { seed: 20261211, numRuns: 300 };
+const zones = ['Europe/London', 'America/Sao_Paulo', 'Australia/Lord_Howe', 'America/Havana'];
+
+function inZones(check: () => void) {
+  const before = process.env.TZ;
+  try {
+    for (const zone of zones) {
+      process.env.TZ = zone;
+      check();
+    }
+  } finally {
+    process.env.TZ = before;
+  }
+}
+
 describe('the calendar and meals on any day', () => {
+  it('always shows today in the month grid, on the week row, in any time zone', () => {
+    const anyDay = fc.date({
+      min: new Date(2012, 0, 1),
+      max: new Date(2099, 11, 31),
+      noInvalidDate: true,
+    });
+    inZones(() => {
+      fc.assert(
+        fc.property(anyDay, (today) => {
+          const { rows, weekRow } = monthGrid(today);
+          const cells = rows.flat();
+          expect(cells.filter((cell) => sameDay(cell.date, today))).toHaveLength(1);
+          expect(rows[weekRow]?.some((cell) => sameDay(cell.date, today))).toBe(true);
+          const keys = new Set(cells.map((cell) => cell.date.toDateString()));
+          expect(keys.size).toBe(cells.length);
+          const month = cells.filter((cell) => !cell.outside);
+          const last = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+          expect(month).toHaveLength(last);
+        }),
+        runs,
+      );
+    });
+  });
+
   it('counts a plant as new only once, whatever its case', () => {
     const label = fc.constantFrom('Pear', 'pear', 'PEAR', ' Pear', 'Oats');
     fc.assert(
