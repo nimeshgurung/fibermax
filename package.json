@@ -4,8 +4,7 @@
   "packageManager": "bun@1.3.4",
   "workspaces": [
     "apps/*",
-    "packages/*",
-    "tools/*"
+    "packages/*"
   ],
   "trustedDependencies": [
     "@shopify/react-native-skia"
@@ -15,7 +14,7 @@
     "mobile": "bun run --cwd apps/mobile start",
     "mobile:ios": "bun run --cwd apps/mobile ios",
     "prototype": "python3 prototype/build.py",
-    "check:repo": "bun tools/repo-checks/src/main.ts",
+    "check:repo": "bun packages/repo-checks/src/main.ts",
     "check:format": "prettier --check .",
     "check:lint": "eslint . --max-warnings 0",
     "check:types": "turbo run typecheck",

@@ -34,15 +34,15 @@
     "zones": [
       {
         "name": "repo-check-rules",
-        "patterns": ["tools/repo-checks/src/rules/**"]
+        "patterns": ["packages/repo-checks/src/rules/**"]
       },
       {
         "name": "repo-check-comments",
-        "patterns": ["tools/repo-checks/src/comments/**"]
+        "patterns": ["packages/repo-checks/src/comments/**"]
       },
       {
         "name": "repo-check-core",
-        "patterns": ["tools/repo-checks/src/*.ts"]
+        "patterns": ["packages/repo-checks/src/*.ts"]
       },
       {
         "name": "ds-tokens",
