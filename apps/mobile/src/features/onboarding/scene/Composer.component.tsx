@@ -1,9 +1,10 @@
 import { tallySaidLength } from '@fibermax/api-contract';
-import { cornerCurve, fontFamily, typeScale, useTheme } from '@fibermax/design-system';
+import { fontFamily, useTheme } from '@fibermax/design-system';
 import { useEffect, useRef, useState } from 'react';
 import type { ComponentRef } from 'react';
 import { Keyboard, TextInput, View } from 'react-native';
 import { dayMeals } from '../onboarding.constants';
+import { AnswerLine } from './AnswerLine.component';
 import { ComposerButton } from './ComposerButton.component';
 import type { ComposerMode } from './ComposerButton.component';
 import { useScene } from './scene.context';
@@ -22,7 +23,7 @@ export type ComposerProps = {
 };
 
 const MINIMUM_LETTERS = 2;
-const FIELD = { height: 60, padLeft: 22, gap: 8, inset: 6, edge: 1.5, size: 16.5 } as const;
+const FIELD = { height: 42, padLeft: 3, gap: 12, size: 19, fullAt: 24 } as const;
 
 function modeOf(props: ComposerProps): ComposerMode {
   if (props.listening) return 'listening';
@@ -43,7 +44,6 @@ export function Composer(props: ComposerProps) {
   const fed = useFedColors();
   const { look } = useScene();
   const meal = dayMeals[look.meal];
-  const style = typeScale.sceneLine;
   const mode = modeOf(props);
   const [seed, setSeed] = useState({ visit: props.visit, text: typed });
   if (seed.visit !== props.visit) setSeed({ visit: props.visit, text: typed });
@@ -67,46 +67,36 @@ export function Composer(props: ComposerProps) {
 
   return (
     <View
-      style={{
-        alignSelf: 'stretch',
-        flexDirection: 'row',
-        alignItems: 'center',
-        height: FIELD.height,
-        paddingRight: FIELD.inset,
-        borderRadius: FIELD.height / 2,
-        borderCurve: cornerCurve,
-        borderWidth: FIELD.edge,
-        borderColor: look.typing ? fed.deep : fed.soft,
-        backgroundColor: fed.tint,
-      }}
+      style={{ alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: FIELD.gap }}
     >
-      <TextInput
-        key={seed.visit}
-        ref={inputRef}
-        defaultValue={seed.text}
-        onChangeText={props.onTyped}
-        onFocus={() => {
-          if (!look.typing) props.onType();
-        }}
-        editable={!busy && !listening}
-        maxLength={tallySaidLength.max}
-        submitBehavior="submit"
-        returnKeyType="done"
-        onSubmitEditing={submit}
-        accessibilityLabel={`What you have for ${meal?.name.toLowerCase() ?? 'the day'}`}
-        placeholder={listening ? 'Listening…' : meal?.hint}
-        placeholderTextColor={fed.mute}
-        selectionColor={fed.deep}
-        style={{
-          flex: 1,
-          alignSelf: 'stretch',
-          paddingLeft: FIELD.padLeft,
-          paddingRight: FIELD.gap,
-          color: color.text,
-          fontFamily: fontFamily[style.weight],
-          fontSize: FIELD.size,
-        }}
-      />
+      <View style={{ flex: 1 }}>
+        <TextInput
+          key={seed.visit}
+          ref={inputRef}
+          defaultValue={seed.text}
+          onChangeText={props.onTyped}
+          onFocus={() => {
+            if (!look.typing) props.onType();
+          }}
+          editable={!busy && !listening}
+          maxLength={tallySaidLength.max}
+          submitBehavior="submit"
+          returnKeyType="done"
+          onSubmitEditing={submit}
+          accessibilityLabel={`What you have for ${meal?.name.toLowerCase() ?? 'the day'}`}
+          placeholder={listening ? 'Listening…' : meal?.hint}
+          placeholderTextColor={fed.mute}
+          selectionColor={fed.deep}
+          style={{
+            height: FIELD.height,
+            paddingLeft: FIELD.padLeft,
+            color: color.text,
+            fontFamily: fontFamily.bold,
+            fontSize: FIELD.size,
+          }}
+        />
+        <AnswerLine ratio={typed.trim().length / FIELD.fullAt} />
+      </View>
       <ComposerButton mode={mode} disabled={busy || (mode === 'send' && !ready)} onPress={press} />
     </View>
   );
