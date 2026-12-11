@@ -15,13 +15,12 @@ import {
   italicFontFamily,
 } from '@fibermax/design-system';
 import type { FontWeightToken } from '@fibermax/design-system';
-import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { LaunchSplash, holdNativeSplash } from '@/features/splash';
 import { RootStack } from '@/shared/navigation';
 
-void SplashScreen.preventAutoHideAsync();
+holdNativeSplash();
 
 const fullHeight = { flex: 1 } as const;
 
@@ -41,10 +40,6 @@ const figtreeFaces = {
 export default function RootLayout() {
   const [fontsLoaded] = useFonts(figtreeFaces);
 
-  useEffect(() => {
-    if (fontsLoaded) void SplashScreen.hideAsync();
-  }, [fontsLoaded]);
-
   if (!fontsLoaded) return null;
 
   return (
@@ -53,6 +48,7 @@ export default function RootLayout() {
         <ThemeProvider initialSchemePreference="light">
           <NoticeProvider>
             <RootStack />
+            <LaunchSplash />
           </NoticeProvider>
         </ThemeProvider>
       </SafeAreaProvider>

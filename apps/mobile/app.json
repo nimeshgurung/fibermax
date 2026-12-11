@@ -6,12 +6,36 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "ios": { "bundleIdentifier": "app.fibermax.mobile", "supportsTablet": false },
-    "android": { "package": "app.fibermax.mobile" },
+    "ios": {
+      "bundleIdentifier": "app.fibermax.mobile",
+      "supportsTablet": false,
+      "icon": "./assets/brand/icon.png"
+    },
+    "android": {
+      "package": "app.fibermax.mobile",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/brand/adaptive-icon.png",
+        "backgroundColor": "#DDF1FA"
+      }
+    },
     "plugins": [
       "expo-router",
       "expo-font",
-      ["expo-camera", { "cameraPermission": "FiberMax uses the camera to snap your meals." }],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#CEEBF8",
+          "image": "./assets/brand/splash-max.png",
+          "imageWidth": 280,
+          "resizeMode": "contain"
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "FiberMax uses the camera to snap your meals."
+        }
+      ],
       [
         "@siteed/audio-studio",
         {
@@ -25,6 +49,9 @@
         }
       ]
     ],
-    "experiments": { "typedRoutes": true }
+    "experiments": {
+      "typedRoutes": true
+    },
+    "icon": "./assets/brand/icon.png"
   }
 }

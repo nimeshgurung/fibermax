@@ -25,6 +25,10 @@ export function preloadMascotArt(sources: readonly ImageSourcePropType[]) {
   for (const source of sources) void decode(source);
 }
 
+export async function loadMascotArt(sources: readonly ImageSourcePropType[]): Promise<void> {
+  await Promise.all(sources.map((source) => decode(source)));
+}
+
 export function useMascotImage(source: ImageSourcePropType): SkImage | null {
   const [latest, setLatest] = useState<SkImage | null>(null);
   useEffect(() => {

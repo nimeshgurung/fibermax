@@ -23,7 +23,7 @@ export type { StickerHandle } from './sticker';
 export type { TabBarItem } from './tab-bar';
 export { FibreCounter } from './fibre-counter';
 export { FoodChip } from './food-chip';
-export { BobbingMascot, Mascot, MascotPortrait, mascotPoses } from './mascot';
+export { BobbingMascot, Mascot, MascotPortrait, loadAllMascotArt, mascotPoses } from './mascot';
 export type { BobbingMascotProps } from './mascot';
 export { MealRow } from './meal-row';
 export { ProgressSquiggle } from './progress-squiggle';

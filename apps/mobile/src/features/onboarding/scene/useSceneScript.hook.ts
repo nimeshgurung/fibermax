@@ -1,6 +1,7 @@
 import { usePathname, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef } from 'react';
 import { useWindowDimensions } from 'react-native';
+import { useLaunched } from '@/shared/launch';
 import { fillExampleDay, onboardingState, resetOnboarding } from '../onboarding.store';
 import { makeCue } from './cue.utils';
 import type { Cue, OnboardingStop } from './cue.utils';
@@ -45,7 +46,9 @@ export function useSceneScript() {
 export function useOpening(play: (script: (cue: Cue) => Promise<void>) => void) {
   const pathname = usePathname();
   const firstRef = useRef(stopFrom(pathname));
+  const launched = useLaunched();
   useEffect(() => {
+    if (!launched) return;
     const stop = firstRef.current;
     resetOnboarding();
     if (stop === 'ask') {
@@ -62,5 +65,5 @@ export function useOpening(play: (script: (cue: Cue) => Promise<void>) => void) 
       await dealCards(quick, onboardingState().draft, top);
       if (stop === 'pace') await openPace(quick, onboardingState().draft);
     });
-  }, [play]);
+  }, [launched, play]);
 }
