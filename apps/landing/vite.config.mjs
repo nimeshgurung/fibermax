@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+import { DRAG_SCROLL } from './drag-scroll.mjs';
 import { GARDEN_MOTION } from './garden-motion.mjs';
 import { STATUS_BAR, STATUS_STYLE } from './status-bar.mjs';
 
@@ -13,7 +14,7 @@ const PROTOTYPE_PAGE = fileURLToPath(
 );
 const COPY_NAME = 'app.html';
 const LANDING_STYLE =
-  '<style data-landing>.brief,.cap{opacity:.001!important;pointer-events:none!important}@media (max-width:1120px){.brief{display:none!important}}';
+  '<style data-landing>.brief,.cap{opacity:.001!important;pointer-events:none!important}@media (max-width:1120px){.brief{display:none!important}}.cl-f>span{white-space:normal;overflow:visible;text-overflow:clip;text-wrap:balance}';
 const HIDDEN_PARTS = [
   ['<aside class="brief">', '<aside class="brief" inert aria-hidden="true">'],
   ['<p class="cap" id="cap">', '<p class="cap" id="cap" inert aria-hidden="true">'],
@@ -32,7 +33,8 @@ function buildPrototypeCopy() {
     (copy, [from, to]) => once(copy, from, to),
     page,
   );
-  return once(hidden, '</head>', `${LANDING_STYLE}${STATUS_STYLE}</style></head>`);
+  const styled = once(hidden, '</head>', `${LANDING_STYLE}${STATUS_STYLE}</style></head>`);
+  return once(styled, '</body>', DRAG_SCROLL);
 }
 
 function prototypeCopy() {
