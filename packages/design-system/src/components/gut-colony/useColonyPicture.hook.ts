@@ -1,4 +1,4 @@
-import { PaintStyle, Skia, StrokeCap, StrokeJoin } from '@shopify/react-native-skia';
+import { Skia } from '@shopify/react-native-skia';
 import type { SkPicture } from '@shopify/react-native-skia';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrameCallback, useSharedValue } from 'react-native-reanimated';
@@ -9,6 +9,7 @@ import { paintGlows, paintMicrobes } from './colony-paint.utils';
 import type { ColonyScene, ColonyState } from './colony-paint.utils';
 import { colonyFountain, colonyMeasure, colonyMotion } from './gut-colony.constants';
 import type { ColonyBurst, ColonyZone } from './gut-colony.types';
+import { emptyPicture, microbePens } from './skia-picture.utils';
 
 export type ColonyInput = {
   kinds: readonly number[];
@@ -33,12 +34,6 @@ type Command = {
 const slots = colonySlots();
 const ALREADY_THERE = -9;
 const DIMMED = 0.22;
-
-function emptyPicture(width: number, height: number): SkPicture {
-  const recorder = Skia.PictureRecorder();
-  recorder.beginRecording(Skia.XYWHRect(0, 0, width, height));
-  return recorder.finishRecordingAsPicture();
-}
 
 function sameKinds(previous: readonly number[], next: readonly number[]): boolean {
   return previous.length === next.length && previous.every((kind, index) => next[index] === kind);
@@ -154,15 +149,8 @@ function recordColony(colony: ColonyState, scene: ColonyScene, height: number): 
   const canvas = recorder.beginRecording(Skia.XYWHRect(0, 0, scene.width, height));
   const glow = Skia.Paint();
   glow.setAntiAlias(true);
-  const stroke = Skia.Paint();
-  stroke.setAntiAlias(true);
-  stroke.setStyle(PaintStyle.Stroke);
-  stroke.setStrokeCap(StrokeCap.Round);
-  stroke.setStrokeJoin(StrokeJoin.Round);
-  const fill = Skia.Paint();
-  fill.setAntiAlias(true);
   paintGlows(canvas, glow, scene);
-  paintMicrobes(canvas, { stroke, fill }, colony, scene);
+  paintMicrobes(canvas, microbePens(), colony, scene);
   return recorder.finishRecordingAsPicture();
 }
 

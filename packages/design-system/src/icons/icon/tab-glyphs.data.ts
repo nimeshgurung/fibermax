@@ -66,6 +66,46 @@ const JAR_BEANS = [
   { cx: 13.2, cy: 14.6, paint: 'beanYellow' },
 ] as const;
 
+const CUP_STRAW = 'M3.4 -1.6V-5.6L1 -7.6';
+const CUP_BODY = 'M0 0h8l-1 10a1.8 1.8 0 0 1-1.8 1.6H2.8A1.8 1.8 0 0 1 1 10z';
+const CUP_LID = 'M-.7 0h9.4a4.7 3.3 0 0 0-9.4 0z';
+const CUP_SPOTS = [
+  { at: 'translate(4.4 12.4) rotate(16)', juice: 'beanRed' },
+  { at: 'translate(23.6 12.4) scale(-1 1) rotate(16)', juice: 'beanGreen' },
+] as const;
+const deepLine = { paint: 'deep', width: TAB_STROKE } as const;
+
+const restingCup = (at: string): IconShape[] => [
+  { kind: 'path', d: CUP_STRAW, transform: at, stroke: current(TAB_STROKE) },
+  {
+    kind: 'path',
+    d: CUP_BODY,
+    transform: at,
+    fill: { paint: 'current', opacity: 0.1 },
+    stroke: current(TAB_STROKE),
+  },
+  {
+    kind: 'path',
+    d: CUP_LID,
+    transform: at,
+    fill: { paint: 'current', opacity: 0.14 },
+    stroke: current(TAB_STROKE),
+  },
+];
+
+const chosenCup = (at: string, juice: 'beanRed' | 'beanGreen'): IconShape[] => [
+  { kind: 'path', d: CUP_STRAW, transform: at, stroke: deepLine },
+  { kind: 'path', d: CUP_BODY, transform: at, fill: { paint: juice }, stroke: deepLine },
+  {
+    kind: 'path',
+    d: 'M2.1 3.2l.5 5',
+    transform: at,
+    stroke: { paint: 'onDeep', width: 1.4 },
+    opacity: 0.6,
+  },
+  { kind: 'path', d: CUP_LID, transform: at, fill: { paint: 'deepWash' }, stroke: deepLine },
+];
+
 export const tabGlyphs = {
   calendar: {
     viewBox: GRID_28,
@@ -143,5 +183,10 @@ export const tabGlyphs = {
       })),
       { kind: 'path', d: 'M9.3 12v5', stroke: { paint: 'onDeep', width: 1.6 }, opacity: 0.7 },
     ],
+  },
+  cups: {
+    viewBox: GRID_28,
+    shapes: CUP_SPOTS.flatMap(({ at }) => restingCup(at)),
+    selected: CUP_SPOTS.flatMap(({ at, juice }) => chosenCup(at, juice)),
   },
 } satisfies Record<string, IconGlyph>;
