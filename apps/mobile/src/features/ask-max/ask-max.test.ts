@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { swaps } from './ask-max.data';
+import { nextBalancedFit } from './balanced-width.utils';
 import {
   answerFor,
   daysSoFar,
@@ -90,5 +91,18 @@ describe('ask max', () => {
     ]);
     expect(kindFor('plan', 0)).toBe('ready');
     expect(kindFor('elsewhere', 1)).toBe('swap');
+  });
+
+  it('leaves a one-line heading alone and narrows a wrapped one until it would add a line', () => {
+    expect(nextBalancedFit({ text: 'Here is one', settled: false }, [220])).toEqual({
+      text: 'Here is one',
+      lines: 1,
+      settled: true,
+    });
+    const first = nextBalancedFit({ text: 'Two lines', settled: false }, [300, 120]);
+    expect(first).toMatchObject({ lines: 2, tried: 299, settled: false });
+    const second = nextBalancedFit(first, [240, 200]);
+    expect(second).toMatchObject({ kept: 299, tried: 239, settled: false });
+    expect(nextBalancedFit(second, [150, 150, 40])).toMatchObject({ tried: 299, settled: true });
   });
 });

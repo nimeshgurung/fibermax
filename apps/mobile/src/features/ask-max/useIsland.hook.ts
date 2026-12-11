@@ -50,9 +50,10 @@ function useIslandLayers(shape: ReturnType<typeof useIslandShape>, reduceMotion:
       setLayers({ current: layer, outgoing });
     });
   const onMeasure = (id: number, height: number) => {
-    if (measuredRef.current?.id !== id) return;
+    if (measuredRef.current?.id !== id) return currentRef.current?.id === id;
     measuredRef.current.resolve(height);
     measuredRef.current = null;
+    return false;
   };
   const dropOutgoing = () => {
     setLayers((now) => ({ ...now, outgoing: null }));
@@ -144,7 +145,12 @@ export function useIsland() {
     shape.show(false);
   };
 
-  const { mode, layers, onMeasure } = base;
+  const onMeasure = (id: number, height: number) => {
+    const resized = base.onMeasure(id, height);
+    if (resized && base.modeRef.current === 'card') void shape.go({ h: height }, 'islandMorph');
+  };
+
+  const { mode, layers } = base;
   const width = layers.current?.width ?? islandGeometry.cardWidth;
   return { width, mode, layers, shape, think, open, morph, close, onMeasure };
 }

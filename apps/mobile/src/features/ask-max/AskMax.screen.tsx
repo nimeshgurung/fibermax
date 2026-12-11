@@ -1,5 +1,5 @@
 import { choreography, usePrefersReducedMotion } from '@fibermax/design-system';
-import { useRootNavigationState } from 'expo-router';
+import { Stack, useRootNavigationState } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { closeScreen } from '@/shared/navigation';
@@ -98,6 +98,9 @@ export function AskMaxScreen() {
   const { island, pill, flight, actions } = useAskRun();
   return (
     <View testID="ask-max-screen" style={StyleSheet.absoluteFill}>
+      <Stack.Screen
+        options={{ statusBarHidden: island.mode !== 'rest', statusBarAnimation: 'fade' }}
+      />
       <AskPill pill={pill} />
       <FlightText flight={flight} />
       <IslandView island={island} actions={actions} />
