@@ -28,10 +28,11 @@ function useMiniStyles(restWidth: number) {
   return { shape, label };
 }
 
+const pillHidden = (path: string) => path === '/ask-max' || path.startsWith('/challenges/');
+
 export function AskMaxPill() {
   const theme = useTheme();
-  const path = usePathname();
-  const asking = path === '/ask-max' || path.startsWith('/challenges/');
+  const asking = pillHidden(usePathname());
   const [labelWidth, setLabelWidth] = useState(0);
   const restWidth = labelWidth
     ? Math.round(askPillGeometry.textLeft + labelWidth + askPillGeometry.restPad)
