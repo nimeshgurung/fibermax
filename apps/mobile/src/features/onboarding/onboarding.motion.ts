@@ -2,8 +2,8 @@ export const sceneFrame = { width: 390, height: 844, centre: 195 } as const;
 
 export const sheetStops = {
   tuck: 694,
-  ask: 640,
-  tally: 660,
+  ask: 698,
+  tally: 698,
   swaps: 718,
   plan: 706,
   join: 642,
@@ -13,7 +13,7 @@ export const sheetStops = {
 export type SheetStop = keyof typeof sheetStops;
 
 export const sceneLayout = {
-  typingRoom: 224,
+  typingRoom: 92,
   maxFeet: 11,
   bubbleLift: 0.1,
   bubbleHopShare: 0.9,

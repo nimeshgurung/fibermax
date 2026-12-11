@@ -33,8 +33,8 @@ export function listen(cue: Cue, how: AnswerHow) {
   cue.patch({
     listening: true,
     typing: how === 'type',
-    hint: how === 'type' ? 'Typing…' : 'Listening…',
     words: [],
+    ...(how === 'speak' ? { hint: 'Listening…' } : {}),
   });
   kick(cue, maxMoves.listenKick);
 }

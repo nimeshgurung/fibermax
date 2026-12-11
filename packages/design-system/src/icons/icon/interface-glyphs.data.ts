@@ -40,6 +40,7 @@ export const interfaceGlyphs = {
     ],
   },
   'arrow-right': lineGlyph('M4 12h15M13 6l6 6-6 6', 2.6),
+  'arrow-up': lineGlyph('M12 20V5M6 11l6-6 6 6', 2.6),
   'chevron-left': lineGlyph('M14.5 6l-6 6 6 6', 3),
   'chevron-right': lineGlyph('M9.5 6l6 6-6 6', 3),
   'chevron-down': lineGlyph('M6 9.5l6 6 6-6', 3),

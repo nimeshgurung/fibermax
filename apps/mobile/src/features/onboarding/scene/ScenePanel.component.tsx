@@ -8,7 +8,7 @@ import { SceneStep } from './SceneStep.component';
 import { useScene } from './scene.context';
 
 type PanelActions = {
-  ask: Omit<Parameters<typeof AskPanel>[0], 'shown'>;
+  ask: Parameters<typeof AskPanel>[0];
   viewPlan: () => void;
   enter: () => void;
   join: (how: 'up' | 'in') => void;
@@ -51,7 +51,7 @@ export function ScenePanel({ actions }: { actions: PanelActions }) {
       ]}
     >
       <SceneStep on={at === 'ask'}>
-        <AskPanel shown={at === 'ask'} {...actions.ask} />
+        <AskPanel {...actions.ask} />
       </SceneStep>
       <SceneStep on={at === 'tweaks'}>
         <SceneButton

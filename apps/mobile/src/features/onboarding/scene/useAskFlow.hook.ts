@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAnimatedReaction, withSequence, withTiming } from 'react-native-reanimated';
-import { maxLines } from '../onboarding.constants';
+import { maxLines, mealStep } from '../onboarding.constants';
 import { askBeats } from '../onboarding.motion';
 import { useLiveVoice } from '../voice/useLiveVoice.hook';
 import { kick } from './cue.utils';
@@ -105,7 +105,6 @@ export function useAskFlow() {
   const typing = useTypingPulse(scene);
   const startRef = useRef<() => void>(() => undefined);
   const { send, retry, example, back } = useSend(play, async (cue, how) => {
-    if (how === 'type') typing.clear();
     listen(cue, how);
     if (how === 'speak' && (await cue.nap(askBeats.listenSettle))) startRef.current();
   });
@@ -123,7 +122,7 @@ export function useAskFlow() {
     onUnavailable: () => {
       play((cue) => {
         listen(cue, 'type');
-        cue.patch({ line: maxLines.noMic });
+        cue.patch({ line: maxLines.noMic, hint: mealStep(cue.look.meal) });
         return Promise.resolve();
       });
     },
@@ -153,21 +152,14 @@ export function useAskFlow() {
       });
     },
     type: () => {
-      typing.clear();
       play((cue) => {
-        reask(cue);
         listen(cue, 'type');
-        return Promise.resolve();
-      });
-    },
-    speakInstead: () => {
-      play((cue) => {
-        reask(cue);
         return Promise.resolve();
       });
     },
     submit: () => {
       send(typing.typed, 'type');
+      typing.clear();
     },
     retry,
     example,

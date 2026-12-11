@@ -43,7 +43,6 @@ function useStage() {
       onTyped: ask.onTyped,
       onSpeak: ask.speak,
       onType: ask.type,
-      onSpeakInstead: ask.speakInstead,
       onSubmit: ask.submit,
     },
     viewPlan: () => {
