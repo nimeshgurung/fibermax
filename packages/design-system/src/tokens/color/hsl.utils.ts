@@ -1,8 +1,10 @@
-const channel = (value: number) =>
-  Math.round(Math.min(255, Math.max(0, value * 255)))
+function channel(value: number) {
+  'worklet';
+  return Math.round(Math.min(255, Math.max(0, value * 255)))
     .toString(16)
     .padStart(2, '0')
     .toUpperCase();
+}
 
 const toTenth = (percent: number) => Number(Math.min(100, Math.max(0, percent)).toFixed(1)) / 100;
 
@@ -23,6 +25,7 @@ export function hsl(hue: number, saturation: number, lightness: number): string 
 }
 
 export function withAlpha(hex: string, alpha: number): string {
+  'worklet';
   return `${hex.slice(0, 7)}${channel(alpha)}`;
 }
 
