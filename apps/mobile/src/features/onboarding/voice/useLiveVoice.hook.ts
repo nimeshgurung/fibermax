@@ -1,12 +1,13 @@
 import { duration } from '@fibermax/design-system';
-import { AudioStudioModule, useAudioRecorder } from '@siteed/audio-studio';
-import type { AudioDataEvent } from '@siteed/audio-studio';
+import { requestRecordingPermissionsAsync, useAudioStream } from 'expo-audio';
+import type { AudioStream, AudioStreamBuffer } from 'expo-audio';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { RefObject } from 'react';
 import { useSharedValue, withTiming } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
 import { requestVoiceToken } from '@/shared/api';
-import { awaitOpen, openDeepgramSocket, streamingRecording } from './deepgram.client';
-import { pcmLevel, toPcmBuffer } from './pcm.utils';
+import { awaitOpen, openDeepgramSocket, streamSettings } from './deepgram.client';
+import { pcmLevel } from './pcm.utils';
 import {
   closeVoiceSession,
   finaliseWords,
@@ -27,33 +28,24 @@ type LiveVoiceOptions = {
   onUnavailable: () => void;
 };
 
-type Recorder = ReturnType<typeof useAudioRecorder>;
-
-type MicPermissions = { requestPermissionsAsync: () => Promise<{ granted: boolean }> };
-
 async function micAllowed(): Promise<boolean> {
-  const permissions = AudioStudioModule as MicPermissions;
-  const { granted } = await permissions.requestPermissionsAsync();
+  const { granted } = await requestRecordingPermissionsAsync();
   return granted;
 }
 
-async function connect(
-  session: VoiceSession,
-  recorder: Recorder,
-  level: SharedValue<number>,
-): Promise<WebSocket | null> {
+function stopStream(stream: AudioStream) {
+  try {
+    stream.stop();
+  } catch {
+    return;
+  }
+}
+
+async function connect(session: VoiceSession, stream: AudioStream): Promise<WebSocket | null> {
   if (!(await micAllowed())) throw new Error('The microphone is not allowed.');
   const { token } = await requestVoiceToken();
   if (isEnded(session)) return null;
-  await recorder.startRecording({
-    ...streamingRecording,
-    onAudioStream: (event: AudioDataEvent) => {
-      const buffer = toPcmBuffer(event.data);
-      level.set(withTiming(pcmLevel(buffer), { duration: duration.instant }));
-      writeAudio(session, buffer);
-      return Promise.resolve();
-    },
-  });
+  await stream.start();
   if (isEnded(session)) return null;
   const socket = openDeepgramSocket(token);
   session.socket = socket;
@@ -90,19 +82,36 @@ function usePause() {
   return useMemo(() => ({ arm, clear }), [arm, clear]);
 }
 
+type SessionRef = RefObject<VoiceSession | null>;
+
+function useMicStream(sessionRef: SessionRef, level: SharedValue<number>) {
+  const { stream } = useAudioStream({
+    ...streamSettings,
+    onBuffer: (buffer: AudioStreamBuffer) => {
+      const session = sessionRef.current;
+      if (!session || session.ended) return;
+      level.set(withTiming(pcmLevel(buffer.data), { duration: duration.instant }));
+      writeAudio(session, buffer.data);
+    },
+  });
+  const streamRef = useRef(stream);
+  useEffect(() => {
+    streamRef.current = stream;
+  });
+  return streamRef;
+}
+
 export function useLiveVoice(options: LiveVoiceOptions) {
-  const latestRecorder = useAudioRecorder();
-  const recorderRef = useRef(latestRecorder);
   const [phase, setPhase] = useState<VoicePhase>('idle');
   const [words, setWords] = useState('');
   const level = useSharedValue(0);
   const sessionRef = useRef<VoiceSession | null>(null);
   const optionsRef = useRef(options);
   const pause = usePause();
+  const streamRef = useMicStream(sessionRef, level);
 
   useEffect(() => {
     optionsRef.current = options;
-    recorderRef.current = latestRecorder;
   });
 
   const abandon = useCallback(
@@ -111,9 +120,9 @@ export function useLiveVoice(options: LiveVoiceOptions) {
       closeVoiceSession(session);
       if (sessionRef.current === session) sessionRef.current = null;
       level.set(0);
-      void recorderRef.current.stopRecording().catch(() => undefined);
+      stopStream(streamRef.current);
     },
-    [level, pause],
+    [level, pause, streamRef],
   );
 
   const finish = useCallback(async () => {
@@ -123,13 +132,13 @@ export function useLiveVoice(options: LiveVoiceOptions) {
     session.ended = true;
     setPhase('finishing');
     level.set(0);
-    await recorderRef.current.stopRecording().catch(() => undefined);
+    stopStream(streamRef.current);
     if (live) await finaliseWords(session);
     const transcript = sessionTranscript(session);
     abandon(session);
     setPhase('idle');
     if (live) optionsRef.current.onFinished(transcript);
-  }, [abandon, level]);
+  }, [abandon, level, streamRef]);
 
   const start = useCallback(async () => {
     if (sessionRef.current) return;
@@ -138,7 +147,7 @@ export function useLiveVoice(options: LiveVoiceOptions) {
     setWords('');
     setPhase('connecting');
     try {
-      const socket = await connect(session, recorderRef.current, level);
+      const socket = await connect(session, streamRef.current);
       if (!socket) {
         abandon(session);
         return;
@@ -163,7 +172,7 @@ export function useLiveVoice(options: LiveVoiceOptions) {
       setPhase('idle');
       optionsRef.current.onUnavailable();
     }
-  }, [abandon, finish, level, pause]);
+  }, [abandon, finish, pause, streamRef]);
 
   useEffect(
     () => () => {

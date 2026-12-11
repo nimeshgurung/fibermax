@@ -1,9 +1,16 @@
-import type { RecordingConfig } from '@siteed/audio-studio';
+import type { AudioStreamOptions } from 'expo-audio';
+
+export const streamSettings = {
+  sampleRate: 16000,
+  channels: 1,
+  encoding: 'int16',
+} as const satisfies AudioStreamOptions;
 
 const DEEPGRAM_LISTEN_URL =
   'wss://api.deepgram.com/v1/listen?' +
   'model=nova-3&language=en&smart_format=true' +
-  '&encoding=linear16&sample_rate=16000&channels=1' +
+  `&encoding=linear16&sample_rate=${String(streamSettings.sampleRate)}` +
+  `&channels=${String(streamSettings.channels)}` +
   '&interim_results=true';
 
 const OPEN_TIMEOUT_MS = 10_000;
@@ -11,16 +18,6 @@ const OPEN_TIMEOUT_MS = 10_000;
 export const keepAliveEveryMs = 5_000;
 
 export const finaliseWaitMs = 1_200;
-
-export const streamingRecording: Omit<RecordingConfig, 'onAudioStream'> = {
-  sampleRate: 16000,
-  channels: 1,
-  encoding: 'pcm_16bit',
-  interval: 100,
-  keepAwake: true,
-  enableProcessing: false,
-  output: { primary: { enabled: false } },
-};
 
 type DeepgramMessage = {
   type?: string;

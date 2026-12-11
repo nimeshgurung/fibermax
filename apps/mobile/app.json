@@ -37,15 +37,9 @@
         }
       ],
       [
-        "@siteed/audio-studio",
+        "expo-audio",
         {
-          "enablePhoneStateHandling": false,
-          "enableNotifications": false,
-          "enableBackgroundAudio": false,
-          "enableDeviceDetection": false,
-          "iosConfig": {
-            "microphoneUsageDescription": "FiberMax listens while you tell Max what you eat, so he can count your fibre."
-          }
+          "microphonePermission": "FiberMax listens while you tell Max what you eat, so he can count your fibre."
         }
       ]
     ],
