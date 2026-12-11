@@ -39,6 +39,31 @@ describe('meals store', () => {
     resetToday();
     expect(today().todayGrams).toBe(before.todayGrams);
   }, 60_000);
+
+  it('times each usual food by the meal it was eaten at', () => {
+    resetToday();
+    const day = [
+      { words: 'banana', label: 'Banana', grams: 3, group: 'fruit' as const, meal: 0 },
+      { words: 'oats', label: 'Oats', grams: 4, group: 'grains' as const, meal: 0 },
+      { words: 'oats', label: 'Lentil soup', grams: 8, group: 'legumes' as const, meal: 1 },
+      { words: 'rice', label: 'Brown rice', grams: 2, group: 'grains' as const, meal: 2 },
+      { words: 'apple', label: 'Apple', grams: 2, group: 'fruit' as const, meal: 3 },
+      { words: 'nuts', label: 'Almonds', grams: 3, group: 'nuts-seeds' as const, meal: 3 },
+    ];
+    const times = summariseMeals(getMealsState(), day, new Date()).today.map((meal) => [
+      meal.foods[0]?.label,
+      toMealRow(meal).time,
+    ]);
+
+    expect(Object.fromEntries(times)).toEqual({
+      Banana: '08:10',
+      Oats: '08:10',
+      'Lentil soup': '12:40',
+      'Brown rice': '18:30',
+      Apple: '15:30',
+      Almonds: '15:30',
+    });
+  });
 });
 
 const runs = { seed: 20261211, numRuns: 400 };

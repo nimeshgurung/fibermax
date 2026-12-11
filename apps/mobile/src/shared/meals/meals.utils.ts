@@ -1,5 +1,6 @@
 import { roundGrams, totalGrams } from '@fibermax/api-contract';
 import type { FoodGroup, TallyFood } from '@fibermax/api-contract';
+import type { UsualFood } from '@/shared/profile';
 import type { Meal } from '@fibermax/design-system';
 import { groupEmoji, pastWeekMenus, usualMealMinutes } from './meals.data';
 import type { Food, LoggedMeal } from './meals.types';
@@ -77,11 +78,15 @@ function fromTally(food: TallyFood): Food {
   return { label: food.label, grams: food.grams, group: food.group, emoji: groupEmoji[food.group] };
 }
 
-function usualDayMeals(foods: readonly TallyFood[], day: string): LoggedMeal[] {
+function usualMealMinute(meal: number): number {
+  return usualMealMinutes[Math.min(meal, usualMealMinutes.length - 1)] ?? 0;
+}
+
+function usualDayMeals(foods: readonly UsualFood[], day: string): LoggedMeal[] {
   return foods.map((food, index) => ({
     id: `${day}-usual-${index}`,
     day,
-    minute: usualMealMinutes[index] ?? usualMealMinutes.at(-1) ?? 0,
+    minute: usualMealMinute(food.meal ?? index),
     foods: [fromTally(food)],
   }));
 }
@@ -139,7 +144,7 @@ type LoggedDays = {
   past: readonly LoggedMeal[];
 };
 
-export function summariseMeals(logged: LoggedDays, usualFoods: readonly TallyFood[], now: Date) {
+export function summariseMeals(logged: LoggedDays, usualFoods: readonly UsualFood[], now: Date) {
   const todayKey = dayKey(now);
   const today = newestFirst([
     ...usualDayMeals(usualFoods, todayKey),

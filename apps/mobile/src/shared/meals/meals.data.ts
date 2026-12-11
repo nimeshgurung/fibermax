@@ -29,7 +29,7 @@ export const foodCatalogue: readonly Food[] = [
   { label: 'Flaxseed', grams: 3, group: 'nuts-seeds', emoji: '🌱' },
 ];
 
-export const usualMealMinutes: readonly number[] = [490, 760, 930, 1110, 1200];
+export const usualMealMinutes: readonly number[] = [490, 760, 1110, 930];
 
 const dish = (label: string, grams: number, group: FoodGroup): Food => ({
   label,

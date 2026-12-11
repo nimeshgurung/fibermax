@@ -101,7 +101,7 @@ describe('onboarding flow', () => {
     expect(profile.updateProfile).toHaveBeenCalledWith({
       onboarded: true,
       said,
-      foods: lentilDay.foods,
+      foods: lentilDay.foods.map((food) => ({ ...food, meal: 0 })),
       baseGrams: 9,
       tweaks: [lentilTweaks[0]],
       pace: 3,
@@ -286,7 +286,7 @@ describe('onboarding flow', () => {
       expect.objectContaining({
         onboarded: true,
         said: exampleSaid,
-        foods: exampleFoods,
+        foods: exampleFoods.map((food, meal) => ({ ...food, meal })),
         baseGrams: 13,
         tweaks: exampleTweaks,
       }),
@@ -308,7 +308,10 @@ describe('onboarding flow', () => {
     finishOnboarding();
 
     expect(profile.updateProfile).toHaveBeenCalledWith(
-      expect.objectContaining({ foods: lentilDay.foods, tweaks: exampleTweaks }),
+      expect.objectContaining({
+        foods: lentilDay.foods.map((food) => ({ ...food, meal: 0 })),
+        tweaks: exampleTweaks,
+      }),
     );
   });
 

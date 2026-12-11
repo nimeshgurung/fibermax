@@ -7,7 +7,15 @@ const group = z.enum(foodGroups);
 export const savedProfileSchema = z.object({
   onboarded: z.boolean(),
   said: z.string(),
-  foods: z.array(z.object({ words: z.string(), label: z.string(), grams, group })),
+  foods: z.array(
+    z.object({
+      words: z.string(),
+      label: z.string(),
+      grams,
+      group,
+      meal: z.number().int().min(0).optional(),
+    }),
+  ),
   baseGrams: grams,
   goalGrams: z.number().positive(),
   tweaks: z.array(

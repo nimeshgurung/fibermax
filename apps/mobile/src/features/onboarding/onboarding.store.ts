@@ -3,6 +3,7 @@ import type { TallyFood, Tweak } from '@fibermax/api-contract';
 import { useSyncExternalStore } from 'react';
 import { requestTally, requestTweaks } from '@/shared/api';
 import { sampleProfile, updateProfile } from '@/shared/profile';
+import type { UsualFood } from '@/shared/profile';
 import {
   dayMeals,
   exampleFoods,
@@ -211,12 +212,21 @@ export function choosePace(pace: Pace) {
   changeDraft({ pace });
 }
 
+function savedFoods(draft: OnboardingDraft): readonly UsualFood[] {
+  if (draft.answers === exampleDraft.answers) {
+    return exampleFoods.map((food, meal) => ({ ...food, meal }));
+  }
+  return draft.answers
+    .flatMap((answer, meal) => answer.foods.map((food) => ({ ...food, meal })))
+    .slice(0, MOST_FOODS);
+}
+
 export function finishOnboarding() {
   const { draft } = state;
   updateProfile({
     onboarded: true,
     said: draft.said,
-    foods: draft.foods,
+    foods: savedFoods(draft),
     baseGrams: draft.baseGrams,
     tweaks: keptTweaks(draft.tweaks ?? exampleTweaks, draft.skipped),
     pace: draft.pace,
