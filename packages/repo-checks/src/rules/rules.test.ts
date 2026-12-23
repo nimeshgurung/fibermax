@@ -11,7 +11,7 @@ const check = (...files: ReturnType<typeof file>[]) =>
 const longFile = 'x\n'.repeat(400);
 
 describe('repo rules', () => {
-  it('passes a clean repo, including comment-like text in strings, a shebang, tool-generated files and the prototype', () => {
+  it('passes a clean repo, including comment-like text in strings, a shebang, tool-generated files, the prototype and the root README', () => {
     expect(
       check(
         file('apps/mobile/src/features/today/index.ts', 'export const today = 1;\n'),
@@ -32,6 +32,7 @@ describe('repo rules', () => {
           '\n# @generated expo-cli sync-2b81\n# by expo-cli\n\nexpo-env.d.ts\n',
         ),
         file('prototype/src/app.html', longFile),
+        file('README.md', '# FiberMax\n'),
       ),
     ).toEqual([]);
   });
@@ -44,7 +45,7 @@ describe('repo rules', () => {
         file('a.html', '<p>hi</p><!-- x --><script>let a = 1; // y\n</script>'),
         file('a.py', '"""doc"""\nx = 1  # note\n'),
         file('a.yml', '# top\nkey: value\n'),
-        file('README.md'),
+        file('apps/api/README.md'),
         file('docs/a.mdx'),
         file('big.ts', longFile),
         file('packages/design-system/src/components/button/Button.component.tsx'),
@@ -75,7 +76,7 @@ describe('repo rules', () => {
       'no-comments a.tsx:3',
       'no-comments a.tsx:4',
       'no-comments a.yml:1',
-      'no-markdown README.md',
+      'no-markdown apps/api/README.md',
       'no-markdown docs/a.mdx',
     ]);
   });
